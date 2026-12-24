@@ -1,5 +1,7 @@
 # Kizuna Play
 
+**Created by [Dhruv](https://github.com/dhruvpurohitvit)** · sole author
+
 A gift app for Android and iPhone (web). One person sets it up in the **Maker** for someone they care about — a partner, a parent, a sibling, a friend — and the whole app adapts to who it is for: colours, favourite flower, which games appear, and (only for partners and family) personal words.
 
 Everything is built with plain JavaScript, Canvas and three.js inside a small Android WebView shell. No game engine, no frameworks.
