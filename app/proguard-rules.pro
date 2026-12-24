@@ -1,0 +1,5 @@
+-keepclassmembers class com.sixseven.app.MainActivity$Bridge { @android.webkit.JavascriptInterface <methods>; }
+-keepattributes JavascriptInterface
+-keep class com.android.apksig.** { *; }
+-dontwarn com.android.apksig.**
+-dontwarn javax.annotation.**

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>The Salt Ledger</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../css/story.css">
+</head>
+<body class="story">
+<div id="stage"></div>
+<div id="vig"></div>
+<div id="por"></div>
+<header class="sbar"><button class="ib" id="bBack" aria-label="Back">←</button><div id="chap"></div><button class="ib" id="bNote" aria-label="Notebook">📓</button><button class="ib" id="bMenu" aria-label="Menu">☰</button></header>
+<div id="hud"></div>
+<div id="box"><div id="nm"></div><div id="tx"></div><div id="nx">▼</div></div>
+<div id="title"></div>
+<div id="ov"></div>
+<script src="../lib/three.min.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/face.js"></script>
+<script src="../js/scene3d.js"></script>
+<script src="../js/story.js"></script>
+<script src="../story/book1.js"></script>
+<script src="../audio/b1/index.js" onerror="0"></script>
+<script>
+  G.pageHome = '../home.html';
+  document.getElementById('bBack').onclick = function () { G.sfx('tap'); G.backOrHome(); };
+  BOOK1.voice = window.VOICE_B1 || {};
+  STORY.start(BOOK1);
+</script>
+</body>
+</html>

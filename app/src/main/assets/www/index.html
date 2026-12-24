@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Kizuna Play</title>
+<script src="gift.js"></script>
+<script>if (window.GIFT) location.replace('home.html');
+else if (!window.G67 && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) document.write('<style>#app{display:none}</style><div style="position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;background:#0b0a1a;color:#f4f1ff;font:16px/1.5 system-ui"><div><img src="img/logo.png" style="width:84px"><h2 style="font:600 26px system-ui;margin:12px 0 6px">Kizuna Play</h2><p style="color:#a9a3cf">A private game collection.<br>Open the link you were sent to start playing.</p></div></div>');</script>
+<link rel="stylesheet" href="css/app.css">
+<style>
+.hero{padding:6px 2px 14px}
+.lg{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.lg img{width:58px;height:58px;filter:drop-shadow(0 8px 18px rgba(255,79,123,.45))}
+.lg span{font-family:Fredoka;font-weight:600;font-size:26px;line-height:1}
+.lg small{display:block;font-family:Figtree;font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:#ffc75a;margin-top:5px}
+.lg.sm{margin-bottom:10px}.lg.sm img{width:34px;height:34px}.lg.sm span{font-size:18px}.lg.sm small{font-size:9.5px;margin-top:3px}
+.gift .av{box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.hero h2{font-size:30px;line-height:1.1}
+.hero h2 em{font-style:normal;background:linear-gradient(90deg,#9d86ff,#ff5c8a,#ffd35c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gift{display:flex;gap:12px;align-items:center;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-bottom:10px;transition:transform .15s var(--ease)}
+.gift:active{transform:scale(.98)}
+.gift .av{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:linear-gradient(140deg,#3b2bd1,#8a3cff);flex:none}
+.gift b{display:block;font-size:16.5px}
+.gift small{color:var(--mut)}
+.step{display:none}.step.on{display:block;animation:pin .35s var(--ease) both}
+.prog{display:flex;gap:5px;margin:2px 0 18px}.prog i{flex:1;height:5px;border-radius:5px;background:var(--card2)}.prog i.on{background:linear-gradient(90deg,var(--a),var(--pink))}
+.lvcard{display:flex;gap:12px;align-items:center;padding:13px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:9px;text-align:left;width:100%;transition:all .18s var(--ease)}
+.lvcard .e{font-size:26px;width:34px;text-align:center}
+.lvcard.on{border-color:var(--a2);background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(177,76,255,.2))}
+.lvcard.off{opacity:.3;pointer-events:none}
+.lvcard .sug{font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.5px}
+.tg{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.sw{width:50px;height:30px;border-radius:30px;background:var(--card2);position:relative;transition:background .2s;flex:none}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .25s var(--ease)}
+.sw.on{background:var(--mint)}.sw.on::after{transform:translateX(20px)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.kv b{font-family:ui-monospace,monospace;letter-spacing:.5px;user-select:text;-webkit-user-select:text}
+.bar2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pk{padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:sp 0.8s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hasbg .card,.hasbg .gift,.hasbg .lvcard,.hasbg .tg,.hasbg .pk{background-color:rgba(18,14,32,.8);backdrop-filter:none;-webkit-backdrop-filter:none}
+.hasbg .btn.ghost,.hasbg .ib,.hasbg .chip:not(.on){background:rgba(24,19,42,.86)}
+/* made for them */
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px 14px;font-weight:700}
+.mcard{border-radius:24px;overflow:hidden;margin-bottom:16px;background:var(--card);border:1px solid var(--line);transition:border-color .3s}.mcard.on{border-color:#3fe0b0}
+.mpic{position:relative;height:186px;overflow:hidden;background:#0b0710}.mpic.lvp{height:240px;background:radial-gradient(80% 80% at 50% 45%,#4b2338,#0b0710)}
+.mpic i{position:absolute;inset:-6%;background-size:cover;background-position:center;animation:mken 16s ease-in-out infinite alternate}.mpic canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+@keyframes mken{from{transform:scale(1) translate(-1.500%,1%)}to{transform:scale(1.14) translate(2%,-2%)}}
+.mtx{padding:14px 16px 16px}.mtx b{font-size:18px}.mtx p{margin:4px 0 12px;color:var(--mut);font-size:14px}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.msend{display:flex;align-items:center;gap:10px;min-height:44px;color:inherit;font-weight:700}.msend .ml{min-width:78px;text-align:left}
+.msum{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.tryo{position:fixed;inset:0;z-index:60;background:#05040b;display:flex;flex-direction:column}.tryo iframe{flex:1;width:100%;border:0;display:block}.tryb{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(var(--sat) + 6px) 8px 6px 16px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.mpic i{animation:none}}
+.lt{margin-bottom:8px;padding:0 14px}.lt[open]{padding-bottom:12px}.lt summary{min-height:52px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:15.5px;cursor:pointer;list-style:none}.lt summary::-webkit-details-marker{display:none}.lt summary:after{content:'Read';margin-left:auto;font-size:14px;opacity:.7;flex:none}.lt[open] summary:after{content:'Close'}.lt textarea[data-lb],.lt textarea[data-ob]{min-height:260px;line-height:1.55}
+</style>
+</head><body>
+<div id="mkver" style="position:fixed;z-index:60;top:calc(var(--sat) + 10px);right:12px;font:800 10.5px Figtree,sans-serif;letter-spacing:.05em;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;pointer-events:none"></div>
+<div id="app"></div>
+<script src="lib/nacl.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/tone.js"></script>
+<script src="js/look.js"></script><script src="js/readymade.js"></script>
+<script src="js/games.js"></script>
+<script src="data/lw.js"></script><script src="js/lovewords.js"></script><script src="js/deepzoom.js"></script><script src="js/flower.js"></script><script src="js/made.js"></script>
+<script src="js/fbconfig.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/namebg.js"></script>
+<script>
+(function () {
+  var app = G.$('#app'), bar = null, rmBack = null;
+  try { sessionStorage.removeItem('g67_preview'); } catch (e) { }
+  function paintBg() { var g = []; try { g = CLOUD.gifts() || []; } catch (e) { } var f = g[0] && g[0].cfg && g[0].cfg.from; NAMEBG.set('rhone', NAMEBG.clean(f && f.name) || 'Kizuna', 0.6); }
+  setTimeout(paintBg, 0);
+  function setBar(title, onBack, right) {
+    if (bar) bar.remove();
+    bar = title ? G.bar(title, { onBack: onBack, right: right }) : null;
+  }
+  function backTo(fn) { if (rmBack) rmBack(); rmBack = G.pushBack(fn); }
+  function clearBack() { if (rmBack) rmBack(); rmBack = null; }
+  function page(html, cls) { app.innerHTML = '<main class="page ' + (cls || '') + '">' + html + '</main>'; return app.firstChild; }
+
+  /* ---------------- sign in ---------------- */
+  function signin(create) {
+    setBar(null); clearBack();
+    var p = page(
+      '<div class="hero" style="padding-top:7vh"><div class="lg"><img src="img/logo.png" alt=""><span>Kizuna Play<small>Studio</small></span></div><h2>Make games <em>for people you like.</em></h2>' +
+      '<p class="mut">Every gift is its own app, with its own secret code. You can update each one from here, anytime.</p></div>' +
+      '<div class="card">' +
+      '<label class="f">Your email</label><input class="in" id="em" type="email" autocomplete="email" placeholder="you@example.com">' +
+      '<label class="f">Password (8+ characters)</label><input class="in" id="pw" type="password" autocomplete="' + (create ? 'new-password' : 'current-password') + '">' +
+      (create ? '<p class="small mut" style="margin:10px 2px 0">🔑 Your password also makes your secret signing key. Write it down somewhere safe: with it, any phone can manage your gifts.</p>' : '') +
+      '<div class="gap"></div><button class="btn wide" id="go">' + (create ? 'Create my maker account' : 'Sign in') + '</button>' +
+      '<p class="center small" id="err" style="color:#ff8a9a;min-height:18px;margin:10px 0 0"></p>' +
+      '<button class="btn ghost wide small" id="sw">' + (create ? 'I already have an account' : 'Create a new account') + '</button></div>');
+    G.$('#sw', p).onclick = function () { signin(!create); };
+    G.$('#go', p).onclick = function () {
+      var b = this, em = G.$('#em').value.trim(), pw = G.$('#pw').value;
+      if (!em || !pw) { G.$('#err').textContent = 'Fill in both.'; return; }
+      b.disabled = true; b.innerHTML = '<span class="spin"></span> Setting up your keys…'; G.$('#err').textContent = '';
+      CLOUD.signIn(em, pw, create).then(function () { G.sfx('good'); dash(); }).catch(function (e) {
+        b.disabled = false; b.textContent = create ? 'Create my maker account' : 'Sign in';
+        G.$('#err').textContent = /Failed to fetch|NetworkError/.test(e.message) ? 'No internet. Connect and try again.' : e.message;
+      });
+    };
+  }
+
+  /* ---------------- dashboard ---------------- */
+  function dash() {
+    setBar(null); clearBack(); paintBg();
+    var gifts = CLOUD.gifts(), a = CLOUD.acct();
+    var list = gifts.length ? gifts.map(function (g) {
+      var t = TONE.type(g.cfg.type);
+      return '<button class="gift" style="width:100%;text-align:left" data-id="' + g.id + '"><div class="av">' + t.em + '</div><div class="grow"><b>' + G.esc(g.cfg.to.name || 'Someone') + '</b><small>' + t.label + ' · ' + TONE.LEVELS[g.cfg.tone].n + (g.cfg.pack ? ' · pack v' + g.cfg.pack.ver : '') + '</small></div><span class="dim">›</span></button>';
+    }).join('') : '<div class="card center mut" style="padding:28px 16px">No gifts yet.<br>Make your first one: it takes a minute.</div>';
+    var p = page(
+      '<div class="hero"><div class="row"><div class="grow"><div class="lg sm"><img src="img/logo.png" alt=""><span>Kizuna Play<small>Studio</small></span></div><h2>Hey' + (gifts[0] && gifts[0].cfg.from.name ? ' ' + G.esc(gifts[0].cfg.from.name) : '') + ' 👋</h2></div>' +
+      '<button class="ib" id="set">⚙️</button></div></div>' +
+      '<button class="btn pink wide" id="new" style="min-height:58px;font-size:17px">＋ Make a gift</button><div class="gap"></div>' +
+      '<div class="bar2"><button class="btn ghost" id="upd">📦 Updates</button><button class="btn ghost" id="play">🎮 Play myself</button></div><div class="gap"></div><button class="btn ghost wide" id="demo">✨ Show mode: a sample gift with made-up names</button>' +
+      '<div class="gap2"></div><h3 style="margin:0 2px 10px">Your gifts <span class="dim small">' + gifts.length + '</span></h3>' + list +
+      '<p class="center dim small" style="margin-top:18px">Signed in as ' + G.esc(a.email) + '</p>');
+    G.$('#new', p).onclick = function () { wizard(null); };
+    G.$('#upd', p).onclick = updates;
+    G.$('#set', p).onclick = settings;
+    G.$('#demo', p).onclick = function () { sessionStorage.setItem('g67_preview', JSON.stringify(MADE.demo())); try { sessionStorage.setItem('kp_tab', 'home'); } catch (e) { } G.go('home.html'); };
+    G.$('#play', p).onclick = function () {
+      var c = { type: 'friend', from: { name: '', g: 'm' }, to: { name: '', g: 'm' }, tone: 0, games: null, self: 1 };
+      sessionStorage.setItem('g67_preview', JSON.stringify(c)); G.go('home.html');
+    };
+    G.$$('.gift', p).forEach(function (b) { b.onclick = function () { detail(b.dataset.id); }; });
+    CLOUD.pullVault().then(function (all) { if (all.length !== gifts.length && G.$('#new')) dash(); }).catch(function () { });
+  }
+
+  function settings() {
+    var s = G.settings;
+    var m = G.modal('<h3>Settings</h3><div class="gap"></div>' +
+      '<div class="tg"><span class="grow">Sound</span><span class="sw ' + (s.sound ? 'on' : '') + '" data-k="sound"></span></div>' +
+      '<div class="tg"><span class="grow">Vibration</span><span class="sw ' + (s.haptics ? 'on' : '') + '" data-k="haptics"></span></div>' +
+      '<div class="gap"></div><button class="btn ghost wide" id="out">Sign out</button>');
+    G.$$('.sw', m).forEach(function (w) { w.parentNode.onclick = function () { s[w.dataset.k] = !s[w.dataset.k]; w.classList.toggle('on'); G.save('settings', s); }; });
+    G.$('#out', m).onclick = function () { if (confirm('Sign out? Your gifts stay safe in your encrypted vault.')) { CLOUD.signOut(); m.close(); signin(false); } };
+  }
+
+  /* ---------------- make / edit a gift ---------------- */
+  function wizard(edit) {
+    var c = edit ? JSON.parse(JSON.stringify(edit.cfg)) : { type: '', from: { name: (CLOUD.gifts()[0] || { cfg: { from: {} } }).cfg.from.name || '', g: (CLOUD.gifts()[0] || { cfg: { from: {} } }).cfg.from.g || '' }, to: { name: '', nick: '', g: '' }, tone: -1, games: GAMES.map(function (g) { return g.id; }), note: '', label: '' };
+    /* games made after this gift are on in their app already: keep them on when it is edited */
+    if (edit && c.games) GAMES.forEach(function (g) { if (!G.OPT[g.id] && c.games.indexOf(g.id) < 0 && G.gameIn(c, g.id)) c.games.push(g.id); });
+    var step = 0, STEPS = 8; c.look = c.look || {}; c.words = c.words || {};
+    setBar(edit ? 'Edit gift' : 'Make a gift', function () { if (step > 0) show(step - 1); else (edit ? detail(edit.id) : dash()); });
+    backTo(function () { if (step > 0) { show(step - 1); backTo(arguments.callee); } else (edit ? detail(edit.id) : dash()); });
+    var p = page('<div class="prog">' + '<i></i>'.repeat(STEPS) + '</div>' +
+      '<section class="step" data-s="0"><h2>Who is it for?</h2><p class="mut">This decides how warm the app can get.</p><div class="chips" id="types"></div></section>' +
+      '<section class="step" data-s="1"><h2>About you two</h2><label class="f">You are a</label><div class="chips" id="fg"></div>' +
+      '<label class="f">They are a</label><div class="chips" id="tg"></div>' +
+      '<label class="f">Your name</label><input class="in" id="fn" maxlength="24" placeholder="Your first name">' +
+      '<label class="f">Their name</label><input class="in" id="tn" maxlength="24" placeholder="Their first name">' +
+      '<label class="f">What you call them (optional)</label><input class="in" id="nk" maxlength="20" placeholder="Nickname"><div id="agebox" hidden><label class="f">Are they older or younger than you?</label><div class="chips" id="ages"></div></div></section>' +
+      '<section class="step" data-s="2"><h2>How should it feel?</h2><p class="mut small" id="tonehint"></p><div id="levels"></div></section>' +
+      '<section class="step" data-s="3"><h2>Their look</h2><p class="mut small">Colours, flower and animals they love. The whole app, the art and Kizuna Isles use them.</p>' +
+      '<label class="f">Colours</label><div class="chips" id="pals"></div><label class="f">Favourite flower</label><div class="chips" id="fls"></div>' +
+      '<label class="f">Favourite animals (up to 3)</label><div class="chips" id="ans"></div></section>' +
+      '<section class="step" data-s="4"><h2 id="mh2">Made for them</h2><p class="mut small" id="msub"></p><div id="mbox"></div></section>' +
+      '<section class="step" data-s="5"><h2>Pick the games</h2><p class="mut small">You can switch games on later with a push.</p><div id="gl"></div></section>' +
+      '<section class="step" data-s="6"><h2 id="wh2">Your words</h2><p class="mut small" id="wsub"></p><div id="wbox"></div>' +
+      '<label class="f">A note from you (optional)</label><textarea class="in" id="note" maxlength="1200" placeholder="Write anything you like…"></textarea></section>' +
+      '<section class="step" data-s="7"><h2>App name</h2><p class="mut small">What it’s called on their phone.</p><input class="in" id="lb" maxlength="30"><div class="gap"></div><div class="card small mut" id="sum"></div></section>' +
+      '<div class="gap2"></div><button class="btn wide" id="next">Next</button>');
+    var types = G.$('#types', p);
+    TONE.TYPES.forEach(function (t) {
+      var b = G.h('<button class="chip" data-t="' + t.id + '">' + t.em + ' ' + t.label + '</button>');
+      b.onclick = function () { c.type = t.id; if (t.g) c.to.g = t.g; G.$$('.chip', types).forEach(function (x) { x.classList.toggle('on', x === b); }); G.sfx('tap'); setTimeout(function () { show(1); }, 160); };
+      if (c.type === t.id) b.classList.add('on');
+      types.appendChild(b);
+    });
+    function gchips(el, obj) {
+      el.innerHTML = '<button class="chip" data-g="m">🙋‍♂️ Guy</button><button class="chip" data-g="f">🙋‍♀️ Girl</button>';
+      G.$$('.chip', el).forEach(function (b) { b.classList.toggle('on', obj.g === b.dataset.g); b.onclick = function () { obj.g = b.dataset.g; G.$$('.chip', el).forEach(function (x) { x.classList.toggle('on', x === b); }); G.sfx('tap'); }; });
+    }
+    function levels() {
+      var t = TONE.type(c.type), sug = TONE.suggest(c.type, c.from.g, c.to.g);
+      if (c.tone < 0 || c.tone > t.max) c.tone = sug;
+      G.$('#tonehint').textContent = 'For a ' + t.label.toLowerCase() + ', up to “' + TONE.LEVELS[t.max].n + '” is allowed. Suggested: “' + TONE.LEVELS[sug].n + '”.';
+      G.$('#levels').innerHTML = TONE.LEVELS.map(function (L, i) {
+        return '<button class="lvcard ' + (i === c.tone ? 'on ' : '') + (i > t.max ? 'off' : '') + '" data-i="' + i + '"><span class="e">' + L.em + '</span><span class="grow"><b>' + L.n + '</b>' + (i === sug ? ' <span class="sug">SUGGESTED</span>' : '') + '<br><span class="small mut">' + L.d + '</span></span></button>';
+      }).join('');
+      G.$$('#levels .lvcard').forEach(function (b) { b.onclick = function () { c.tone = +b.dataset.i; G.$$('#levels .lvcard').forEach(function (x) { x.classList.toggle('on', x === b); }); G.sfx('tap'); }; });
+    }
+    function ages() {
+      var sib = c.type === 'bro' || c.type === 'sis'; G.$('#agebox').hidden = !sib; if (!sib) { delete c.to.age; return; }
+      G.$('#ages').innerHTML = [['older', 'Older'], ['younger', 'Younger'], ['', 'Skip this']].map(function (a) { return '<button class="chip' + ((c.to.age || '') === a[0] ? ' on' : '') + '" data-a="' + a[0] + '">' + a[1] + '</button>'; }).join('');
+      G.$$('#ages .chip').forEach(function (b) { b.onclick = function () { c.to.age = b.dataset.a; G.$$('#ages .chip').forEach(function (x) { x.classList.toggle('on', x === b); }); G.sfx('tap'); }; });
+    }
+    /* ---- made for them: each item is sent only if you switch it on ---- */
+    var live = null, liveIO = null;
+    function stopLive() { if (liveIO) { liveIO.disconnect(); liveIO = null; } if (live) { live.destroy(); live = null; } }
+    function madeStep() {
+      stopLive(); c.made = MADE.start(c); var fit = MADE.fit(c), who = c.to.nick || c.to.name || 'them';
+      c.made = c.made.filter(function (id) { return fit.some(function (i) { return i.id === id; }); });
+      G.$('#mh2').textContent = 'Made for ' + who; G.$('#msub').textContent = edit ? 'Switch on what ' + who + ' should get, then save. You can switch anything off again later.' : 'Nothing here is sent unless you switch it on. Try each one first: you’ll see exactly what ' + who + ' sees.';
+      function count() { var n = c.made.length; G.$('#mcount').textContent = n ? n + ' of ' + fit.length + ' will be sent' : 'Nothing switched on yet'; G.$('#mall').textContent = n === fit.length ? 'Send none' : 'Send all'; }
+      G.$('#mbox').innerHTML = '<div class="mhead"><span id="mcount"></span><button class="btn small ghost" id="mall"></button></div>' + fit.map(function (i, k) {
+        return '<div class="mcard" data-id="' + i.id + '"><div class="mpic' + (i.live ? ' lvp' : '') + '">' + (i.live ? '<canvas></canvas>' : '<i style="background-image:url(' + MADE.art(i) + ');animation-delay:-' + k * 3 + 's"></i>') + '</div><div class="mtx"><b>' + i.n + '</b><p>' + G.esc(i.d(c)) + '</p><div class="mrow"><button class="btn small ghost" data-try>Try it</button><button class="msend" data-send role="switch"><span class="sw"></span><span class="ml"></span></button></div></div></div>'; }).join('');
+      G.$$('#mbox .mcard').forEach(function (el) {
+        var id = el.dataset.id, s = G.$('[data-send]', el);
+        function draw() { var on = c.made.indexOf(id) >= 0; el.classList.toggle('on', on); G.$('.sw', s).classList.toggle('on', on); s.setAttribute('aria-checked', on); G.$('.ml', s).textContent = on ? 'Send' : 'Don’t send'; }
+        el.draw = draw; draw(); s.onclick = function () { var k = c.made.indexOf(id); if (k >= 0) c.made.splice(k, 1); else c.made.push(id); G.sfx(k >= 0 ? 'tap' : 'pop'); draw(); count(); };
+        G.$('[data-try]', el).onclick = function () { tryIt(MADE.byId[id]); };
+      });
+      G.$('#mall').onclick = function () { c.made = c.made.length === fit.length ? [] : fit.map(function (i) { return i.id; }); G.sfx('pop'); G.$$('#mbox .mcard').forEach(function (e) { e.draw(); }); count(); };
+      count();
+      var cv = G.$('#mbox canvas'); if (cv) { try { live = FLOWER.mount(cv, { cfg: c, still: 1, fps: 24, maxDpr: 1.5, shape: 4 }); liveIO = new IntersectionObserver(function (e) { if (live) live[e[0].isIntersecting ? 'start' : 'stop'](); }); liveIO.observe(cv); } catch (e) { live = null; cv.outerHTML = '<i style="background-image:url(img/cover/flower.jpg)"></i>'; } }
+    }
+    /* opens the real thing, exactly as they will see it, on top of setup so nothing you typed is lost */
+    function tryIt(i) {
+      G.sfx('tap'); if (live) live.stop(); var pv = JSON.parse(JSON.stringify(c)); pv.made = MADE.fit(c).map(function (x) { return x.id; }); pv.games = null; sessionStorage.setItem('g67_preview', JSON.stringify(pv));
+      var o = G.h('<div class="tryo"><div class="tryb"><span>What ' + G.esc(c.to.name || 'they') + ' will see</span><button class="btn small" id="tryx">Back to setup</button></div><iframe title="Preview" allow="autoplay; microphone"></iframe></div>'), un, gone = false; document.body.appendChild(o);
+      function end(fromBack) { if (gone) return; gone = true; o.remove(); sessionStorage.removeItem('g67_preview'); if (!fromBack && un) un(); if (live) live.start(); }
+      un = G.pushBack(function () { end(true); }); G.$('#tryx', o).onclick = function () { G.sfx('tap'); end(); };
+      var f = G.$('iframe', o); f.onload = function () { try { if (/\/(home|index)\.html/.test(f.contentWindow.location.pathname) && !/\/adv\//.test(f.contentWindow.location.pathname)) end(); } catch (e) { } }; f.src = i.url + (i.id === 'flower' ? '?open=1' : '');
+    }
+    var NEW19 = ['signal', 'alien', 'arena', 'king', 'sea', 'slice', 'skies', 'roofs', 'crowd', 'pins', 'tower', 'park', 'bolts', 'untangle'];
+    function gamesList() {
+      var fit = GAMES.filter(function (g) { return !G.OPT[g.id] && !G.MOVED[g.id] && LOOK.fits(g, c); });
+      if (!c.games) c.games = fit.map(function (g) { return g.id; });
+      c.games = c.games.filter(function (id) { return fit.some(function (g) { return g.id === id; }); });
+      var TABN = { play: 'Play', adv: 'Adventures & stories', learn: 'Learn', art: 'Art & calm' }, who = (TONE.type(c.type) || {}).label || 'them';
+      var h = '<div class="chips" id="gpre" style="margin-bottom:8px"><button class="chip" data-p="all">✨ Everything for ' + G.esc(who) + '</button><button class="chip" data-p="adv">🧭 Adventures & stories</button><button class="chip" data-p="calm">🎨 Calm & quick games</button><button class="chip" data-p="none">Clear</button></div>';
+      /* gifts edited in version 19 could lose its new games without anyone choosing that */
+      var lost = !edit || edit.cfg.gv ? [] : fit.filter(function (g) { return NEW19.indexOf(g.id) >= 0 && c.games.indexOf(g.id) < 0 && !(g.minTone && c.tone < g.minTone) && !(G.FROM[g.id] && c.games.indexOf(G.FROM[g.id]) < 0); });
+      if (lost.length) h += '<button class="btn" id="glost" style="width:100%;margin:4px 0 8px">Switch on ' + lost.length + ' new game' + (lost.length > 1 ? 's' : '') + '</button>';
+      ['adv', 'learn', 'play', 'art'].forEach(function (tab) {
+        var gs = fit.filter(function (g) { return CATS.some(function (k) { return k.id === g.cat && k.tab === tab; }); }); if (!gs.length) return;
+        h += '<div class="small mut" style="margin:16px 2px 6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">' + TABN[tab] + ' · ' + gs.length + '</div>';
+        h += gs.map(function (g) {
+          var dis = g.minTone && c.tone < g.minTone;
+          return '<div class="tg" data-g="' + g.id + '" style="' + (dis ? 'opacity:.4' : '') + '"><span style="font-size:24px">' + g.em + '</span><span class="grow"><b>' + g.n + '</b><br><span class="small mut">' + (dis ? 'Needs “Kind words” or warmer' : g.d) + '</span></span><span class="sw' + (c.games.indexOf(g.id) >= 0 && !dis ? ' on' : '') + '"></span></div>';
+        }).join('');
+      });
+      G.$('#gl').innerHTML = h;
+      if (lost.length) G.$('#glost').onclick = function () { lost.forEach(function (g) { c.games.push(g.id); }); G.sfx('tap'); gamesList(); };
+      G.$$('#gpre .chip').forEach(function (b) { b.onclick = function () {
+        var p = b.dataset.p; c.games = fit.filter(function (g) { var tab = (CATS.filter(function (k) { return k.id === g.cat; })[0] || {}).tab; return p === 'all' || (p === 'adv' && tab === 'adv') || (p === 'calm' && tab !== 'adv'); }).map(function (g) { return g.id; });
+        G.sfx('tap'); gamesList(); }; });
+      G.$$('#gl .tg').forEach(function (r) {
+        r.onclick = function () {
+          var g = GAMES.filter(function (x) { return x.id === r.dataset.g; })[0]; if (g.minTone && c.tone < g.minTone) return;
+          var i = c.games.indexOf(g.id); if (i >= 0) c.games.splice(i, 1); else c.games.push(g.id);
+          G.$('.sw', r).classList.toggle('on', i < 0); G.sfx('tap');
+        };
+      });
+    }
+    function lookStep() {
+      var lk = c.look;
+      if (!lk.pal) lk.pal = LOOK.mode(c) === 'games' ? 'night' : (c.type === 'gf' || c.type === 'crush' ? 'rose' : (LOOK.mode(c) === 'family' ? 'sage' : 'night'));
+      if (!lk.flower) lk.flower = 'cherry'; if (!lk.animals) lk.animals = [];
+      G.$('#pals').innerHTML = Object.keys(LOOK.PAL).map(function (k) { var P = LOOK.PAL[k]; return '<button class="chip' + (lk.pal === k ? ' on' : '') + '" data-k="' + k + '"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;background:linear-gradient(135deg,' + P.main + ' 50%,' + P.accent + ' 50%)"></span>' + P.n + '</button>'; }).join('');
+      G.$('#fls').innerHTML = Object.keys(LOOK.FLOWERS).map(function (k) { var F = LOOK.FLOWERS[k]; return '<button class="chip' + (lk.flower === k ? ' on' : '') + '" data-k="' + k + '">' + F.em + ' ' + F.n + '</button>'; }).join('');
+      G.$('#ans').innerHTML = Object.keys(LOOK.ANIMALS).map(function (k) { var A = LOOK.ANIMALS[k]; return '<button class="chip' + (lk.animals.indexOf(k) >= 0 ? ' on' : '') + '" data-k="' + k + '">' + A[1] + ' ' + A[0] + '</button>'; }).join('');
+      G.$$('#pals .chip').forEach(function (b) { b.onclick = function () { lk.pal = b.dataset.k; G.$$('#pals .chip').forEach(function (x) { x.classList.toggle('on', x === b); }); G.sfx('tap'); }; });
+      G.$$('#fls .chip').forEach(function (b) { b.onclick = function () { lk.flower = b.dataset.k; G.$$('#fls .chip').forEach(function (x) { x.classList.toggle('on', x === b); }); G.sfx('tap'); }; });
+      G.$$('#ans .chip').forEach(function (b) { b.onclick = function () { var i = lk.animals.indexOf(b.dataset.k); if (i >= 0) lk.animals.splice(i, 1); else { if (lk.animals.length >= 3) return G.toast('Up to 3'); lk.animals.push(b.dataset.k); } b.classList.toggle('on', i < 0); G.sfx('tap'); }; });
+    }
+    var OW = ['you miss me', 'you feel sad', 'you can’t sleep', 'you need a laugh', 'it’s your birthday', 'you feel proud', 'you had a bad day', 'you need a hug'];
+    function wordsStep() {
+      var w = c.words, m = LOOK.mode(c), h = '', who = c.to.name || 'them';
+      w.letters = w.letters || []; w.open = w.open || []; w.coupons = w.coupons || [];
+      /* a new gift starts with everything already written; changing who it is for swaps the untouched set */
+      var rs = READY.set(c), rk = [c.type, (c.from || {}).g, c.to.g, c.to.age, c.to.name, c.to.nick, (c.from || {}).name].join('|'), any = rs.letters.length > 0, same = function () { var o = w.ready && w.ready.s; return o && G.hash(JSON.stringify([w.letters, w.open, w.coupons])) === o; };
+      function fillReady() { w.letters = rs.letters.slice(); w.open = rs.open.slice(); w.coupons = rs.coupons.slice(0, 8); w.jar = rs.jar || null; w.letters = JSON.parse(JSON.stringify(w.letters)); w.open = JSON.parse(JSON.stringify(w.open)); w.ready = { k: rk, s: G.hash(JSON.stringify([w.letters, w.open, w.coupons])) }; }
+      if (any && !w.ready && !w.letters.length && !w.open.length && !w.coupons.length && !edit) fillReady(); else if (any && w.ready && w.ready.k !== rk && same()) fillReady();
+      G.$('#wsub').textContent = m === 'games' ? 'This gift is just games, so the app stays word-free. You can still leave a short note.' : (w.ready ? 'Already written for ' + who + ', in your voice. Read them, change any line, or remove what you don’t want.' : 'Everything here is shown exactly as you write it. Leave anything empty to skip it.');
+      if (LOOK.allow('whisper', c)) h += '<label class="f">The phrase their petals bloom into</label><div class="chips" id="whs">' + LOOK.whispers(c).map(function (x) { return '<button class="chip' + (LOOK.whisper(c) === x ? ' on' : '') + '">' + G.esc(x) + '</button>'; }).join('') + '</div>';
+      if (any) h += '<button class="btn ghost small" id="rdy" style="margin:6px 0 4px">' + (w.ready ? 'Start again from the ready-made set' : 'Add the ready-made letters for ' + G.esc(who)) + '</button>';
+      if (LOOK.allow('letters', c)) h += '<label class="f">Letters (they open them one by one)</label><div id="lets"></div><button class="btn ghost small" id="addl">＋ Add a letter</button>';
+      if (LOOK.allow('openWhen', c)) h += '<label class="f">“Open when…” notes</label><div id="ows"></div><button class="btn ghost small" id="addo">＋ Add an “Open when…”</button>';
+      if (LOOK.allow('coupons', c)) h += '<label class="f">Coupons (one per line, like “One movie night, my treat”)</label><textarea class="in" id="cps" maxlength="1200" style="min-height:90px"></textarea>';
+      if (rs.jar && LOOK.allow('jar', c)) h += '<label class="f">Happy jar (one line each)</label><textarea class="in" id="jars" maxlength="4000" style="min-height:150px"></textarea>';
+      if (any) h += '<p class="mut small" style="margin-top:14px">Worry pop has its own answers in your voice too: ' + rs.worries.length + ' worries, ready to pop.</p>';
+      G.$('#wbox').innerHTML = h;
+      if (G.$('#rdy')) G.$('#rdy').onclick = function () { var go = function () { fillReady(); wordsStep(); G.sfx('good'); }; if (!w.ready && !w.letters.length && !w.open.length) return go(); G.ask('Use the ready-made set?', 'This replaces the letters, notes and coupons on this page.', [{ t: 'Keep mine' }, { t: 'Use the set', c: 'pink', f: go }]); };
+      if (G.$('#jars')) { G.$('#jars').value = (w.jar || rs.jar).join('\n'); G.$('#jars').oninput = function () { w.jar = this.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 60); }; }
+      G.$$('#whs .chip').forEach(function (b) { b.onclick = function () { w.whisper = b.textContent; G.$$('#whs .chip').forEach(function (x) { x.classList.toggle('on', x === b); }); G.sfx('tap'); }; });
+      function drawL() { var el = G.$('#lets'); if (!el) return; el.innerHTML = w.letters.map(function (l, i) { return '<details class="card lt"' + (l.b ? '' : ' open') + '><summary>' + G.esc(l.t || 'New letter') + '</summary><input class="in" data-lt="' + i + '" maxlength="60" placeholder="Title (e.g. For a rainy day)" value="' + G.esc(l.t) + '"><div class="gap" style="height:8px"></div><textarea class="in" data-lb="' + i + '" maxlength="3000" placeholder="Your letter…">' + G.esc(l.b) + '</textarea><button class="btn ghost small" data-lx="' + i + '" style="margin-top:8px">Remove</button></details>'; }).join(''); bindL(); }
+      function bindL() { G.$$('[data-lt]').forEach(function (e) { e.oninput = function () { w.letters[+e.dataset.lt].t = e.value; }; }); G.$$('[data-lb]').forEach(function (e) { e.oninput = function () { w.letters[+e.dataset.lb].b = e.value; }; }); G.$$('[data-lx]').forEach(function (e) { e.onclick = function () { w.letters.splice(+e.dataset.lx, 1); drawL(); }; }); }
+      function drawO() { var el = G.$('#ows'); if (!el) return; el.innerHTML = w.open.map(function (o, i) { return '<details class="card lt"' + (o.b ? '' : ' open') + '><summary>Open when ' + G.esc(o.w) + '</summary><select class="in" data-ow="' + i + '">' + OW.concat(OW.indexOf(o.w) < 0 && o.w ? [o.w] : []).map(function (x) { return '<option' + (o.w === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select><div class="gap" style="height:8px"></div><textarea class="in" data-ob="' + i + '" maxlength="1500" placeholder="Your words…">' + G.esc(o.b) + '</textarea><button class="btn ghost small" data-ox="' + i + '" style="margin-top:8px">Remove</button></details>'; }).join('');
+        G.$$('[data-ow]').forEach(function (e) { e.onchange = function () { w.open[+e.dataset.ow].w = e.value; }; }); G.$$('[data-ob]').forEach(function (e) { e.oninput = function () { w.open[+e.dataset.ob].b = e.value; }; }); G.$$('[data-ox]').forEach(function (e) { e.onclick = function () { w.open.splice(+e.dataset.ox, 1); drawO(); }; }); }
+      drawL(); drawO();
+      if (G.$('#addl')) G.$('#addl').onclick = function () { if (w.letters.length >= 12) return G.toast('Up to 12 letters'); w.letters.push({ t: '', b: '' }); drawL(); };
+      if (G.$('#addo')) G.$('#addo').onclick = function () { if (w.open.length >= 12) return G.toast('Up to 12'); w.open.push({ w: OW[w.open.length % OW.length], b: '' }); drawO(); };
+      if (G.$('#cps')) { G.$('#cps').value = w.coupons.join('\n'); G.$('#cps').oninput = function () { w.coupons = this.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 8); }; }
+      G.$('#note').value = c.note || '';
+    }
+    function madeSum() { var f = MADE.fit(c), y = MADE.on(c), n = f.filter(function (i) { return y.indexOf(i) < 0; }), j = function (l) { return l.map(function (i) { return i.n; }).join(', '); }; return '<div class="msum"><b>Made for ' + G.esc(c.to.name) + '</b><br>' + (y.length ? 'Will be sent: ' + j(y) : 'Nothing switched on') + (n.length ? '<br>Won’t be sent: ' + j(n) : '') + '</div>'; }
+    function cleanWords() {
+      var w = c.words; c.note = G.$('#note').value.trim();
+      if (!LOOK.allow('letters', c)) w.letters = []; else w.letters = (w.letters || []).filter(function (l) { return l.b.trim(); });
+      if (!LOOK.allow('openWhen', c)) w.open = []; else w.open = (w.open || []).filter(function (o) { return o.b.trim(); });
+      if (!LOOK.allow('coupons', c)) w.coupons = [];
+      var dj = READY.set(c).jar; if (!dj || !w.jar || !w.jar.length || w.jar.join() === dj.join()) delete w.jar;
+      if (!LOOK.allow('whisper', c)) delete w.whisper; else w.whisper = LOOK.whisper(c);
+    }
+    function show(n) {
+      if (n === 1) { if (!c.type) return G.toast('Pick who it’s for'); gchips(G.$('#fg'), c.from); gchips(G.$('#tg'), c.to); G.$('#fn').value = c.from.name; G.$('#tn').value = c.to.name; G.$('#nk').value = c.to.nick || ''; ages(); }
+      if (n === 2) {
+        c.from.name = G.$('#fn').value.trim(); c.to.name = G.$('#tn').value.trim(); c.to.nick = G.$('#nk').value.trim();
+        if (!c.from.g || !c.to.g) return G.toast('Pick guy or girl for both');
+        if (!c.to.name) return G.toast('Add their name');
+        levels();
+      }
+      if (n === 3) lookStep();
+      stopLive(); if (n === 4) madeStep();
+      if (n === 5) gamesList();
+      if (n === 6) wordsStep();
+      if (n === 7) {
+        cleanWords();
+        if (!c.games.length) { show(5); return G.toast('Pick at least one game'); }
+        /* older versions of their app read the game list, so keep the two in step */
+        ['wild', 'meadow', 'date', 'myth'].forEach(function (id) { var k = c.games.indexOf(id), on = c.made.indexOf(id) >= 0; if (on && k < 0) c.games.push(id); if (!on && k >= 0) c.games.splice(k, 1); });
+        c.known = GAMES.map(function (g) { return g.id; }); c.gv = 20;
+        if (!c.label) c.label = c.tone >= 1 ? (c.to.name + '’s Games') : 'Kizuna Play';
+        G.$('#lb').value = c.label;
+        var t = TONE.type(c.type);
+        G.$('#sum').innerHTML = '<b>' + t.em + ' ' + G.esc(c.to.name) + '</b> · ' + t.label + '<br>Feel: ' + TONE.LEVELS[c.tone].n + '<br>Look: ' + LOOK.FLOWERS[c.look.flower].em + ' ' + LOOK.PAL[c.look.pal].n + (c.look.animals.length ? ' · ' + c.look.animals.map(function (a) { return LOOK.ANIMALS[a][1]; }).join('') : '') + '<br>Games: ' + c.games.filter(function (id) { return !G.MOVED[id]; }).length + ' · Note: ' + (c.note ? 'yes' : 'none') + (c.words.letters.length ? ' · Letters: ' + c.words.letters.length : '') + (c.words.open.length ? ' · Open-when: ' + c.words.open.length : '') + (c.words.whisper ? '<br>Petal phrase: “' + G.esc(c.words.whisper) + '”' : '') + '<br><br>A sample line they’ll see: <i>“' + G.esc(sample()) + '”</i>' + madeSum();
+      }
+      step = n;
+      G.$$('.step', p).forEach(function (s) { s.classList.toggle('on', +s.dataset.s === n); });
+      G.$$('.prog i', p).forEach(function (s, i) { s.classList.toggle('on', i <= n); });
+      G.$('#next', p).textContent = n === STEPS - 1 ? (edit ? 'Save & push to ' + (c.to.name || 'them') : 'Create gift') : 'Next';
+      G.$('#next', p).style.display = n === 0 ? 'none' : '';
+      p.scrollTop = 0;
+    }
+    function sample() { var old = G.C; G.C = c; var s = TONE.line('win', 3); G.C = old; return s; }
+    G.$('#next', p).onclick = function () {
+      if (step < STEPS - 1) return show(step + 1);
+      c.label = (G.$('#lb').value.trim() || c.label).slice(0, 30);
+      var b = this; b.disabled = true; b.innerHTML = '<span class="spin"></span> Locking & uploading…';
+      var g = edit ? edit : CLOUD.newGift(c);
+      if (edit) { var keepPack = edit.cfg.pack, rev = edit.cfg.rev; edit.cfg = c; edit.cfg.pack = keepPack; edit.cfg.rev = rev; }
+      CLOUD.pushGift(g).then(function () { G.sfx('win'); G.toast(edit ? 'Pushed to ' + c.to.name + '’s app' : 'Gift created'); detail(g.id); })
+        .catch(function (e) { b.disabled = false; b.textContent = 'Try again'; G.toast(/fetch/i.test(e.message) ? 'No internet. Saved on this phone; push again later.' : e.message, 3500); CLOUD.storeLocal(g); });
+    };
+    show(edit ? 1 : 0);
+  }
+
+  /* ---------------- one gift ---------------- */
+  function detail(id) {
+    var g = CLOUD.gifts().filter(function (x) { return x.id === id; })[0]; if (!g) return dash();
+    var t = TONE.type(g.cfg.type), c = g.cfg;
+    setBar(c.to.name || 'Gift', dash); backTo(dash);
+    var p = page(
+      '<div class="row" style="margin-bottom:14px"><div class="av" style="width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:34px;background:linear-gradient(140deg,#3b2bd1,#8a3cff)">' + t.em + '</div>' +
+      '<div><h2>' + G.esc(c.to.name) + '</h2><span class="mut small">' + t.label + ' · ' + TONE.LEVELS[c.tone].n + '</span></div></div>' +
+      '<button class="btn pink wide" id="apk" style="min-height:56px">⬇ Build APK for ' + G.esc(c.to.name) + '</button>' +
+      '<div id="apkout" class="hidden"><div class="gap"></div><div class="card"><p id="apkmsg" style="margin:0 0 10px"></p><div class="bar2"><button class="btn small" id="save">💾 Save</button><button class="btn small ghost" id="share">📤 Send</button></div></div></div>' +
+      '<div class="gap"></div><button class="btn wide" id="web" style="min-height:52px;background:linear-gradient(135deg,#2a2a3a,#4a4a6a)"> iPhone · Safari link</button>' +
+      '<div class="gap"></div><div class="bar2"><button class="btn ghost" id="edit">✏️ Edit</button><button class="btn ghost" id="pv">👀 Preview</button></div>' +
+      '<div class="gap"></div><button class="btn mint wide" id="push">🚀 Push update to ' + G.esc(c.to.name) + '</button>' +
+      '<p class="small mut center" style="margin:8px 0 0">Only ' + G.esc(c.to.name) + '’s app gets it. Last push: ' + (g.pushed ? new Date(g.pushed).toLocaleString() : 'never') + '</p>' +
+      '<div class="gap2"></div><div class="card"><div class="kv"><span class="mut">Gift ID</span><b>' + g.id + '</b></div><div class="kv"><span class="mut">Secret code</span><b>' + g.pass + '</b></div>' +
+      '<div class="kv"><span class="mut">App name</span><span>' + G.esc(c.label) + '</span></div><div class="kv"><span class="mut">Games</span><span>' + (c.games || []).length + '</span></div>' +
+      '<div class="kv" style="border:0"><span class="mut">Game pack</span><span>' + (c.pack ? G.esc(c.pack.title) + ' (v' + c.pack.ver + ')' : 'Built-in') + '</span></div></div>' +
+      '<div class="gap"></div><button class="btn ghost wide small" id="del" style="color:#ff8a9a">Delete this gift</button>');
+    G.$('#edit', p).onclick = function () { wizard(g); };
+    G.$('#web', p).onclick = function () {
+      var link = CLOUD.webLink(g), msg = 'Games for you 🎮 Open this in Safari, then tap Share → Add to Home Screen: ' + link;
+      var m = G.modal('<h3>📱 iPhone link for ' + G.esc(c.to.name) + '</h3><p class="mut small">Works in Safari on iPhone or iPad, or any browser. Same games, same saves on that phone, and every push you make reaches it too. Push once first so the link has the newest settings.</p>' +
+        '<div class="in" style="font-size:12.5px;word-break:break-all;user-select:text;-webkit-user-select:text;margin:10px 0">' + G.esc(link) + '</div>' +
+        '<button class="btn wide" id="sh">📤 Send the link</button><div class="gap"></div><button class="btn ghost wide small" id="cp">Copy</button>' +
+        '<p class="small dim" style="margin:12px 2px 0">🔒 The secret code sits after the # sign, which browsers never send to the website. Anyone with this link can open the gift, so send it only to ' + G.esc(c.to.name) + '.</p>');
+      G.$('#sh', m).onclick = function () { if (G.native && G.native.shareText) G.native.shareText('Send ' + c.to.name + '’s link', msg); else if (navigator.share) navigator.share({ text: msg }).catch(function () { }); else copy(); };
+      function copy() { (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { G.toast('Link copied'); }, function () { G.toast('Press and hold the link to copy it'); }); }
+      G.$('#cp', m).onclick = copy;
+    };
+    G.$('#pv', p).onclick = function () { sessionStorage.setItem('g67_preview', JSON.stringify(c)); G.go('home.html'); };
+    G.$('#push', p).onclick = function () {
+      var b = this; b.disabled = true; b.innerHTML = '<span class="spin"></span> Pushing…';
+      CLOUD.pushGift(g).then(function () { G.sfx('good'); G.toast('Sent. ' + c.to.name + ' gets it next time the app opens.'); detail(id); })
+        .catch(function (e) { b.disabled = false; b.textContent = '🚀 Try again'; G.toast(e.message, 3500); });
+    };
+    G.$('#apk', p).onclick = function () {
+      if (!G.native || !G.native.buildGift) return G.toast('Building APKs works in the Android app.');
+      var b = this; b.disabled = true; b.innerHTML = '<span class="spin"></span> Building ' + G.esc(c.to.name) + '’s app…';
+      var file = (c.to.name || 'Gift').replace(/[^A-Za-z0-9]/g, '') + '_' + t.label.replace(/[^A-Za-z]/g, '') + '.apk';
+      window.onGiftBuilt = function (ok, msg) {
+        b.disabled = false; b.innerHTML = '⬇ Build again';
+        if (!ok) return G.toast('Build failed: ' + msg, 4000);
+        G.sfx('win'); G.$('#apkout').classList.remove('hidden'); G.$('#apkmsg').textContent = '✅ ' + msg;
+      };
+      G.native.buildGift(CLOUD.giftJs(g), c.label || 'Kizuna Play', g.id, file);
+    };
+    G.$('#save', p).onclick = function () { window.onGiftSaved = function (ok) { G.toast(ok ? 'Saved to your phone' : 'Not saved'); }; G.native.saveGift(); };
+    G.$('#share', p).onclick = function () { G.native.shareGift(); };
+    G.$('#del', p).onclick = function () {
+      if (!confirm('Delete ' + c.to.name + '’s gift from your list? Their app keeps working but you can’t update it anymore.')) return;
+      CLOUD.removeGift(id).then(dash, dash);
+    };
+  }
+
+  /* ---------------- game packs ---------------- */
+  function updates() {
+    setBar('Updates', dash); backTo(dash);
+    var packs = G.load('packs', []);
+    var p = page(
+      '<p class="mut">When you have a new <b>.pack</b> file (new games, levels, fixes), import it here, then pick who gets it.</p>' +
+      '<label class="btn wide" style="min-height:56px">📦 Import a .pack file<input type="file" id="file" class="hidden"></label>' +
+      (function () { var i = selfInfo(), c = i.current, st = i.staged; return '<div class="card small" style="margin-top:12px"><div class="kv" style="border:0"><span class="mut">This phone</span><span>' + (c ? G.esc(c.title || c.id) + ' (v' + c.ver + ')' : 'Built-in version') + '</span></div>' + (st ? '<p class="small mut" style="margin:6px 0 0">v' + st.ver + ' is installed and starts on the next open. <button class="chip" id="rsn">Restart now</button></p>' : '') + (c ? '<button class="chip" id="rst" style="margin-top:8px">Go back to built-in</button>' : '') + '</div>'; })() +
+      '<div class="gap2"></div><h3 style="margin:0 2px 10px">Published packs</h3>' +
+      (packs.length ? packs.map(function (k, i) { return '<div class="pk"><b>' + G.esc(k.title) + '</b> <span class="pill">v' + k.ver + '</span><p class="small mut" style="margin:6px 0 10px">' + G.esc(k.notes || '') + ' · ' + Math.round(k.size / 1024) + ' KB</p><button class="btn small" data-i="' + i + '">Send to…</button></div>'; }).join('') : '<div class="card mut center">Nothing yet.</div>'));
+    G.$$('.pk .btn', p).forEach(function (b) { b.onclick = function () { pickTargets(packs[+b.dataset.i]); }; });
+    var rsn = G.$('#rsn', p); if (rsn) rsn.onclick = function () { G.native.restart(); };
+    var rst = G.$('#rst', p); if (rst) rst.onclick = function () { G.ask('Go back to built-in?', 'This removes the update from this phone only. Gift apps keep theirs.', [{ t: 'Cancel' }, { t: 'Go back', f: function () { G.native.resetOta(); G.native.restart(); } }]); };
+    G.$('#file', p).onchange = function () {
+      var f = this.files[0]; if (!f) return;
+      CLOUD.readPack(f).then(function (pk) {
+        var m = G.modal('<h3>' + G.esc(pk.title || 'Game pack') + ' <span class="pill">v' + pk.ver + '</span></h3><p class="mut">' + G.esc(pk.notes || '') + '</p>' +
+          '<p class="small mut">Your phone signs it with your key, so gift apps only accept it from you.</p><button class="btn wide" id="pub">Sign & upload</button><p class="center small mut" id="pp"></p>' +
+          '<div class="gap"></div><button class="btn ghost wide" id="self">📲 Also install on this phone</button><p class="center small mut">Updates this maker app. New gifts you build will include it too.</p>', { sticky: true });
+        G.$('#self', m).onclick = function () { installHere(pk, this); };
+        G.$('#pub', m).onclick = function () {
+          var b = this; b.disabled = true; b.innerHTML = '<span class="spin"></span> Uploading…';
+          CLOUD.publishPack(pk, function (f) { G.$('#pp', m).textContent = Math.round(f * 100) + '%'; }).then(function (info) {
+            return CLOUD.pushVault().then(function () { m.close(); G.sfx('good'); pickTargets(info); });
+          }).catch(function (e) { b.disabled = false; b.textContent = 'Try again'; G.toast(e.message, 4000); });
+        };
+      }).catch(function (e) { G.toast(e.message, 3500); });
+    };
+  }
+  function selfInfo() { try { return JSON.parse(G.native.otaInfo()); } catch (e) { return {}; } }
+  function installHere(pk, b) {
+    if (!G.native || !G.native.stagePack) return G.toast('This works in the Android app.');
+    b.disabled = true; b.innerHTML = '<span class="spin"></span> Installing…';
+    setTimeout(function () {
+      var ok = G.native.stagePack(pk.zip, JSON.stringify({ id: pk.id, ver: pk.ver, title: pk.title || '', at: Date.now() }));
+      if (!ok) { b.disabled = false; b.textContent = 'Could not install. Try again'; return; }
+      G.sfx('good'); b.textContent = '✓ Installed on this phone';
+      G.ask('Update ready', 'Restart the maker now to use “' + (pk.title || 'the update') + '”?', [{ t: 'Later' }, { t: 'Restart now', c: 'mint', f: function () { G.native.restart(); } }]);
+    }, 50);
+  }
+  function pickTargets(info) {
+    var gifts = CLOUD.gifts(), sel = {};
+    var m = G.modal('<h3>Who gets “' + G.esc(info.title) + '”?</h3><p class="small mut">Everyone else stays exactly as they are.</p>' +
+      '<button class="chip" id="all" style="margin-bottom:10px">Select everyone</button>' +
+      gifts.map(function (g) { var cur = g.cfg.pack && g.cfg.pack.id === info.id && g.cfg.pack.ver >= info.ver; return '<div class="tg" data-id="' + g.id + '"><span>' + TONE.type(g.cfg.type).em + '</span><span class="grow">' + G.esc(g.cfg.to.name) + (cur ? ' <span class="small mut">(has it)</span>' : '') + '</span><span class="sw"></span></div>'; }).join('') +
+      '<div class="gap"></div><button class="btn mint wide" id="send">Send update</button>');
+    function tog(r, on) { sel[r.dataset.id] = on; G.$('.sw', r).classList.toggle('on', on); }
+    G.$$('.tg', m).forEach(function (r) { r.onclick = function () { tog(r, !sel[r.dataset.id]); }; });
+    G.$('#all', m).onclick = function () { G.$$('.tg', m).forEach(function (r) { tog(r, true); }); };
+    G.$('#send', m).onclick = function () {
+      var ids = Object.keys(sel).filter(function (k) { return sel[k]; }); if (!ids.length) return G.toast('Pick at least one person');
+      var b = this; b.disabled = true; b.innerHTML = '<span class="spin"></span> Sending…';
+      CLOUD.sendPackTo(info, ids).then(function (n) { m.close(); G.sfx('win'); G.toast('Sent to ' + n + (n === 1 ? ' person' : ' people') + '. It downloads by itself next time they open the app.'); updates(); })
+        .catch(function (e) { b.disabled = false; b.textContent = 'Try again'; G.toast(e.message, 4000); });
+    };
+  }
+
+  try { if (!window.GIFT && G.native && G.native.bootOk) setTimeout(function () { G.native.bootOk(); }, 2500); } catch (e) { }
+  if (CLOUD.signedIn()) dash(); else signin(true);
+})();
+</script>
+<script>(function(){function f(){var e=document.getElementById("mkver");if(e&&window.G){e.textContent=G.ver();G.whatsNew();}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script>
+</body></html>

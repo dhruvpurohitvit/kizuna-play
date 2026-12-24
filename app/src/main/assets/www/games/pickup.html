@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Pick up!</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css"><link rel="stylesheet" href="../css/made.css">
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.hd{position:fixed;z-index:5;top:calc(var(--sat) + 62px);left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 1px 8px #0008}.hd b{font:400 40px/1 "Young Serif",serif;display:block}.hd span{font:600 14px Figtree,sans-serif}.hd div:last-child{text-align:right}
+#lf{display:flex;gap:6px;justify-content:flex-end;margin-bottom:6px}#lf i{width:26px;height:26px;border-radius:50%;background:#3fae62;display:grid;place-items:center;transition:.3s}#lf i.x{background:rgba(255,255,255,.16);transform:scale(.8)}
+#st{position:fixed;z-index:8;inset:0;display:grid;place-content:end center;justify-items:center;text-align:center;padding:0 26px calc(var(--sab) + 40px);background:linear-gradient(transparent 30%,color-mix(in srgb,var(--bg) 88%,transparent) 74%)}#st h2{font:400 32px/1.12 "Young Serif",serif;margin:0 0 8px}#st p{margin:0 0 16px;max-width:330px;font-size:15.5px;line-height:1.45}#st .q{font:600 25px/1.15 Caveat,cursive;color:var(--gold)}#st button{min-width:240px;min-height:56px;border-radius:18px;background:var(--paper);color:var(--ink);font:600 17px Figtree,sans-serif}
+</style>
+</head><body class="mf"><canvas id="c"></canvas><div class="hd"><div><b id="sc">0</b><span id="sr"></span></div><div><div id="lf"></div><span id="bs"></span></div></div><div id="st"></div>
+<script src="../js/core.js"></script><script src="../js/tone.js"></script><script src="../js/look.js"></script><script src="../data/lw.js"></script><script src="../js/lovewords.js"></script><script src="../js/pickup.js"></script></body></html>

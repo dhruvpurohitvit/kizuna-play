@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Manga Studio</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css">
+<style>
+html,body{overflow:hidden;background:#17121f;color:#fff}
+.sky{display:none}
+.scr{position:fixed;inset:0;display:none}
+.scr.on{display:block}
+/* library */
+#lib{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:calc(var(--sat) + 66px) 16px calc(var(--sab) + 30px);background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--main,#ff6a9a) 55%,#17121f),#17121f 60%)}
+#lib h1{margin:0;text-align:center;font:800 38px Fredoka,sans-serif;letter-spacing:.5px;text-shadow:3px 3px 0 #000,0 0 30px color-mix(in srgb,var(--main,#ff6a9a) 60%,transparent)}
+#lib .sub{text-align:center;opacity:.85;margin:4px 0 16px;font-size:15px}
+.newb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:520px;margin:0 auto 18px;min-height:60px;border-radius:20px;background:linear-gradient(135deg,#fff,#ffe6f0);color:#2a1630;font:700 19px Fredoka;box-shadow:0 6px 0 #0006,0 16px 30px -12px #000}
+.newb:active{transform:translateY(3px);box-shadow:0 3px 0 #0006}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-width:620px;margin:0 auto}
+.bk{background:none;padding:0;text-align:left;color:#fff}
+.bk canvas{width:100%;aspect-ratio:800/1130;border-radius:6px 12px 12px 6px;box-shadow:-4px 0 0 #0005 inset,0 12px 26px -10px #000;background:#fff;display:block}
+.bk b{display:block;font:600 15px Fredoka;margin-top:8px}
+.bk small{opacity:.7;font-size:12px}
+.empty{text-align:center;opacity:.75;margin:30px 10px;line-height:1.5}
+.tips{max-width:520px;margin:24px auto 0;background:#ffffff0d;border:1px solid #ffffff14;border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.55;opacity:.9}
+/* editor */
+#ed{background:#241c30}
+#etop{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:calc(var(--sat) + 8px) 10px 8px}
+#etop .t{flex:1;min-width:0;font:600 16px Fredoka;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.eb{min-width:40px;height:40px;border-radius:12px;background:#ffffff16;border:1px solid #ffffff22;color:#fff;font-weight:800;font-size:15px;padding:0 9px}
+.eb:active{background:#ffffff33}
+.eb.hot{background:var(--main,#ff6a9a);border-color:transparent}
+#stage{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center}
+#pc{touch-action:none;box-shadow:0 14px 40px #000a;border-radius:3px;background:#fff}
+#ibar{position:absolute;left:0;right:0;z-index:6;display:none;gap:6px;padding:6px 10px;flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
+#ibar::-webkit-scrollbar{display:none}
+#ibar button{flex:none}
+#ibar.on{display:flex}
+#ibar.on>:first-child{margin-left:auto}#ibar.on>:last-child{margin-right:auto}
+#ibar button{min-width:42px;height:40px;border-radius:12px;background:#fff;color:#2a1630;font-weight:800;font-size:16px;padding:0 9px;box-shadow:0 3px 0 #0005}
+#ibar button.del{background:#ff5a7a;color:#fff}
+#dock{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#1a1424f2;border-top:1px solid #ffffff14;padding-bottom:var(--sab)}
+#tabs{display:flex;overflow-x:auto;touch-action:pan-x;gap:4px;padding:8px 8px 4px;scrollbar-width:none}
+#tabs::-webkit-scrollbar,#row::-webkit-scrollbar{display:none}
+#tabs button{flex:none;padding:7px 12px;border-radius:999px;background:transparent;color:#fff;opacity:.7;font:600 14px Fredoka}
+#tabs button.on{background:#fff;color:#2a1630;opacity:1}
+#row{display:flex;overflow-x:auto;touch-action:pan-x;gap:8px;padding:6px 10px 10px;scrollbar-width:none;min-height:86px;align-items:center}
+.op{flex:none;width:70px;height:74px;border-radius:14px;background:#ffffff10;border:1px solid #ffffff1a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;padding:3px}
+.op canvas{width:52px;height:46px;border-radius:8px;background:#fff}
+.op .em{font-size:26px;line-height:1}
+.op.on{border-color:var(--main,#ff6a9a);box-shadow:0 0 0 2px var(--main,#ff6a9a) inset}
+.op.wide{width:auto;padding:0 14px;font-size:14px}
+/* reader */
+#rd{background:#0d0a12}
+#rc{position:absolute;inset:0;margin:auto;touch-action:pan-y}
+#rinfo{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 12px);text-align:center;font:600 14px Fredoka;opacity:.8;pointer-events:none}
+#rx{position:absolute;right:12px;top:calc(var(--sat) + 10px);z-index:3}
+/* sheets */
+.sh{position:fixed;inset:0;z-index:80;background:#0009;display:flex;align-items:flex-end;justify-content:center;animation:fi .2s}
+@keyframes fi{from{opacity:0}}
+.sh .bx{width:100%;max-width:520px;max-height:88%;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;background:#fffaf4;color:#2a1630;border-radius:26px 26px 0 0;padding:20px 18px calc(var(--sab) + 18px);animation:su .3s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes su{from{transform:translateY(40%)}}
+.sh h3{margin:0 0 10px;font:700 22px Fredoka;text-align:center}
+.sh textarea,.sh input{width:100%;box-sizing:border-box;border:2px solid #e8d8e8;border-radius:14px;padding:12px;font:500 17px Fredoka,sans-serif;background:#fff;color:#2a1630;resize:none}
+.sh .acts{display:flex;gap:8px;margin-top:12px}
+.sh .acts button{flex:1;min-height:50px;border-radius:16px;font:700 16px Fredoka;background:#efe6f0;color:#2a1630}
+.sh .acts button.go{background:var(--main,#ff6a9a);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chips button{padding:8px 12px;border-radius:999px;background:#f2e8f2;color:#2a1630;font:600 14px Fredoka;border:2px solid transparent}
+.chips button.on{border-color:#2a1630;background:#fff}
+.sw{width:34px;height:34px;border-radius:50%!important;padding:0!important}
+.lab2{font:700 12px Figtree;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin-top:8px}
+.starter{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid #efe2ef;border-radius:18px;padding:10px;margin-bottom:8px;color:#2a1630}
+.starter canvas{width:60px;aspect-ratio:800/1130;border-radius:4px;background:#fff;box-shadow:0 2px 8px #0002;flex:none}
+.starter b{display:block;font:700 16px Fredoka}
+.starter small{opacity:.7;font-size:13px;line-height:1.3;display:block}
+#cprev{display:block;margin:0 auto 6px;width:150px;height:225px}
+</style></head><body>
+<div id="lib" class="scr on">
+  <h1>Manga Studio</h1>
+  <div class="sub" id="lsub">Make your own manga, panel by panel.</div>
+  <button class="newb" id="newb">✏️ New manga</button>
+  <div class="books" id="books"></div>
+  <div class="tips"><b>How it works</b><br>Pick a page layout, tap a panel, then add a scene, characters, speech bubbles and effects. Drag to move. Use the corner dots to resize and turn. Tap a bubble twice to write in it. Save your pages as pictures when you're done.</div>
+</div>
+<div id="ed" class="scr">
+  <div id="etop"><button class="eb" id="eback">←</button><button class="eb" id="pprev">◀</button><div class="t" id="etitle"></div><button class="eb" id="pnext">▶</button><button class="eb" id="eread">▶ Read</button><button class="eb hot" id="esave">⤓</button></div>
+  <div id="stage"><canvas id="pc"></canvas></div>
+  <div id="ibar"></div>
+  <div id="dock"><div id="tabs"></div><div id="row"></div></div>
+</div>
+<div id="rd" class="scr"><canvas id="rc"></canvas><button class="eb" id="rx">✕</button><div id="rinfo"></div></div>
+<script src="../js/core.js"></script>
+<script src="../js/look.js"></script>
+<script src="../js/mangadraw.js"></script>
+<script>
+(function () {
+  'use strict';
+  var C = G.C; LOOK.apply(C); var bar = G.bar('', { home: '../home.html' });
+  var $ = G.$, dpr = Math.min(2, devicePixelRatio || 1), PW = MD.PW, PH = MD.PH;
+  var DB = G.load('manga', { books: [] });
+  function persist() { try { G.save('manga', DB); } catch (e) { G.toast('Storage is full. Delete an old manga to save more.'); } }
+  var mode = LOOK.mode(C), personal = mode === 'partner' || mode === 'family';
+  var from = (C.from && C.from.name) || '', to = (C.to && (C.to.nick || C.to.name)) || '';
+  if (personal && to) $('#lsub').textContent = 'Make your own manga, ' + to + '.';
+  function el(t, cls, html) { var e = document.createElement(t); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function show(id) { G.$$('.scr').forEach(function (s) { s.classList.toggle('on', s.id === id); }); var b = document.querySelector('.bar'); if (b) b.style.display = id === 'lib' ? '' : 'none'; }
+
+  /* ---------- starters ---------- */
+  function P(bg, items, tone) { return { bg: bg, tone: tone || 'none', items: items || [], seed: Math.floor(Math.random() * 1e6) + 1 }; }
+  function ch(c, e, pose, x, y, s, f) { return { t: 'chr', c: c, e: e, pose: pose || 'stand', x: x, y: y, s: s || (pose === 'bust' ? 0.8 : 0.9), r: 0, f: !!f }; }
+  function bu(k, txt, x, y, s, ta, ar) { return { t: 'bub', k: k, txt: txt, x: x, y: y, s: s || 0.3, ar: ar || 1.6, ta: ta == null ? 1.9 : ta, r: 0 }; }
+  function sf(txt, x, y, s, col, r) { return { t: 'sfx', txt: txt, x: x, y: y, s: s || 0.18, col: col || '#ff4a6a', r: r || 0 }; }
+  function mk(k, x, y, s) { return { t: 'mark', k: k, x: x, y: y, s: s || 0.16, r: 0 }; }
+  var STARTERS = [
+    { id: 'blank', n: 'Blank pages', d: 'Start from nothing. Choose any layout.', make: function () { return [{ lay: 4, panels: [P('white'), P('white'), P('white'), P('white')] }]; } },
+    { id: 'cookie', n: 'The Last Cookie', d: 'A four-panel comedy. Two friends, one cookie.', make: function () { return [{ lay: 3, panels: [
+      P('cafe', [ch(0, 'smile', 'stand', 0.28, 0.62, 1.15), bu('speech', 'Only one cookie left…', 0.68, 0.36, 0.42, 2.6, 2.2)]),
+      P('speed', [ch(1, 'shock', 'point', 0.62, 0.62, 1.15, true), sf('!?', 0.22, 0.35, 0.3, '#3a7aff')]),
+      P('action', [ch(0, 'angry', 'cheer', 0.27, 0.62, 1.15), ch(1, 'angry', 'cheer', 0.73, 0.62, 1.15, true), sf('BAM!', 0.5, 0.28, 0.28, '#ff4a6a', -0.15), mk('anger', 0.08, 0.2, 0.2)]),
+      P('cafe', [ch(0, 'laugh', 'bust', 0.3, 0.6, 1.1), ch(1, 'sad', 'bust', 0.72, 0.6, 1.1, true), bu('speech', 'Half each?', 0.5, 0.2, 0.34, 1.2, 1.8), mk('sweat', 0.9, 0.3, 0.2)])] }]; } },
+    { id: 'petal', n: 'Under the Blossoms', d: 'A soft, sparkly moment under falling petals.', make: function () { return [{ lay: 5, panels: [
+      P('sakura', [ch(2, 'smile', 'stand', 0.3, 0.7, 1.3), ch(3, 'cool', 'stand', 0.72, 0.7, 1.3, true)], 'none'),
+      P('shine', [ch(2, 'blush', 'bust', 0.5, 0.62, 1.1), bu('think', 'Say something… anything…', 0.68, 0.22, 0.38, 2.4, 1.9), mk('hearts', 0.14, 0.24, 0.22)], 'dream'),
+      P('sakura', [ch(3, 'think', 'bust', 0.45, 0.62, 1.1, true), bu('speech', 'Hm?', 0.82, 0.24, 0.36, 2.6, 1.3)]),
+      P('shine', [ch(3, 'smile', 'point', 0.66, 0.62, 1.15, true), ch(2, 'love', 'bust', 0.24, 0.66, 0.9), bu('speech', 'There’s a petal in your hair.', 0.6, 0.15, 0.24, 1.9, 2.6), mk('sparkle', 0.08, 0.15, 0.16)], 'dream')] }]; } },
+    { id: 'duel', n: 'Rooftop Rivals', d: 'An action clash with speed lines and big sound effects.', make: function () { return [{ lay: 6, panels: [
+      P('roof', [ch(1, 'cool', 'stand', 0.2, 0.68, 1.1), ch(7, 'angry', 'point', 0.8, 0.68, 1.1, true), bu('shout', 'This ends today!', 0.55, 0.22, 0.42, 0.4, 2.2)]),
+      P('speed', [ch(1, 'angry', 'cheer', 0.5, 0.62, 1.2), sf('WHOOSH', 0.5, 0.18, 0.22, '#3a7aff', -0.1), mk('motion', 0.12, 0.6, 0.3)], 'lines'),
+      P('action', [ch(7, 'shock', 'bust', 0.5, 0.55, 1.1, true), sf('BOOM!', 0.5, 0.2, 0.3, '#ffb020', 0.12), mk('sweat', 0.8, 0.3, 0.2)], 'dots')] }]; } },
+    { id: 'rain', n: 'Rainy Day', d: 'A quiet story about an umbrella and a long walk home.', make: function () { return [{ lay: 2, panels: [
+      P('rain', [ch(4, 'sad', 'stand', 0.3, 0.7, 1.2), bu('box', 'It had been raining since morning.', 0.5, 0.13, 0.18, null, 4.5), mk('gloom', 0.62, 0.42, 0.2)], 'bw'),
+      P('rain', [ch(5, 'smile', 'wave', 0.68, 0.66, 1.2, true), bu('speech', 'Want to share mine?', 0.44, 0.24, 0.3, 0.3, 1.8)], 'grad'),
+      P('sunset', [ch(4, 'laugh', 'bust', 0.32, 0.62, 1.1), ch(5, 'smile', 'bust', 0.72, 0.62, 1.1, true), bu('box', 'The walk home felt shorter.', 0.5, 0.12, 0.17, null, 4.5), mk('music', 0.9, 0.2, 0.2)], 'dream')] }]; } }
+  ];
+  if (personal && from && to) STARTERS.splice(1, 0, { id: 'us', n: 'Starring the two of you', d: 'Two characters named ' + to + ' and ' + from + '. Dress them up and write your own story.', us: true, make: function () { return [{ lay: 4, panels: [
+    P('sky', [ch(8, 'smile', 'stand', 0.3, 0.68, 1.2), ch(9, 'smile', 'wave', 0.72, 0.68, 1.2, true), bu('speech', 'Tap twice to write…', 0.5, 0.2, 0.3, 1.9, 2)]), P('white'), P('white'), P('white')] }]; } });
+  function newBook(st) {
+    var cast = MD.CAST.map(function (c) { return Object.assign({}, c); });
+    if (st.us) { var me = C.from || {}, you = C.to || {}; cast.push({ n: to, hair: you.g === 'm' ? 'short' : 'long', hc: 0, sk: 1, ey: 0, oc: 1, wear: 'dress', g: you.g || 'f' }); cast.push({ n: from, hair: me.g === 'f' ? 'long' : 'spiky', hc: 0, sk: 1, ey: 0, oc: 0, wear: 'jacket', g: me.g || 'm' }); if (you.g === 'm') cast[8].wear = 'hoodie'; if (me.g === 'f') cast[9].wear = 'dress'; }
+    var b = { id: uid(), t: st.id === 'blank' ? 'My manga' : st.n, pages: st.make(), cast: cast, at: Date.now() };
+    DB.books.unshift(b); persist(); return b;
+  }
+
+  /* ---------- library ---------- */
+  function thumb(cv, pg, cast) { cv.width = 160; cv.height = 226; var x = cv.getContext('2d'); MD.renderPage(x, pg, cast, 160 / PW); }
+  function renderLib() {
+    var box = $('#books'); box.innerHTML = '';
+    if (!DB.books.length) { box.appendChild(el('div', 'empty', 'No manga yet.<br>Tap <b>New manga</b> to draw your first page.')); box.style.display = 'block'; return; }
+    box.style.display = '';
+    DB.books.forEach(function (b) { var bt = el('button', 'bk'), cv = el('canvas'); bt.appendChild(cv); bt.appendChild(el('b', '', G.esc(b.t))); bt.appendChild(el('small', '', b.pages.length + ' page' + (b.pages.length > 1 ? 's' : '')));
+      bt.onclick = function () { G.sfx('tap'); bookMenu(b); }; box.appendChild(bt); requestAnimationFrame(function () { thumb(cv, b.pages[0], b.cast); }); });
+  }
+  function bookMenu(b) {
+    var s = sheet('<h3>' + G.esc(b.t) + '</h3>', [['✏️ Edit', function () { openEd(b); }, 1], ['▶ Read it', function () { openRead(b, 0); }], ['Rename', function () { rename(b, renderLib); }], ['Delete', function () { G.ask('Delete this manga?', '“' + b.t + '” will be gone for good.', [{ t: 'Keep it' }, { t: 'Delete', c: 'danger', f: function () { DB.books = DB.books.filter(function (q) { return q !== b; }); persist(); renderLib(); } }]); }]]);
+  }
+  $('#newb').onclick = function () {
+    G.sfx('tap'); var html = '<h3>Start a new manga</h3>'; var s = sheet(html, []);
+    var bx = s.querySelector('.bx');
+    STARTERS.forEach(function (st) { var b = el('button', 'starter'), cv = el('canvas'); b.appendChild(cv); var d = el('div', '', '<b>' + G.esc(st.n) + '</b><small>' + G.esc(st.d) + '</small>'); b.appendChild(d); bx.appendChild(b);
+      var pg = st.make()[0], cast = MD.CAST.slice(); if (st.us) cast = cast.concat([Object.assign({}, MD.CAST[0], { n: to }), Object.assign({}, MD.CAST[1], { n: from })]); requestAnimationFrame(function () { cv.width = 120; cv.height = 170; MD.renderPage(cv.getContext('2d'), pg, cast, 120 / PW); });
+      b.onclick = function () { close(s); var bk = newBook(st); openEd(bk); if (st.us) setTimeout(function () { G.toast('Tap a character, then ✎ Look to style them like you two.', 4200); }, 700); }; });
+  };
+
+  /* ---------- sheets ---------- */
+  function sheet(html, acts) {
+    var s = el('div', 'sh'), bx = el('div', 'bx', html); s.appendChild(bx);
+    if (acts && acts.length) { var a = el('div', 'acts'); a.style.flexDirection = 'column'; acts.forEach(function (q) { var b = el('button', q[2] ? 'go' : '', q[0]); b.onclick = function () { close(s); q[1](); }; a.appendChild(b); }); bx.appendChild(a); }
+    s.addEventListener('click', function (e) { if (e.target === s) close(s); }); document.body.appendChild(s);
+    s._rm = G.pushBack(function () { close(s); return true; }); return s;
+  }
+  function close(s) { if (s && s.parentNode) { s.parentNode.removeChild(s); if (s._rm) s._rm(); } }
+  function askText(title, val, cb, single) {
+    var s = sheet('<h3>' + title + '</h3>' + (single ? '<input maxlength="40">' : '<textarea rows="3" maxlength="160"></textarea>') + '<div class="acts"><button>Cancel</button><button class="go">Done</button></div>', []);
+    var f = s.querySelector(single ? 'input' : 'textarea'); f.value = val || ''; setTimeout(function () { f.focus(); f.select(); }, 60);
+    var bs = s.querySelectorAll('.acts button'); bs[0].onclick = function () { close(s); }; bs[1].onclick = function () { var v = f.value.trim(); close(s); if (v) cb(v); };
+  }
+  function rename(b, after) { askText('Name your manga', b.t, function (v) { b.t = v; persist(); after && after(); }, true); }
+
+  /* ---------- editor ---------- */
+  var B = null, pi = 0, selP = 0, selI = -1, tab = 'layout', pc = $('#pc'), px = pc.getContext('2d'), k = 1, dirty = true;
+  function page() { return B.pages[pi]; }
+  function panels() { var pg = page(), n = MD.LAYOUTS[pg.lay].length; while (pg.panels.length < n) pg.panels.push(P('white')); return pg.panels; }
+  function panel() { return panels()[selP]; }
+  function item() { var p = panel(); return p && selI >= 0 ? p.items[selI] : null; }
+  function openEd(b) { B = b; pi = 0; selP = 0; selI = -1; show('ed'); setTab('layout'); layoutEd(); title(); dirty = true; ibar(); }
+  function title() { $('#etitle').textContent = 'Page ' + (pi + 1) + ' of ' + B.pages.length; }
+  function layoutEd() {
+    var top = $('#etop').offsetHeight, dock = $('#dock').offsetHeight, ib = 52, W = innerWidth, H = innerHeight - top - dock - ib - 10;
+    var w = Math.min(W - 16, H * PW / PH), h = w * PH / PW;
+    var st = $('#stage'); st.style.top = top + 'px'; st.style.height = (H + 4) + 'px';
+    pc.style.width = w + 'px'; pc.style.height = h + 'px'; pc.width = Math.round(w * dpr); pc.height = Math.round(h * dpr); k = pc.width / PW;
+    $('#ibar').style.bottom = dock + 'px'; dirty = true;
+  }
+  addEventListener('resize', function () { if (B && $('#ed').classList.contains('on')) layoutEd(); });
+  function save() { B.at = Date.now(); persist(); }
+  var saveT = 0; function saveSoon() { clearTimeout(saveT); saveT = setTimeout(save, 400); }
+  function draw() {
+    px.setTransform(1, 0, 0, 1, 0, 0); px.clearRect(0, 0, pc.width, pc.height);
+    MD.renderPage(px, page(), B.cast, k, { sel: selP });
+    var it = item(); if (it) { var bb = MD.bbox(MD.panelPoly(page().lay, selP)), sz = MD.itemSize(it, bb.h);
+      px.save(); px.scale(k, k); px.translate(bb.x + it.x * bb.w, bb.y + it.y * bb.h); px.rotate(it.r || 0);
+      px.strokeStyle = '#ff4a8a'; px.lineWidth = 3; px.setLineDash([10, 7]); px.strokeRect(-sz[0] / 2 - 6, -sz[1] / 2 - 6, sz[0] + 12, sz[1] + 12); px.setLineDash([]);
+      [[sz[0] / 2 + 6, sz[1] / 2 + 6, '#ff4a8a', '⤡'], [sz[0] / 2 + 6, -sz[1] / 2 - 6, '#3a7aff', '⟳']].forEach(function (h) { px.fillStyle = h[2]; px.beginPath(); px.arc(h[0], h[1], 20, 0, 6.2832); px.fill(); px.strokeStyle = '#fff'; px.lineWidth = 4; px.stroke(); px.fillStyle = '#fff'; px.font = '800 22px Fredoka'; px.textAlign = 'center'; px.textBaseline = 'middle'; px.fillText(h[3], h[0], h[1] + 1); });
+      px.restore(); }
+  }
+  (function loop() { requestAnimationFrame(loop); if (dirty && B && $('#ed').classList.contains('on')) { dirty = false; draw(); } })();
+
+  /* tabs */
+  var TABS = [['layout', 'Layout'], ['scene', 'Scene'], ['cast', 'Characters'], ['bubble', 'Bubbles'], ['fx', 'Effects'], ['sfx', 'Sounds'], ['tone', 'Tone'], ['page', 'Pages']];
+  TABS.forEach(function (t) { var b = el('button', '', t[1]); b.dataset.t = t[0]; b.onclick = function () { G.sfx('tap'); setTab(t[0]); }; $('#tabs').appendChild(b); });
+  function setTab(t) { tab = t; G.$$('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); }); fillRow(); }
+  function op(label, drawFn, on, click, cls) { var b = el('button', 'op' + (on ? ' on' : '') + (cls ? ' ' + cls : '')); if (drawFn) { if (typeof drawFn === 'string') b.appendChild(el('span', 'em', drawFn)); else { var cv = el('canvas'); cv.width = 104; cv.height = 92; b.appendChild(cv); drawFn(cv.getContext('2d'), 104, 92); } } b.appendChild(el('span', '', label)); b.onclick = function () { G.sfx('tap'); click(); }; $('#row').appendChild(b); return b; }
+  function fillRow() {
+    var row = $('#row'); row.innerHTML = ''; row.scrollLeft = 0; var it = item();
+    if (tab === 'layout') MD.LAYOUTS.forEach(function (L, i) { op(L.length + ' panel' + (L.length > 1 ? 's' : ''), function (x, w, h) { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.save(); var s = h / PH; x.translate((w - PW * s) / 2, 0); x.scale(s, s); for (var j = 0; j < L.length; j++) { var p = MD.panelPoly(i, j); x.beginPath(); p.forEach(function (q, n) { n ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); }); x.closePath(); x.fillStyle = '#e8e0f0'; x.fill(); x.lineWidth = 14; x.strokeStyle = '#2a1630'; x.stroke(); } x.restore(); }, page().lay === i, function () { page().lay = i; panels(); selP = Math.min(selP, L.length - 1); selI = -1; dirty = true; saveSoon(); fillRow(); ibar(); }); });
+    else if (tab === 'scene') MD.SCENES.forEach(function (s) { op(s[1], function (x, w, h) { MD.scene(x, s[0], w, h, 11); }, panel().bg === s[0], function () { panel().bg = s[0]; panel().seed = Math.floor(Math.random() * 1e6) + 1; dirty = true; saveSoon(); fillRow(); }); });
+    else if (tab === 'tone') MD.TONES.forEach(function (s) { op(s[1], function (x, w, h) { if (s[0] === 'bw') x.filter = 'grayscale(1)'; if (s[0] === 'sepia') x.filter = 'sepia(.7)'; MD.scene(x, 'park', w, h, 3); x.filter = 'none'; MD.tone(x, s[0], w, h); }, panel().tone === s[0], function () { panel().tone = s[0]; dirty = true; saveSoon(); fillRow(); }); });
+    else if (tab === 'cast') {
+      if (it && it.t === 'chr') {
+        MD.EXPR.forEach(function (e) { op(e[0], e[1], it.e === e[0], function () { it.e = e[0]; dirty = true; saveSoon(); fillRow(); }); });
+        MD.POSE.forEach(function (p) { op(p[1], function (x, w, h) { x.save(); x.translate(w / 2, h / 2); var s2 = h / (p[0] === 'bust' ? 200 : 300) * 0.95; x.scale(s2, s2); x.translate(-100, p[0] === 'bust' ? -100 : -150); MD.char(x, B.cast[it.c], 'smile', p[0]); x.restore(); }, it.pose === p[0], function () { it.pose = p[0]; dirty = true; saveSoon(); fillRow(); }); });
+      } else {
+        B.cast.forEach(function (c, i) { op(c.n || 'Character', function (x, w, h) { x.save(); var s2 = h / 200 * 0.98; x.translate(w / 2, h / 2); x.scale(s2, s2); x.translate(-100, -100); MD.char(x, c, 'smile', 'bust'); x.restore(); }, false, function () { add(ch(i, 'smile', 'stand', 0.5, 0.6, 0.9)); }); });
+        op('New', '＋', false, function () { maker(null); });
+      }
+    }
+    else if (tab === 'bubble') MD.BUBBLES.forEach(function (bq) { op(bq[1], function (x, w, h) { x.fillStyle = '#f4eef8'; x.fillRect(0, 0, w, h); x.save(); x.translate(w / 2, h / 2 - 4); MD.bubble(x, bq[0], w * 0.7, h * 0.52, 'Hi!', bq[0] === 'box' ? null : 1.9); x.restore(); }, it && it.t === 'bub' && it.k === bq[0], function () { if (it && it.t === 'bub') { it.k = bq[0]; if (bq[0] === 'box') { it.ta = null; it.ar = Math.max(it.ar, 3); } else if (it.ta == null) it.ta = 1.9; dirty = true; saveSoon(); fillRow(); } else { add(bu(bq[0], bq[0] === 'box' ? 'Meanwhile…' : bq[0] === 'shout' ? 'Wait!' : bq[0] === 'think' ? 'Hmm…' : bq[0] === 'whisper' ? 'psst…' : bq[0] === 'love' ? '♥' : 'Hello!', 0.5, 0.25, bq[0] === 'box' ? 0.15 : 0.28, bq[0] === 'box' ? null : 1.9, bq[0] === 'box' ? 4 : bq[0] === 'love' ? 1.1 : 1.7)); setTimeout(editText, 120); } }); });
+    else if (tab === 'fx') MD.MARKS.forEach(function (m) { op('', function (x, w, h) { x.fillStyle = '#f4eef8'; x.fillRect(0, 0, w, h); MD.mark(x, m[0], w / 2, h / 2, h * 0.72); }, false, function () { add(mk(m[0], 0.5, 0.4, 0.2)); }); });
+    else if (tab === 'sfx') { MD.SFX.forEach(function (s) { op('', function (x, w, h) { x.fillStyle = '#f4eef8'; x.fillRect(0, 0, w, h); x.save(); x.translate(w / 2, h / 2); MD.sfx(x, s, Math.min(h * 0.4, w * 1.4 / s.length), '#ff4a6a'); x.restore(); }, false, function () { add(sf(s, 0.5, 0.3, 0.16, MD.SFXC[1 + Math.floor(Math.random() * 4)], (Math.random() - 0.5) * 0.3)); }); }); op('Your own', '✍️', false, function () { askText('Sound effect', '', function (v) { add(sf(v.toUpperCase(), 0.5, 0.3, 0.16, '#ff4a6a', -0.1)); }, true); }); }
+    else if (tab === 'page') {
+      op('Add page', '➕', false, function () { B.pages.splice(pi + 1, 0, { lay: 4, panels: [P('white'), P('white'), P('white'), P('white')] }); pi++; selP = 0; selI = -1; title(); dirty = true; save(); G.toast('Page ' + (pi + 1) + ' added'); });
+      op('Copy page', '⧉', false, function () { B.pages.splice(pi + 1, 0, JSON.parse(JSON.stringify(page()))); pi++; title(); dirty = true; save(); G.toast('Copied to page ' + (pi + 1)); });
+      op('Move ◀', '⇤', false, function () { if (pi > 0) { var t = B.pages.splice(pi, 1)[0]; B.pages.splice(pi - 1, 0, t); pi--; title(); save(); } });
+      op('Move ▶', '⇥', false, function () { if (pi < B.pages.length - 1) { var t = B.pages.splice(pi, 1)[0]; B.pages.splice(pi + 1, 0, t); pi++; title(); save(); } });
+      op('Clear panel', '🧽', false, function () { panel().items = []; panel().bg = 'white'; panel().tone = 'none'; selI = -1; dirty = true; save(); ibar(); });
+      op('Delete page', '🗑', false, function () { if (B.pages.length < 2) return G.toast('A manga needs at least one page.'); G.ask('Delete page ' + (pi + 1) + '?', '', [{ t: 'Keep' }, { t: 'Delete', c: 'danger', f: function () { B.pages.splice(pi, 1); pi = Math.max(0, pi - 1); selP = 0; selI = -1; title(); dirty = true; save(); } }]); });
+      op('Rename', '🏷', false, function () { rename(B, function () {}); });
+      op('Save all', '🖼', false, function () { exportAll(); });
+    }
+  }
+  function add(it) { panel().items.push(it); selI = panel().items.length - 1; dirty = true; saveSoon(); ibar(); G.sfx('pop'); if (it.t === 'chr') setTab('cast'); }
+
+  /* item bar */
+  function ibar() {
+    var b = $('#ibar'), it = item(); b.innerHTML = ''; b.classList.toggle('on', !!it); if (!it) return;
+    var A = [['−', function () { it.s = Math.max(0.05, it.s / 1.12); }], ['＋', function () { it.s = Math.min(3, it.s * 1.12); }], ['⇋', function () { it.f = !it.f; }], ['⬆', function () { var p = panel(); p.items.splice(selI, 1); p.items.push(it); selI = p.items.length - 1; }], ['⬇', function () { var p = panel(); p.items.splice(selI, 1); p.items.unshift(it); selI = 0; }], ['⧉', function () { var c = JSON.parse(JSON.stringify(it)); c.x = Math.min(0.95, c.x + 0.06); c.y = Math.min(0.95, c.y + 0.04); panel().items.push(c); selI = panel().items.length - 1; }]];
+    if (it.t === 'bub') { A.unshift(['✎', editText]); A.splice(3, 0, ['↻ tail', function () { if (it.k === 'box') return; it.ta = ((it.ta || 0) + 0.785) % 6.283; }], ['↔', function () { it.ar = it.ar >= 4.5 ? 1 : it.ar + 0.4; }]); }
+    if (it.t === 'sfx') { A.unshift(['✎', editText]); A.splice(3, 0, ['🎨', function () { var i = MD.SFXC.indexOf(it.col); it.col = MD.SFXC[(i + 1) % MD.SFXC.length]; }]); }
+    if (it.t === 'chr') A.unshift(['✎ Look', function () { maker(it.c); }]);
+    A.push(['🗑', function () { panel().items.splice(selI, 1); selI = -1; ibar(); fillRow(); }, 'del']);
+    A.forEach(function (a) { var bt = el('button', a[2] || '', a[0]); bt.onclick = function () { G.sfx('tap'); a[1](); dirty = true; saveSoon(); }; b.appendChild(bt); });
+  }
+  function editText() { var it = item(); if (!it || (it.t !== 'bub' && it.t !== 'sfx')) return; askText(it.t === 'sfx' ? 'Sound effect' : 'What do they say?', it.txt, function (v) { it.txt = it.t === 'sfx' ? v.toUpperCase() : v; dirty = true; save(); }, it.t === 'sfx'); }
+
+  /* character maker */
+  function maker(ci) {
+    var isNew = ci == null, c = isNew ? Object.assign({}, MD.CAST[Math.floor(Math.random() * 8)], { n: '' }) : Object.assign({}, B.cast[ci]);
+    var s = sheet('<h3>' + (isNew ? 'New character' : 'Style ' + G.esc(c.n || 'character')) + '</h3><canvas id="cprev" width="300" height="450"></canvas><div id="mk"></div><div class="acts"><button>Cancel</button><button class="go">Save</button></div>', []);
+    var mkd = s.querySelector('#mk'), cv = s.querySelector('#cprev'), ex = 'smile';
+    function prev() { var x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 300, 450); x.scale(1.5, 1.5); MD.char(x, c, ex, 'wave'); }
+    function chips(lab, list, key, swatch) { mkd.appendChild(el('div', 'lab2', lab)); var d = el('div', 'chips'); list.forEach(function (v, i) { var val = swatch ? i : v, b = el('button', (swatch ? 'sw' : '') + (c[key] === val ? ' on' : ''), swatch ? '' : v); if (swatch) b.style.background = v; b.onclick = function () { c[key] = val; G.$$('button', d).forEach(function (q) { q.classList.remove('on'); }); b.classList.add('on'); prev(); }; d.appendChild(b); }); mkd.appendChild(d); }
+    mkd.appendChild(el('div', 'lab2', 'Name')); var nm = el('input'); nm.maxLength = 18; nm.value = c.n || ''; nm.placeholder = 'Their name'; mkd.appendChild(nm);
+    chips('Hair', MD.HAIR, 'hair'); chips('Hair colour', MD.HAIRC, 'hc', 1); chips('Skin', MD.SKIN, 'sk', 1); chips('Eyes', MD.EYES, 'ey', 1); chips('Outfit', MD.WEAR, 'wear'); chips('Outfit colour', MD.OUTFIT, 'oc', 1);
+    prev(); cv.onclick = function () { ex = MD.EXPR[Math.floor(Math.random() * MD.EXPR.length)][0]; prev(); };
+    var bs = s.querySelector('.acts').querySelectorAll('button'); bs[0].onclick = function () { close(s); };
+    bs[1].onclick = function () { c.n = nm.value.trim() || (isNew ? 'New friend' : c.n); if (isNew) { B.cast.push(c); close(s); add(ch(B.cast.length - 1, 'smile', 'stand', 0.5, 0.6, 0.9)); } else { B.cast[ci] = c; close(s); } dirty = true; save(); fillRow(); };
+  }
+
+  /* pointer: select / drag / pinch / handles */
+  var pts = {}, drag = null, lastTap = 0;
+  function toPage(e) { var r = pc.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * PW, (e.clientY - r.top) / r.height * PH]; }
+  function hitItem(pIdx, X, Y) { var poly = MD.panelPoly(page().lay, pIdx), bb = MD.bbox(poly), items = panels()[pIdx].items; for (var i = items.length - 1; i >= 0; i--) { var it = items[i], sz = MD.itemSize(it, bb.h), cx = bb.x + it.x * bb.w, cy = bb.y + it.y * bb.h, dx = X - cx, dy = Y - cy, c = Math.cos(-(it.r || 0)), s = Math.sin(-(it.r || 0)), lx = dx * c - dy * s, ly = dx * s + dy * c; if (Math.abs(lx) < sz[0] / 2 + 8 && Math.abs(ly) < sz[1] / 2 + 8) return i; } return -1; }
+  function handleAt(X, Y) { var it = item(); if (!it) return null; var bb = MD.bbox(MD.panelPoly(page().lay, selP)), sz = MD.itemSize(it, bb.h), cx = bb.x + it.x * bb.w, cy = bb.y + it.y * bb.h, c = Math.cos(it.r || 0), s = Math.sin(it.r || 0);
+    var H = [['scale', sz[0] / 2 + 6, sz[1] / 2 + 6], ['rot', sz[0] / 2 + 6, -sz[1] / 2 - 6]]; for (var i = 0; i < H.length; i++) { var hx = cx + H[i][1] * c - H[i][2] * s, hy = cy + H[i][1] * s + H[i][2] * c; if (Math.hypot(X - hx, Y - hy) < 34) return { h: H[i][0], cx: cx, cy: cy, bb: bb }; } return null; }
+  pc.addEventListener('pointerdown', function (e) {
+    pc.setPointerCapture(e.pointerId); var P0 = toPage(e); pts[e.pointerId] = P0;
+    var ids = Object.keys(pts); if (ids.length === 2 && item()) { var a = pts[ids[0]], b = pts[ids[1]], it = item(); drag = { pinch: 1, d0: Math.hypot(a[0] - b[0], a[1] - b[1]), a0: Math.atan2(b[1] - a[1], b[0] - a[0]), s0: it.s, r0: it.r || 0 }; return; }
+    var hd = handleAt(P0[0], P0[1]); if (hd) { var it2 = item(); drag = { handle: hd.h, cx: hd.cx, cy: hd.cy, s0: it2.s, r0: it2.r || 0, d0: Math.hypot(P0[0] - hd.cx, P0[1] - hd.cy), a0: Math.atan2(P0[1] - hd.cy, P0[0] - hd.cx) }; return; }
+    var pIdx = -1, n = MD.LAYOUTS[page().lay].length; for (var i = 0; i < n; i++) if (MD.inPoly(MD.panelPoly(page().lay, i), P0[0], P0[1])) pIdx = i;
+    /* items of the selected panel can stick out of it: test that first */
+    var hi = hitItem(selP, P0[0], P0[1]); if (hi >= 0) pIdx = selP; else if (pIdx >= 0) hi = hitItem(pIdx, P0[0], P0[1]);
+    if (pIdx < 0) return;
+    var changed = pIdx !== selP; selP = pIdx; selI = hi;
+    if (hi >= 0) { var it3 = panel().items[hi], bb = MD.bbox(MD.panelPoly(page().lay, selP)); drag = { move: 1, ox: P0[0] - (bb.x + it3.x * bb.w), oy: P0[1] - (bb.y + it3.y * bb.h), bb: bb, moved: 0 };
+      var now = Date.now(); if (now - lastTap < 320 && (it3.t === 'bub' || it3.t === 'sfx')) { drag = null; editText(); } lastTap = now; }
+    else drag = null;
+    dirty = true; ibar(); var want = hi >= 0 ? ({ chr: 'cast', bub: 'bubble' })[panel().items[hi].t] : null; if (want && want !== tab) setTab(want); else if (changed || tab === 'cast' || tab === 'bubble') fillRow();
+  });
+  pc.addEventListener('pointermove', function (e) {
+    if (!pts[e.pointerId]) return; var P1 = toPage(e); pts[e.pointerId] = P1; if (!drag) return; var it = item(); if (!it) return;
+    if (drag.pinch) { var ids = Object.keys(pts); if (ids.length < 2) return; var a = pts[ids[0]], b = pts[ids[1]]; it.s = Math.max(0.05, Math.min(3, drag.s0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / drag.d0)); it.r = drag.r0 + Math.atan2(b[1] - a[1], b[0] - a[0]) - drag.a0; }
+    else if (drag.handle === 'scale') it.s = Math.max(0.05, Math.min(3, drag.s0 * Math.hypot(P1[0] - drag.cx, P1[1] - drag.cy) / drag.d0));
+    else if (drag.handle === 'rot') { var r = drag.r0 + Math.atan2(P1[1] - drag.cy, P1[0] - drag.cx) - drag.a0; var snap = Math.round(r / 1.5708) * 1.5708; it.r = Math.abs(r - snap) < 0.08 ? snap : r; }
+    else if (drag.move) { it.x = (P1[0] - drag.ox - drag.bb.x) / drag.bb.w; it.y = (P1[1] - drag.oy - drag.bb.y) / drag.bb.h; it.x = Math.max(-0.3, Math.min(1.3, it.x)); it.y = Math.max(-0.3, Math.min(1.4, it.y)); drag.moved = 1; }
+    dirty = true;
+  });
+  function up(e) { delete pts[e.pointerId]; if (drag) { saveSoon(); } if (!Object.keys(pts).length) drag = null; else if (drag && drag.pinch) drag = null; }
+  pc.addEventListener('pointerup', up); pc.addEventListener('pointercancel', up);
+
+  $('#eback').onclick = function () { G.sfx('tap'); save(); B = null; show('lib'); renderLib(); };
+  $('#pprev').onclick = function () { if (pi > 0) { pi--; selP = 0; selI = -1; title(); dirty = true; ibar(); fillRow(); G.sfx('tap'); } };
+  $('#pnext').onclick = function () { if (pi < B.pages.length - 1) { pi++; selP = 0; selI = -1; title(); dirty = true; ibar(); fillRow(); G.sfx('tap'); } else { G.ask('Add a new page?', '', [{ t: 'Not yet' }, { t: 'Add page', c: 'mint', f: function () { B.pages.push({ lay: 4, panels: [P('white'), P('white'), P('white'), P('white')] }); pi = B.pages.length - 1; selP = 0; selI = -1; title(); dirty = true; save(); ibar(); fillRow(); } }]); } };
+  $('#etitle').onclick = function () { rename(B); };
+  $('#eread').onclick = function () { save(); openRead(B, pi); };
+
+  /* ---------- export ---------- */
+  function pageImage(pg, cast) { var cv = document.createElement('canvas'); cv.width = Math.round(PW * 1.5); cv.height = Math.round(PH * 1.5); var x = cv.getContext('2d'); MD.renderPage(x, pg, cast, 1.5); x.font = '600 16px Fredoka'; x.fillStyle = 'rgba(0,0,0,.35)'; x.textAlign = 'right'; x.fillText('made in Kizuna Play', cv.width - 30, cv.height - 14); return cv; }
+  function saveCanvas(cv, name) {
+    var url = cv.toDataURL('image/png'), b64 = url.split(',')[1], N = window.G67;
+    if (N && N.saveImage) { var ok = false; try { ok = N.saveImage(b64, name); } catch (e) {} G.toast(ok ? 'Saved to your Photos (Pictures › Kizuna Play) ✓' : 'Could not save the picture.'); return; }
+    if (N) { var s = sheet('<h3>Your page</h3><img src="' + url + '" style="width:100%;border-radius:8px;box-shadow:0 4px 18px #0003"><p style="text-align:center;opacity:.75;font-size:14px">Update the app to save straight to your photos. For now, take a screenshot.</p>', [['Done', function () {}, 1]]); return; }
+    var a = document.createElement('a'); a.href = url; a.download = name + '.png'; document.body.appendChild(a); a.click(); a.remove(); G.toast('Saved ✓');
+  }
+  $('#esave').onclick = function () { G.sfx('tap'); selI = -1; ibar(); saveCanvas(pageImage(page(), B.cast), (B.t || 'manga').replace(/\s+/g, '-') + '-p' + (pi + 1)); };
+  function exportAll() { B.pages.forEach(function (pg, i) { setTimeout(function () { saveCanvas(pageImage(pg, B.cast), (B.t || 'manga').replace(/\s+/g, '-') + '-p' + (i + 1)); }, i * 500); }); }
+
+  /* ---------- reader ---------- */
+  var RB = null, ri = 0, rc = $('#rc'), rx0 = 0;
+  function openRead(b, i) { RB = b; ri = i || 0; show('rd'); drawRead(); }
+  function drawRead() { var W = innerWidth, H = innerHeight - 90, w = Math.min(W - 12, H * PW / PH), h = w * PH / PW; rc.style.width = w + 'px'; rc.style.height = h + 'px'; rc.width = Math.round(w * dpr); rc.height = Math.round(h * dpr); MD.renderPage(rc.getContext('2d'), RB.pages[ri], RB.cast, rc.width / PW); $('#rinfo').textContent = RB.t + ' · ' + (ri + 1) + ' / ' + RB.pages.length + (ri === RB.pages.length - 1 ? ' · The End' : '  · tap or swipe →'); }
+  rc.addEventListener('pointerdown', function (e) { rx0 = e.clientX; });
+  rc.addEventListener('pointerup', function (e) { var dx = e.clientX - rx0, go = Math.abs(dx) > 40 ? (dx < 0 ? 1 : -1) : (e.clientX > innerWidth / 3 ? 1 : -1); var n = ri + go; if (n >= 0 && n < RB.pages.length) { ri = n; G.sfx('page'); drawRead(); } });
+  $('#rx').onclick = function () { if (B) { show('ed'); layoutEd(); } else { show('lib'); renderLib(); } };
+  G.pushBack(function () { if ($('#rd').classList.contains('on')) { $('#rx').click(); return true; } if ($('#ed').classList.contains('on')) { $('#eback').click(); return true; } G.go('../home.html'); return true; });
+
+  renderLib();
+  if (/#new/.test(location.hash)) $('#newb').click();
+  window.__mg = { DB: function () { return DB; }, B: function () { return B; }, st: function () { return { pi: pi, selP: selP, selI: selI, tab: tab }; }, page: function () { return B && page(); } };
+})();
+</script>
+</body></html>

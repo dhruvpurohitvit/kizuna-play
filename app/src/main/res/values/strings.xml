@@ -1,0 +1,5 @@
+<resources>
+  <string name="app_name">Kizuna Play</string>
+  <!-- Reserved slot: a gift app's launcher label is written here (see GiftBuilder.LABEL_SLOT). Keep exactly 48 ASCII chars. -->
+  <string name="gift_label" translatable="false">GIFT_LABEL_SLOT_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</string>
+</resources>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Midnight Files</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0c0a14;font-family:Figtree,sans-serif;color:#f4ecff;-webkit-user-select:none;user-select:none}
+.scr{position:fixed;inset:0;display:none}
+.on{display:block}
+#menu{overflow-y:auto;background:var(--pg);-webkit-overflow-scrolling:touch}
+:root{--hot:#a8323a;--pg:#120d0f;--ac:#e2b45c}body.alien{--hot:#1f7f5c;--pg:#081310;--ac:#a6f0c4}body.signal{--hot:#2c62a8;--pg:#070d18;--ac:#bfe4ff}
+.hero{position:relative;height:min(58vh,430px);overflow:hidden}.hero canvas{position:absolute;inset:0;width:100%;height:100%}.hero:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,var(--pg))}
+.hero>div{position:absolute;left:20px;right:20px;bottom:6px;z-index:1}#menu h1{font:400 38px/1.05 "Young Serif",serif;margin:0 0 8px;text-shadow:0 2px 18px #000}#menu .sub{opacity:.85;font-size:15px;line-height:1.45;max-width:420px}
+#cont{margin:16px 14px 6px}#cont .btn{margin:0;text-align:left;padding:14px 18px;border-radius:18px;line-height:1.35}#cont .btn small{display:block;font-weight:500;opacity:.85;font-size:13px}#cont .btn.g{margin-top:8px;text-align:center}
+.list{padding:0 14px 40px;display:grid;gap:10px}
+.cs{display:flex;gap:12px;align-items:center;border-radius:18px;padding:10px;background:#ffffff0d;border:1px solid #ffffff14;text-align:left;color:#fff;font:inherit;width:100%}
+.cs img{width:58px;height:58px;border-radius:14px;object-fit:cover;object-position:50% 18%;background:#2a1a3a;flex:none}
+.cs b{display:block;font-size:15px}
+.cs i{font-style:normal;font-size:12px;opacity:.65}
+.cs .st{margin-left:auto;font-size:13px;letter-spacing:1px;color:var(--ac);flex:none}
+.cs.lock{opacity:.4}.cs.next{border-color:var(--ac)}
+.chap{font-family:"Young Serif",serif;font-weight:400;opacity:.8;margin:14px 6px 2px;font-size:15px}
+#back{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:12px;z-index:50;width:40px;height:40px;border-radius:50%;border:0;background:#0008;color:#fff;font-size:20px;backdrop-filter:blur(8px)}
+#stage{background:#000}
+#hud{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:60px;right:12px;display:flex;gap:8px;z-index:20;pointer-events:none}
+.pill{background:#0009;backdrop-filter:blur(8px);border-radius:99px;padding:8px 12px;font-weight:800;font-size:13px;white-space:nowrap}
+#tip{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 60px);transform:translateX(-50%);z-index:20;background:#000a;border-radius:12px;padding:8px 14px;font-size:13px;pointer-events:none;transition:opacity .4s;text-align:center;max-width:86vw}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 10px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(transparent,#000c 40%)}
+#sus{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
+#sus button{flex:none;width:74px;border:0;background:none;color:#fff;font-size:11px;font-weight:700;padding:0;text-align:center}
+#sus img{width:66px;height:66px;border-radius:50%;object-fit:cover;object-position:50% 16%;border:2px solid #ffffff50;background:#2a1a3a;display:block;margin:0 auto 3px}
+#sus button.broke img{border-color:#ffd24a;box-shadow:0 0 12px #ffd24a}
+.acts{display:flex;gap:8px}
+.acts button{flex:1;border:0;border-radius:14px;padding:13px 4px;font-weight:800;color:#fff;font-size:14px;background:#ffffff1e;backdrop-filter:blur(6px)}
+.acts .hot{background:var(--hot)}
+#talk{background:#000}
+#tbg{position:absolute;inset:0;width:100%;height:100%}
+#por{position:absolute;left:50%;bottom:24%;height:min(74%,135vw);aspect-ratio:400/520;transform:translateX(-50%);filter:drop-shadow(0 10px 30px #000a);transition:transform .4s}
+#por svg{width:100%;height:100%}
+#por.shake{animation:sh .45s}
+@keyframes sh{20%{transform:translateX(-53%)}40%{transform:translateX(-47%)}60%{transform:translateX(-52%)}80%{transform:translateX(-49%)}}
+#nm{position:absolute;left:16px;bottom:calc(env(safe-area-inset-bottom) + 218px);background:var(--hot);padding:6px 14px;border-radius:10px 10px 0 0;font-weight:800;font-size:14px;z-index:3}
+#tx{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 92px);min-height:110px;max-height:40vh;overflow-y:auto;background:#0b0812e8;border:1px solid #ffffff22;border-radius:0 16px 16px 16px;padding:14px 16px;font-size:16px;line-height:1.5;z-index:2}
+#tx.narr{font-style:italic;color:#e8dcff}
+#ch{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:grid;grid-template-columns:1fr 1fr;gap:8px;z-index:3}
+#ch button{border:0;border-radius:14px;padding:13px 8px;font-weight:800;color:#fff;font-size:13.5px;background:#ffffff1c;backdrop-filter:blur(6px)}
+#ch button.hot{background:var(--hot)}
+#ch button.done{opacity:.55}
+#truth{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:50%;transform:translateX(-50%) scale(.6);opacity:0;background:linear-gradient(135deg,#ffd24a,#ff7a3a);color:#2a0a0a;font-weight:900;padding:10px 22px;border-radius:12px;letter-spacing:2px;transition:all .35s;z-index:5;white-space:nowrap}
+#truth.on2{opacity:1;transform:translateX(-50%) scale(1)}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;z-index:60;background:#15101fef;backdrop-filter:blur(14px);border-radius:24px 24px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 20px);box-shadow:0 -10px 40px #000a;animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet h2{margin:0 0 6px;font-family:"Young Serif",serif;font-weight:400}
+.sheet p{line-height:1.55;opacity:.92}
+.ev{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:14px;background:#ffffff0e;margin:8px 0;border:1px solid transparent;color:#fff;width:100%;text-align:left;font:inherit}
+.ev .em{font-size:26px;flex:none}
+.ev b{display:block}
+.ev span{font-size:13px;opacity:.8;line-height:1.4}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font-weight:800;font-size:15px;color:#fff;background:var(--hot);margin-top:10px}
+.btn.g{background:#ffffff1e}.btn,.btn.g{box-shadow:none}#brief .card{border:0;border-radius:0;box-shadow:none}
+
+#brief{background:#07050c}
+#brief .card{position:absolute;inset:0;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 70px) 20px 120px}
+#brief .tag{font-size:12px;letter-spacing:3px;opacity:.65;text-transform:uppercase}
+#brief h2{font-family:"Young Serif",serif;font-weight:400;font-size:30px;margin:6px 0 4px}
+#brief .meta{opacity:.7;font-size:14px;margin-bottom:16px}
+#brief .vp{display:flex;gap:14px;align-items:center;margin:18px 0;padding:12px;border-radius:16px;background:#ffffff0c}
+#brief .vp img{width:84px;height:84px;border-radius:14px;object-fit:cover;object-position:50% 18%;filter:grayscale(.85) contrast(1.1)}
+#brief p{font-size:16.5px;line-height:1.65}
+#brief .go{width:auto;position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px)}
+.stamp{display:inline-block;border:3px solid #d03a4a;color:#ff5a6a;padding:4px 12px;border-radius:6px;font-weight:900;letter-spacing:3px;transform:rotate(-6deg);margin:6px 0}
+.stamp.x{border-color:#3ad8c0;color:#5af0d8}
+#end{background:#07050c;overflow-y:auto}
+#end .wrap{padding:calc(env(safe-area-inset-top) + 64px) 20px 40px}
+#end img.big{width:100%;max-width:360px;display:block;margin:0 auto;filter:drop-shadow(0 10px 30px #000)}
+#end p{font-size:16px;line-height:1.7}
+.stars{font-size:34px;text-align:center;color:#ffd24a;letter-spacing:6px;margin:8px 0}
+</style>
+</head><body>
+<button id="back">‹</button>
+<div id="menu" class="scr on">
+  <div class="hero"><canvas id="hc"></canvas><div><h1 id="mT"></h1><div class="sub" id="mS"></div></div></div><div id="cont"></div>
+  <div class="list" id="list"></div>
+</div>
+<div id="brief" class="scr"><div class="card" id="bcard"></div><button class="btn go" id="bgo">Enter the scene</button></div>
+<div id="stage" class="scr"></div>
+<div id="hud" style="display:none"><div class="pill" id="hT"></div><div class="pill" id="hC"></div><div class="pill" id="hS" style="margin-left:auto"></div></div>
+<div id="tip" style="opacity:0"></div>
+<div id="bar" style="display:none"><div id="sus"></div><div class="acts"><button id="aN">Notebook</button><button id="aA" class="hot">Accuse</button></div></div>
+<div id="talk" class="scr"><canvas id="tbg"></canvas><div id="por"></div><div id="truth">LIE BROKEN</div><div id="nm"></div><div id="tx"></div><div id="ch"></div></div>
+<div id="end" class="scr"><div class="wrap" id="ewrap"></div></div>
+
+<script src="../lib/three.min.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/anime.js"></script>
+<script src="../js/scene3d.js"></script>
+<script src="../js/mfscene.js"></script>
+<script>window.MF = { m: [], x: [] };</script>
+<script src="../js/mf/m1.js"></script><script src="../js/mf/m2.js"></script><script src="../js/mf/m3.js"></script><script src="../js/mf/m4.js"></script><script src="../js/mf/m5.js"></script>
+<script src="../js/mf/x1.js"></script><script src="../js/mf/x2.js"></script><script src="../js/mf/x3.js"></script><script src="../js/mf/x4.js"></script><script src="../js/mf/x5.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var SV = G.load('mf') || { st: {}, sig: { t: 0, b: 0 } };
+  function save() { G.save('mf', SV); }
+  /* three games share this page: the murders, the strange cases, and the saga they grow into. Saves are shared (ids never changed). */
+  var MODE = { d: { k: 'm', a: 0, b: 100, cls: '', t: 'Midnight Detectives', s: '100 murders. Walk the scene, catch the lie, name the killer.' },
+    alien: { k: 'x', a: 0, b: 40, cls: 'alien', t: 'Alien Files', s: '40 cases nobody can explain. Lights over a reservoir, a room that isn’t there, a man who fell upwards.' },
+    signal: { k: 'x', a: 40, b: 100, cls: 'signal', t: 'The Pale Signal', s: 'One story in 60 cases. Something under the sea is waking up, and it knows your name.' } }[(location.search.match(/[?&]f=(\w+)/) || [])[1]] || null;
+  if (!MODE) MODE = { k: 'm', a: 0, b: 100, cls: '', t: 'Midnight Detectives', s: '100 murders. Walk the scene, catch the lie, name the killer.' };
+  MF[MODE.k] = MF[MODE.k].slice(MODE.a, MODE.b); document.body.className = MODE.cls; document.title = MODE.t; $('#mT').textContent = MODE.t; $('#mS').textContent = MODE.s;
+  var tab = MODE.k, CUR = null, ST = null, S3 = null, unBack = null;
+
+  /* ---------- anime character specs from a name ---------- */
+  var HAIR = ['#1a1420', '#2a1a14', '#4a2a1a', '#6a3a22', '#8a4a2a', '#1a2440', '#2a1a3a', '#c8a070', '#3a3030', '#5a1a2a', '#e8d0a0', '#2a3a4a'];
+  var EYES = ['#6a3aaa', '#2a6aaa', '#aa6a2a', '#2a8a6a', '#8a2a3a', '#4a4a6a', '#c89a3a', '#3a8aaa'];
+  var SKIN = ['#fbe2cf', '#f4d2b6', '#e8be9c', '#d8a47e', '#b8805a', '#8a5a3a'];
+  function spec(p) {
+    var h = G.hash(p.n + '|' + p.r), r = G.rng(h), g = p.g, a = p.a || 'm', rl = (p.r || '').toLowerCase();
+    var s = { g: g, seed: h % 997, skin: SKIN[Math.floor(r() * (r() < .7 ? 4 : 6))], hairColor: HAIR[Math.floor(r() * HAIR.length)], eyeColor: EYES[Math.floor(r() * EYES.length)], eyeShape: ['soft', 'round', 'sharp', 'cool'][Math.floor(r() * 4)], acc: [] };
+    s.hairStyle = g === 'f' ? ['long', 'wavy', 'bob', 'pony', 'bun', 'side', 'curly', 'long'][Math.floor(r() * 8)] : ['messy', 'side', 'slick', 'wolf', 'spiky', 'curly', 'buzz', 'side'][Math.floor(r() * 8)];
+    s.build = g === 'm' ? ['slim', 'fit', 'broad'][Math.floor(r() * 3)] : 'slim';
+    if (a === 'o') { s.hairColor = ['#c8c8d0', '#a8a8b0', '#e8e8ee', '#8a8a90'][Math.floor(r() * 4)]; if (r() < .5) s.acc.push('glasses'); if (g === 'f' && r() < .6) s.hairStyle = 'bun'; if (g === 'm') s.hairStyle = ['slick', 'side', 'buzz', 'side'][Math.floor(r() * 4)]; s.build = g === 'm' ? 'broad' : 'slim'; }
+    if (a === 'y' && r() < .4) s.eyeShape = 'round';
+    var O = g === 'f' ? ['blazer', 'turtle', 'dress', 'kimono', 'jacket', 'hoodie', 'open'] : ['blazer', 'turtle', 'open', 'jacket', 'hoodie', 'kimono', 'tee'];
+    s.outfit = O[Math.floor(r() * O.length)];
+    var PAL = ['#1a1a2a', '#3a1a2a', '#1a2a3a', '#4a3a2a', '#6a1a2a', '#2a3a2a', '#e8e0d0', '#5a4a7a', '#8a6a4a', '#1a3a4a'];
+    s.outfitColor = PAL[Math.floor(r() * PAL.length)]; s.outfit2 = PAL[Math.floor(r() * PAL.length)]; s.accent = ['#d8b040', '#c03a4a', '#3ac0b0', '#b05aff'][Math.floor(r() * 4)];
+    if (/doctor|nurse|surgeon|scientist|chemist|pathologist|medic|researcher|physicist|biologist/.test(rl)) { s.outfit = 'turtle'; s.outfitColor = '#f0f0f4'; }
+    else if (/agent|officer|detective|inspector|colonel|general|captain|soldier|guard|sergeant|major|pilot/.test(rl)) { s.outfit = 'blazer'; s.outfitColor = ['#1a1a24', '#1a2236', '#2a2a2a'][Math.floor(r() * 3)]; }
+    else if (/priest|monk|abbot|shrine|nun|priestess/.test(rl)) { s.outfit = 'kimono'; s.outfitColor = '#1a1a1a'; s.outfit2 = '#e8e0d0'; }
+    else if (/chef|cook|baker/.test(rl)) { s.outfit = 'tee'; s.outfitColor = '#f4f4f0'; }
+    else if (/singer|actress|actor|model|dancer|heiress|star|idol/.test(rl)) { s.outfit = g === 'f' ? 'dress' : 'open'; s.acc.push(g === 'f' ? 'earring' : 'chain'); }
+    else if (/student|teen|intern|kid/.test(rl)) { s.outfit = 'hoodie'; }
+    if (r() < .18) s.acc.push(['earring', 'pendant', 'hoop', 'chain'][Math.floor(r() * 4)]);
+    if (r() < .12 && a !== 'y') s.scar = ['brow', 'cheek', 'lip'][Math.floor(r() * 3)];
+    if (r() < .2) s.mole = 1;
+    return s;
+  }
+  var PIC = {};
+  function pic(p, emo) { var k = p.n + p.r + (emo || ''); return PIC[k] || (PIC[k] = ANIME.dataURL(spec(p), emo || 'neutral')); }
+  function P(arr) { return { n: arr[0], r: arr[1], g: arr[2], a: arr[3], mo: arr[4], al: arr[5], se: arr[6], de: arr[7], ab: arr[8] }; }
+  var PART = { m: { n: 'Inspector Mira Kurose', r: 'inspector', g: 'f', a: 'm' }, x: { n: 'Agent Sol Navarro', r: 'agent', g: 'm', a: 'm' } };
+
+  /* ---------- menu ---------- */
+  var ARCS = { x: ['I · The First Light', 'II · Static', 'III · The Garden', 'IV · Meridian', 'V · The Pale Signal'], m: ['I · Small Hours', 'II · Old Money', 'III · Blood and Stage', 'IV · Cold Water', 'V · The Last Room'] };
+  function menu() {
+    show('menu'); $('#hud').style.display = 'none'; $('#bar').style.display = 'none';
+    var L = MF[tab], html = '';
+    L.forEach(function (c, i) {
+      if (i % 20 === 0) html += '<div class="chap">' + ARCS[tab][(i + MODE.a) / 20 | 0] + '</div>';
+      var st = SV.st[c.id] || 0;
+      html += '<button class="cs" data-i="' + i + '"><img data-p="' + i + '"><div><b>' + (i + 1) + '. ' + G.esc(c.t) + '</b><i>' + G.esc(c.at) + ' · ' + c.y + '</i></div><span class="st">' + (st ? '★★★'.slice(0, st) + '☆☆☆'.slice(0, 3 - st) : '') + '</span></button>';
+    });
+    $('#list').innerHTML = html;
+    var nx = L.filter(function (c) { return !SV.st[c.id]; })[0], dn = L.filter(function (c) { return SV.st[c.id]; }).length;
+    $('#cont').innerHTML = (nx ? '<button class="btn" id="nx">' + (dn ? 'Next: ' : 'Start: ') + G.esc(nx.t) + '<small>' + G.esc(nx.at) + (dn ? ' · ' + dn + ' of ' + L.length + ' solved' : '') + '</small></button>' : '<div class="chap">Every case solved. Go back for the missing stars.</div>') + (MODE.cls === 'signal' ? '<button class="btn g" id="rc">The story so far</button>' : '');
+    if (nx) $('#nx').onclick = function () { G.sfx('tap'); open(nx); }; if ($('#rc')) $('#rc').onclick = recap; hero();
+    var imgs = [].slice.call(document.querySelectorAll('#list img[data-p]')), k = 0;
+    (function lazy() { var n = 0; while (k < imgs.length && n < 6) { var im = imgs[k++], c = L[+im.dataset.p]; im.src = pic(P(c.v), 'neutral'); n++; } if (k < imgs.length && $('#menu').classList.contains('on')) setTimeout(lazy, 30); })();
+    document.querySelectorAll('#list .cs').forEach(function (b) { b.onclick = function () { G.sfx('tap'); open(L[+b.dataset.i]); }; });
+  }
+  var RECAP = 'At Bureau 9 you were sent after lights, voices and people who vanished at 3:33 in the morning. Behind every case stood MERIDIAN, a secret group listening to a signal from the bottom of the sea since 1971.|Some people, called receivers, can hear it. You are one. So is your partner, Agent Navarro.|MERIDIAN locks receivers away in 33 hidden hospitals called the Garden, because it fears the day the signal finishes: the Bloom. Your old director, Hale, helped start it, and has regretted it ever since.|Bureau 9 is closed and you are on the run. You have just found the first Garden, three floors under your own office. Rows of people asleep under glass, humming. One of them is Navarro’s mother.';
+  function recap() { sheet('<h2>The story so far</h2>' + RECAP.split('|').map(function (p) { return '<p>' + p + '</p>'; }).join('') + '<button class="btn" id="cl">Got it</button>'); }
+  /* the picture at the top, drawn once */
+  function hero() {
+    var cv = $('#hc'), d = Math.min(2, devicePixelRatio || 1), w = cv.width = cv.clientWidth * d, h = cv.height = cv.clientHeight * d, x = cv.getContext('2d'), r = G.rng(5), g, i;
+    function grad(a) { g = x.createLinearGradient(0, 0, 0, h); a.forEach(function (c, i) { g.addColorStop(i / (a.length - 1), c); }); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+    function glow(px, py, R, c) { g = x.createRadialGradient(px, py, 0, px, py, R); g.addColorStop(0, c); g.addColorStop(1, 'transparent'); x.fillStyle = g; x.fillRect(px - R, py - R, R * 2, R * 2); }
+    function man(px, py, s) { x.fillStyle = '#060406'; x.beginPath(); x.ellipse(px, py - s * 1.62, s * 0.2, s * 0.23, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(px, py - s * 1.74, s * 0.38, s * 0.07, 0, 0, 7); x.fill(); x.fillRect(px - s * 0.2, py - s * 1.96, s * 0.4, s * 0.2); x.beginPath(); x.moveTo(px - s * 0.2, py - s * 1.42); x.quadraticCurveTo(px - s * 0.5, py - s * 1.36, px - s * 0.42, py - s * 0.3); x.lineTo(px + s * 0.42, py - s * 0.3); x.quadraticCurveTo(px + s * 0.5, py - s * 1.36, px + s * 0.2, py - s * 1.42); x.fill(); x.fillRect(px - s * 0.24, py - s * 0.32, s * 0.18, s * 0.34); x.fillRect(px + s * 0.06, py - s * 0.32, s * 0.18, s * 0.34); }
+    if (!MODE.cls) { grad(['#1a1620', '#3a2128', '#5a2c28', '#1a1012']); for (i = 0; i < 16; i++) { var bw = w * (0.05 + r() * 0.07), bh = h * (0.3 + r() * 0.42), bx = i < 8 ? w * 0.045 * i - w * 0.04 : w - w * 0.045 * (i - 8) - w * 0.05; x.fillStyle = 'rgba(18,10,16,' + (0.55 + r() * 0.4) + ')'; x.fillRect(bx, h * 0.84 - bh, bw, bh); for (var j = 0; j < 12; j++) if (r() < 0.4) { x.fillStyle = 'rgba(255,196,110,' + (0.3 + r() * 0.6) + ')'; x.fillRect(bx + bw * (0.15 + 0.3 * (j % 3)), h * 0.88 - bh + (j / 3 | 0) * h * 0.05, bw * 0.14, h * 0.018); } } glow(w * 0.5, h * 0.3, h * 0.62, 'rgba(255,206,130,.55)'); x.fillStyle = 'rgba(255,220,150,.16)'; x.beginPath(); x.moveTo(w * 0.5, h * 0.22); x.lineTo(w * 0.2, h * 0.9); x.lineTo(w * 0.8, h * 0.9); x.fill(); x.fillStyle = '#0c080a'; x.fillRect(w * 0.495, h * 0.2, w * 0.01, h * 0.62); x.beginPath(); x.ellipse(w * 0.5, h * 0.2, w * 0.035, h * 0.018, 0, 0, 7); x.fill(); x.fillStyle = '#150e12'; x.fillRect(0, h * 0.8, w, h * 0.2); glow(w * 0.5, h * 0.84, h * 0.3, 'rgba(255,200,120,.3)'); man(w * 0.6, h * 0.83, h * 0.2); x.strokeStyle = 'rgba(210,220,255,.2)'; x.lineWidth = d; for (i = 0; i < 170; i++) { var a = r() * w, b = r() * h, l = h * (0.03 + r() * 0.05); x.beginPath(); x.moveTo(a, b); x.lineTo(a - l * 0.2, b + l); x.stroke(); } }
+    else if (MODE.cls === 'alien') { grad(['#04110f', '#0b2c2a', '#1f5a4a', '#0a1a14']); for (i = 0; i < 160; i++) { x.fillStyle = 'rgba(220,255,240,' + r() * 0.9 + ')'; x.fillRect(r() * w, r() * h * 0.7, d * (0.6 + r() * 1.2), d * (0.6 + r() * 1.2)); } glow(w * 0.5, h * 0.24, h * 0.5, 'rgba(170,255,210,.6)'); x.fillStyle = 'rgba(190,255,220,.22)'; x.beginPath(); x.moveTo(w * 0.42, h * 0.25); x.lineTo(w * 0.58, h * 0.25); x.lineTo(w * 0.76, h * 0.86); x.lineTo(w * 0.24, h * 0.86); x.fill(); x.fillStyle = '#071412'; x.beginPath(); x.ellipse(w * 0.5, h * 0.235, w * 0.2, h * 0.032, 0, 0, 7); x.fill(); x.fillStyle = '#d9ffe9'; x.beginPath(); x.ellipse(w * 0.5, h * 0.25, w * 0.1, h * 0.012, 0, 0, 7); x.fill(); x.fillStyle = '#0c2420'; x.beginPath(); x.ellipse(w * 0.5, h * 0.212, w * 0.075, h * 0.034, 0, 3.14, 6.29); x.fill(); x.fillStyle = '#06120e'; for (i = 0; i < 46; i++) { a = i / 45 * w; b = h * (0.08 + r() * 0.16) * (Math.abs(a / w - 0.5) + 0.35); x.beginPath(); x.moveTo(a - w * 0.03, h * 0.86); x.lineTo(a, h * 0.86 - b); x.lineTo(a + w * 0.03, h * 0.86); x.fill(); } x.fillRect(0, h * 0.85, w, h * 0.15); glow(w * 0.5, h * 0.88, h * 0.22, 'rgba(190,255,220,.4)'); man(w * 0.5, h * 0.88, h * 0.075); }
+    else { grad(['#050914', '#0f2546', '#2a5f8c', '#081020']); for (i = 0; i < 200; i++) { x.fillStyle = 'rgba(230,242,255,' + r() + ')'; x.fillRect(r() * w, r() * h * 0.5, d * (0.6 + r()), d * (0.6 + r())); } x.fillStyle = '#081a30'; x.fillRect(0, h * 0.5, w, h * 0.5); glow(w * 0.5, h * 0.62, h * 0.55, 'rgba(190,230,255,.75)'); for (i = 1; i < 9; i++) { x.strokeStyle = 'rgba(220,242,255,' + (0.62 - i * 0.065) + ')'; x.lineWidth = d * 1.6; x.beginPath(); x.ellipse(w * 0.5, h * 0.64, w * 0.07 * i, h * 0.022 * i, 0, 0, 7); x.stroke(); } x.fillStyle = '#fff'; x.beginPath(); x.ellipse(w * 0.5, h * 0.64, w * 0.045, h * 0.012, 0, 0, 7); x.fill(); x.fillStyle = '#04070e'; x.beginPath(); x.moveTo(w * 0.27, h * 0.545); x.lineTo(w * 0.45, h * 0.545); x.lineTo(w * 0.425, h * 0.575); x.lineTo(w * 0.295, h * 0.575); x.fill(); x.fillRect(w * 0.33, h * 0.515, w * 0.05, h * 0.03); x.fillRect(w * 0.353, h * 0.455, w * 0.006, h * 0.07); glow(w * 0.356, h * 0.455, h * 0.03, 'rgba(255,220,160,.9)'); }
+  }
+  function show(id) { ['menu', 'brief', 'stage', 'talk', 'end'].forEach(function (s) { $('#' + s).classList.toggle('on', s === id); }); }
+
+  /* ---------- typewriter ---------- */
+  var typing = null;
+  function type(el, text, ms) { return new Promise(function (res) { if (typing) typing.fin(); el.textContent = ''; var i = 0, t = setInterval(step, ms || 18); function step() { i += 2; el.textContent = text.slice(0, i); if (i >= text.length) fin(); } function fin() { clearInterval(t); el.textContent = text; typing = null; res(); } typing = { fin: fin }; el.onclick = function () { if (typing) typing.fin(); }; }); }
+
+  /* ---------- case ---------- */
+  function open(c) {
+    CUR = c; var kind = c.id[0];
+    ST = { found: {}, broke: {}, asked: {}, tries: 0, stars: 3, kind: kind, sus: c.s.map(P), vic: P(c.v) };
+    show('brief');
+    $('#bcard').innerHTML = '<div class="tag">' + (kind === 'x' ? 'Bureau 9 · Classified' : 'Homicide Division · Case ' + c.id.slice(1)) + '</div><h2>' + G.esc(c.t) + '</h2><div class="meta">' + G.esc(c.at) + ' · ' + c.y + '</div><span class="stamp' + (kind === 'x' ? ' x' : '') + '">' + (kind === 'x' ? 'EYES ONLY' : 'OPEN CASE') + '</span>' +
+      '<div class="vp"><img src="' + pic(ST.vic, kind === 'x' ? 'shock' : 'sad') + '"><div><b>' + G.esc(ST.vic.n) + '</b><div style="opacity:.7;font-size:13px">' + G.esc(ST.vic.r) + '</div><div style="opacity:.55;font-size:12px;margin-top:4px">' + (kind === 'x' ? 'The subject' : 'The victim') + '</div></div></div><p id="hook"></p>' +
+      '<div style="opacity:.75;font-size:13px;margin-top:20px">' + c.s.length + ' people of interest · ' + c.c.length + ' pieces of evidence hidden in the scene</div>';
+    type($('#hook'), c.hook, 14);
+    $('#bgo').className = 'btn go' + (kind === 'x' ? ' x' : '');
+    $('#bgo').onclick = function () { G.sfx('whoosh'); scene(); };
+    guard();
+  }
+  function scene() {
+    var c = CUR; show('stage'); $('#hud').style.display = 'flex'; $('#bar').style.display = 'block';
+    if (!S3) { S3 = SCENE3D.create($('#stage')); S3.onPick = pickClue; }
+    var opt = { night: c.n, rain: c.rain };
+    if (ST.kind === 'm') opt.body = MFSCENE.bodySpot(c.sc);
+    S3.load(MFSCENE.make(c.sc, c.c, opt)); S3.mode('walk'); S3.pause(false);
+    Object.keys(ST.found).forEach(function (i) { S3.found(+i); });
+    hud(); bar();
+    tip(Object.keys(ST.found).length ? 'Tap the floor to walk · drag to look · tap a glint to examine' : 'Drag to look around. Tap the glinting spots to examine evidence. Tap a face below to question them.', 5000);
+  }
+  function hud() { $('#hT').textContent = CUR.t; $('#hC').textContent = 'Clues ' + Object.keys(ST.found).length + '/' + CUR.c.length; $('#hS').textContent = '★★★'.slice(0, ST.stars) + '☆☆☆'.slice(0, 3 - ST.stars); }
+  var tipT = 0;
+  function tip(t, ms) { var el = $('#tip'); el.textContent = t; el.style.opacity = 1; clearTimeout(tipT); tipT = setTimeout(function () { el.style.opacity = 0; }, ms || 2500); }
+  function bar() {
+    $('#sus').innerHTML = ST.sus.map(function (p, i) { return '<button data-i="' + i + '" class="' + (ST.broke[i] ? 'broke' : '') + '"><img src="' + pic(p, 'neutral') + '">' + G.esc(p.n.split(' ')[0]) + '</button>'; }).join('');
+    document.querySelectorAll('#sus button').forEach(function (b) { b.onclick = function () { G.sfx('card'); talk(+b.dataset.i); }; });
+  }
+  function pickClue(id, was) {
+    var cl = CUR.c[id]; if (!cl) return;
+    if (!was) { ST.found[id] = 1; S3.found(id); G.sfx('clue'); G.vib(30); hud(); }
+    sheet('<div style="font-size:52px;text-align:center">' + cl[0] + '</div><h2 style="text-align:center">' + G.esc(cl[1]) + '</h2><p>' + G.esc(cl[2]) + '</p>' + (was ? '' : '<div style="text-align:center;color:#ffd24a;font-weight:800">Added to your notebook</div>') + '<button class="btn g" id="cl">Back to the scene</button>');
+    if (!was && Object.keys(ST.found).length === CUR.c.length) setTimeout(function () { tip('Every piece of evidence found. Question them — or accuse.', 3500); }, 600);
+  }
+  function sheet(html, after) {
+    var old = document.querySelector('.sheet'); if (old) old.remove();
+    var s = document.createElement('div'); s.className = 'sheet'; s.innerHTML = html; document.body.appendChild(s);
+    s.close = function () { s.remove(); if (rmb) rmb(); };
+    var rmb = G.pushBack(function () { rmb = null; s.remove(); });
+    var cl = s.querySelector('#cl'); if (cl) cl.onclick = s.close;
+    if (after) after(s); return s;
+  }
+  $('#aN').onclick = function () { G.sfx('flip'); notebook(); };
+  function notebook() {
+    var c = CUR, f = Object.keys(ST.found);
+    var h = '<h2>Notebook</h2><p style="opacity:.75">' + G.esc(c.t) + ' — ' + G.esc(ST.vic.n) + ', ' + G.esc(ST.vic.r) + '.</p><b>Evidence</b>';
+    h += f.length ? f.map(function (i) { var cl = c.c[i]; return '<div class="ev"><span class="em">' + cl[0] + '</span><div><b>' + G.esc(cl[1]) + '</b><span>' + G.esc(cl[2]) + '</span></div></div>'; }).join('') : '<p style="opacity:.6">Nothing yet. Search the scene for glints.</p>';
+    h += '<b>People</b>' + ST.sus.map(function (p, i) { return '<div class="ev"><img src="' + pic(p) + '" style="width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 16%"><div><b>' + G.esc(p.n) + ' · ' + G.esc(p.r) + '</b><span>' + G.esc(ST.asked[i + 'm'] ? p.mo : 'Not questioned yet.') + (ST.broke[i] ? '<br><b style="color:#ffd24a">Lie broken:</b> ' + G.esc(p.se) : '') + '</span></div></div>'; }).join('');
+    sheet(h + '<button class="btn g" id="cl">Close</button>');
+  }
+
+  /* ---------- interrogation ---------- */
+  var por = null, bgA = 0;
+  function paintBg(seed, kind) {
+    var cv = $('#tbg'), w = cv.width = innerWidth * Math.min(2, devicePixelRatio || 1), h = cv.height = innerHeight * Math.min(2, devicePixelRatio || 1), x = cv.getContext('2d'), r = G.rng(seed);
+    var A = kind === 'x' ? ['#04141a', '#0a3a4a', '#3ad8c0'] : ['#14060e', '#4a1a2a', '#ffb070'];
+    var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, A[0]); g.addColorStop(.7, A[1]); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < 46; i++) { var bx = r() * w, by = r() * h * .75, br = (8 + r() * 46) * w / 400, gg = x.createRadialGradient(bx, by, 0, bx, by, br); gg.addColorStop(0, A[2] + '55'); gg.addColorStop(1, A[2] + '00'); x.fillStyle = gg; x.beginPath(); x.arc(bx, by, br, 0, 7); x.fill(); }
+    x.globalCompositeOperation = 'source-over';
+    x.fillStyle = '#0006'; for (var j = 0; j < 4; j++) { var wx = (j + .3) * w / 4; x.fillRect(wx, h * .12, w * .03, h * .62); }
+    var v = x.createRadialGradient(w / 2, h * .45, h * .2, w / 2, h * .5, h * .8); v.addColorStop(0, '#0000'); v.addColorStop(1, '#000c'); x.fillStyle = v; x.fillRect(0, 0, w, h);
+  }
+  function setPor(p, emo) { if (por) { por.set(emo); return; } $('#por').innerHTML = ''; por = ANIME.portrait($('#por'), spec(p), emo || 'neutral'); }
+  function say(name, text, emo, narr) {
+    $('#nm').textContent = name; $('#nm').style.display = name ? 'block' : 'none'; $('#tx').className = narr ? 'narr' : '';
+    if (emo && por) por.set(emo); if (por && !narr) por.talk(Math.min(4000, text.length * 40));
+    return type($('#tx'), text);
+  }
+  function talk(i) {
+    var p = ST.sus[i], c = CUR; S3.pause(true); show('talk'); $('#tip').style.opacity = 0; $('#bar').style.display = 'none'; $('#hud').style.display = 'none';
+    paintBg(G.hash(p.n), ST.kind); por = null; setPor(p, 'neutral');
+    var first = !ST.asked[i]; ST.asked[i] = 1;
+    say(p.n, first ? intro(p) : pickLine(['What now?', 'You again.', 'I have told you what I know.', 'Ask quickly.'], p), first ? 'neutral' : 'cold');
+    var rm = G.pushBack(function () { leave(); });
+    function leave() { if (rm) { rm(); rm = null; } if (por) { por.kill && por.kill(); por = null; } show('stage'); $('#bar').style.display = 'block'; $('#hud').style.display = 'flex'; S3.pause(false); bar(); }
+    function menuQ() {
+      var Q = [['Where were you?', 'al'], ['About ' + c.v[0].split(' ')[0], 'm'], ['Present evidence', 'ev'], ['Leave', 'out']];
+      $('#ch').innerHTML = Q.map(function (q) { return '<button data-k="' + q[1] + '" class="' + (q[1] === 'ev' ? 'hot' : '') + (ST.asked[i + q[1]] && q[1] !== 'ev' ? ' done' : '') + '">' + q[0] + '</button>'; }).join('');
+      $('#ch').querySelectorAll('button').forEach(function (b) { b.onclick = function () { G.sfx('tap'); var k = b.dataset.k; ST.asked[i + k] = 1;
+        if (k === 'out') return leave();
+        if (k === 'al') return say(p.n, p.al, 'think').then(menuQ);
+        if (k === 'm') return say(p.n, p.ab || p.mo, 'sad').then(function () { return say('', p.mo, null, 1); }).then(menuQ);
+        if (k === 'ev') return present(); }; });
+    }
+    function present() {
+      var f = Object.keys(ST.found);
+      if (!f.length) { say(PART[ST.kind].n, 'We have nothing to show them yet. Search the scene first.', null, 0); return; }
+      sheet('<h2>Present evidence to ' + G.esc(p.n.split(' ')[0]) + '</h2>' + f.map(function (k) { var cl = c.c[k]; return '<button class="ev" data-k="' + k + '"><span class="em">' + cl[0] + '</span><div><b>' + G.esc(cl[1]) + '</b><span>' + G.esc(cl[2]) + '</span></div></button>'; }).join('') + '<button class="btn g" id="cl">Cancel</button>', function (s) {
+        s.querySelectorAll('.ev').forEach(function (b) { b.onclick = function () { s.close(); var k = +b.dataset.k; react(k); }; });
+      });
+    }
+    function react(k) {
+      var hit = c.x.some(function (q) { return q[0] === i && q[1] === k; });
+      if (hit && !ST.broke[i]) {
+        ST.broke[i] = 1; G.sfx('bell'); G.vib([40, 60, 120]); $('#por').classList.remove('shake'); void $('#por').offsetWidth; $('#por').classList.add('shake');
+        $('#truth').classList.add('on2'); setTimeout(function () { $('#truth').classList.remove('on2'); }, 1600);
+        say(p.n, '…', 'shock').then(function () { return wait(500); }).then(function () { return say(p.n, p.se, 'sad'); }).then(menuQ);
+      } else if (hit) say(p.n, 'I already told you the truth about that.', 'cold').then(menuQ);
+      else say(p.n, p.de || 'That has nothing to do with me.', ['cold', 'smirk', 'angry', 'think'][k % 4]).then(menuQ);
+    }
+    $('#ch').innerHTML = ''; setTimeout(menuQ, 300);
+  }
+  function intro(p) { return p.n.split(' ')[0] === p.n ? 'I am ' + p.n + '. ' + cap(p.r) + '. Ask what you came to ask.' : 'My name is ' + p.n + '. I\'m the ' + p.r + '. Let\'s get this over with.'; }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function pickLine(a, p) { return a[G.hash(p.n + Date.now()) % a.length]; }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* ---------- accusation ---------- */
+  $('#aA').onclick = function () {
+    var f = Object.keys(ST.found);
+    if (f.length < Math.min(4, CUR.c.length)) { tip('Find at least 4 pieces of evidence before you accuse anyone. (' + f.length + ' so far)', 3000); G.sfx('bad'); return; }
+    var q = ST.kind === 'x' ? 'Who is hiding the truth?' : 'Who did it?';
+    sheet('<h2>' + q + '</h2>' + ST.sus.map(function (p, i) { return '<button class="ev" data-i="' + i + '"><img src="' + pic(p, 'cold') + '" style="width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 16%"><div><b>' + G.esc(p.n) + '</b><span>' + G.esc(p.r) + '</span></div></button>'; }).join('') + '<button class="btn g" id="cl">Not yet</button>', function (s) {
+      s.querySelectorAll('.ev').forEach(function (b) { b.onclick = function () { var who = +b.dataset.i; s.close(); proof(who); }; });
+    });
+  };
+  function proof(who) {
+    var f = Object.keys(ST.found);
+    sheet('<h2>Which evidence proves it?</h2><p style="opacity:.7">Choose the one thing ' + G.esc(ST.sus[who].n.split(' ')[0]) + ' cannot explain away.</p>' + f.map(function (k) { var cl = CUR.c[k]; return '<button class="ev" data-k="' + k + '"><span class="em">' + cl[0] + '</span><div><b>' + G.esc(cl[1]) + '</b><span>' + G.esc(cl[2]) + '</span></div></button>'; }).join('') + '<button class="btn g" id="cl">Back</button>', function (s) {
+      s.querySelectorAll('.ev').forEach(function (b) { b.onclick = function () { s.close(); judge(who, +b.dataset.k); }; });
+    });
+  }
+  function judge(who, k) {
+    var c = CUR, ok = who === c.k, eOk = k === c.e || (c.e2 != null && k === c.e2);
+    if (ok && eOk) return solved();
+    ST.stars = Math.max(1, ST.stars - 1); hud(); G.sfx('bad'); G.vib(120);
+    var msg = ok ? 'Your instinct is right — but that evidence won\'t hold up. Find the one thing they cannot explain.' : (ST.broke[who] ? 'They lied, but not about the crime. Someone else had more to hide.' : 'It doesn\'t fit. ' + ST.sus[who].n.split(' ')[0] + ' walks out, and the real answer gets colder.');
+    sheet('<div style="text-align:center"><img src="' + pic(PART[ST.kind], 'think') + '" style="width:140px;border-radius:16px"></div><h2>' + G.esc(PART[ST.kind].n) + '</h2><p>' + msg + '</p><button class="btn g" id="cl">Keep investigating</button>');
+  }
+  function solved() {
+    var c = CUR, p = ST.sus[c.k]; if (S3) S3.pause(true); clearTimeout(tipT); $('#tip').style.opacity = 0;
+    SV.st[c.id] = Math.max(SV.st[c.id] || 0, ST.stars); save();
+    G.sfx('win'); G.confetti(90);
+    show('end'); $('#hud').style.display = 'none'; $('#bar').style.display = 'none';
+    var x = ST.kind === 'x';
+    $('#ewrap').innerHTML = '<div style="text-align:center"><span class="stamp' + (x ? ' x' : '') + '">' + (x ? 'TRUTH FOUND' : 'CASE CLOSED') + '</span></div><img class="big" src="' + pic(p, c.ke || 'cold') + '"><h2 style="text-align:center;font-family:"Young Serif",serif;font-weight:400;margin:6px 0 0">' + G.esc(p.n) + '</h2><div style="text-align:center;opacity:.7">' + G.esc(p.r) + '</div><div class="stars">' + '★★★'.slice(0, ST.stars) + '☆☆☆'.slice(0, 3 - ST.stars) + '</div><p id="etx"></p><div id="eact"></div>';
+    type($('#etx'), c.end, 12).then(function () {
+      var a = $('#eact');
+      if (x) {
+        a.innerHTML = '<p style="opacity:.8"><b>Director Hale wants this file. What do you do with it?</b></p><button class="btn x" id="eT">Keep a copy. The truth gets out.</button><button class="btn g" id="eB">Hand it over. Some doors stay shut.</button>';
+        $('#eT').onclick = function () { SV.sig.t++; save(); after(c.note || ''); };
+        $('#eB').onclick = function () { SV.sig.b++; save(); after(c.note || ''); };
+      } else after('');
+    });
+    function after(note) {
+      var a = $('#eact'); a.innerHTML = (note ? '<p style="opacity:.85;font-style:italic;border-left:3px solid #3ad8c0;padding-left:12px">' + G.esc(note) + '</p>' : '') + '<button class="btn' + (x ? ' x' : '') + '" id="eN">Next file</button><button class="btn g" id="eM">All files</button>';
+      $('#eN').onclick = function () { var L = MF[c.id[0]], i = L.indexOf(c); if (L[i + 1]) open(L[i + 1]); else { if (unBack) { unBack(); unBack = null; } menu(); if (MODE.cls === 'alien') G.toast('The story goes on in The Pale Signal', 3600); } };
+      $('#eM').onclick = function () { if (unBack) { unBack(); unBack = null; } menu(); };
+    }
+  }
+
+  function guard() { if (unBack) return; unBack = G.pushBack(function () { unBack = null; if (S3) S3.pause(true); menu(); }); }
+  $('#back').onclick = function () { if ($('#menu').classList.contains('on')) G.pageHome(); else G.goBack(); };
+  menu(); if (MODE.cls === 'signal' && !SV.rec) { SV.rec = 1; save(); recap(); }
+  window.__mf = { open: open, ST: function () { return ST; }, CUR: function () { return CUR; }, talk: talk, pick: pickClue, scene: scene, solved: solved, judge: judge };
+})();
+</script>
+</body></html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Garden, aquarium and zoo</title>
+<link rel="stylesheet" href="common.css">
+<script src="../gift.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/look.js"></script>
+<script src="kpbridge.js"></script>
+<script src="profile.js"></script>
+<style>
+  [hidden]{display:none!important}
+  body{background:var(--olive)}
+  #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+  .bar{position:fixed;z-index:20;top:calc(var(--sat) + 10px);left:64px;right:calc(var(--sar) + 10px);display:flex;gap:6px;align-items:center}
+  .tabs{display:flex;background:rgba(var(--olive4-rgb),.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:4px;gap:2px;flex:1;min-width:0}
+  .tab{flex:1;min-width:0;height:36px;border-radius:999px;font-weight:800;font-size:13px;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+  .tab.on{background:var(--yellow);color:var(--ink)}
+  .round{flex:none;height:44px;min-width:44px;border-radius:999px;background:rgba(var(--olive4-rgb),.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:18px;
+         display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;box-shadow:inset 0 0 0 1.5px rgba(var(--cream-rgb),.25)}
+  .round small{font-size:11px;font-weight:800}
+  .sub{position:fixed;z-index:20;top:calc(var(--sat) + 62px);right:calc(var(--sar) + 10px);display:flex;flex-direction:column;gap:8px}
+  #hint{position:fixed;z-index:15;left:0;right:0;top:calc(var(--sat) + 66px);text-align:center;pointer-events:none;font-family:var(--hand);font-size:22px;color:#fff;
+        text-shadow:0 2px 8px rgba(0,0,0,.6);padding:0 70px;opacity:0}
+  #hint.fade{animation:hint 5s ease forwards}
+  @keyframes hint{0%{opacity:0}10%{opacity:1}75%{opacity:1}100%{opacity:0}}
+  #joy{position:fixed;z-index:20;left:calc(var(--sal) + 22px);bottom:calc(var(--sab) + 26px);width:118px;height:118px;border-radius:50%;
+       background:rgba(var(--olive4-rgb),.35);box-shadow:inset 0 0 0 2px rgba(var(--cream-rgb),.45);touch-action:none;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:var(--yellow);box-shadow:0 3px 10px rgba(0,0,0,.35);pointer-events:none;transition:transform .05s}
+  #joy::after{content:"move";position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+  .sheet{z-index:30}
+  .sheet .new{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  #book .paper{max-height:100%;padding:22px 18px}
+  #book h2{margin:0;color:var(--olive);font-weight:400;font-size:28px}
+  #book .bk-c{margin:2px 0 8px;font-weight:700;color:var(--muted)}
+  #book h3{font-family:var(--serif);font-weight:400;margin:14px 0 6px;color:var(--olive);display:flex;justify-content:space-between}
+  #book h3 span{font-family:var(--font);font-size:13px;font-weight:800;color:var(--muted)}
+  #book ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  #book li{padding:8px 12px;border-radius:12px;background:rgba(var(--olive-rgb),.08);cursor:pointer}
+  #book li b{display:block;font-size:15px}
+  #book li span{display:block;font-size:13px;color:var(--muted)}
+  #book li.f{background:var(--yellow-pale)}
+  #book li.f span{font-family:var(--hand);font-size:19px;color:var(--deep);line-height:1.1}
+  #finale .paper{text-align:center}
+  #finale p{font-family:var(--hand);font-size:27px;line-height:1.2;color:var(--deep);margin:10px 0 16px}
+  #loading{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:var(--olive);font-family:var(--hand);font-size:30px;color:var(--yellow);opacity:0;pointer-events:none;transition:opacity .2s}
+  #loading.show{opacity:1}
+  #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;z-index:60;background:var(--olive)}
+  @media (max-width:370px){ .tab{font-size:12px} #joy{width:104px;height:104px} }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="bar">
+  <div class="tabs"><button class="tab on" data-w="garden">🌻 Garden</button><button class="tab" data-w="aquarium">🐠 Aquarium</button><button class="tab" data-w="zoo">🦫 Zoo</button></div>
+</div>
+<div class="sub">
+  <button class="round" id="bookBtn" aria-label="Your book">📖 <small id="bookN">0/55</small></button>
+  <button class="round" id="nightBtn" aria-label="Change the time of day">🌙</button>
+  <button class="round" id="photoBtn" aria-label="Save or share a picture"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+  <button class="round" id="wideBtn" aria-label="Back to walking" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
+</div>
+<div id="hint"></div>
+<div id="joy"><div id="knob"></div></div>
+<div class="sheet" id="card">
+  <div class="new" id="cNew"></div>
+  <h3 id="cName"></h3>
+  <p class="fact" id="cFact"></p>
+  <p class="comp" id="cComp"></p>
+  <div class="row"><button class="btn ghost" id="cClose">Close</button><button class="btn" id="cNext">Next one ›</button></div>
+</div>
+<div class="overlay" id="book"><div class="paper"></div></div>
+<div class="overlay" id="finale"><div class="paper">
+  <div style="font-size:46px">📖💛</div>
+  <h3 class="serif" style="color:var(--olive);margin:6px 0 0;font-weight:400;font-size:26px">All 55 found</h3>
+  <p id="finText"></p>
+  <button class="btn" style="width:100%">Keep exploring</button>
+</div></div>
+<div id="loading">Building your world…</div>
+<div id="err"><p class="hand" style="font-size:26px;color:var(--yellow)">This phone couldn't start 3D. Please update Android System WebView and try again.</p></div>
+<script>
+/* the current three.js where the phone supports it, the older one otherwise */
+(function () { var ok = false; try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { } if (/[?&]old=1/.test(location.search)) ok = false;
+  document.write('<script src="../lib/' + (ok ? 'three188/three188' : 'three') + '.min.js"><\/script>'); if (ok) document.write('<script>if(!window.THREE){document.write(\'<script src="../lib/three.min.js"><\\/script>\')}<\/script><script src="js/plus.js"><\/script>'); })();
+</script>
+<script src="common.js"></script>
+<script>document.write('<script src="js/' + (KP.partner ? 'words_her' : 'words_fam') + '.js"><\/script>')</script>
+<script src="kpwords.js"></script>
+<script src="js/data.js"></script>
+<script src="js/models.js"></script>
+<script src="../data/lw.js"></script><script src="../js/lovewords.js"></script><script src="js/worldwords.js"></script>
+<script src="js/human.js"></script><script src="../js/namebg.js"></script><script src="js/quests.js"></script>
+<script src="js/world.js"></script>
+<script>document.getElementById('finText').textContent = !WW.personal ? 'You found all 55. The gardens are yours now, any time you want a quiet place.' : S.t(WORDS.WORLD_FINALE) + ' ' + WORDS.ending() + ' ' + S.P.his; kpWorld();</script>
+</body>
+</html>

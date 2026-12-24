@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Case Files</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css">
+<style>
+  :root{--serif:"Young Serif",Georgia,serif;--hand:Caveat,cursive;--yellow:#ffd35c;--deep:#7a1f3d;--olive:#3a2f8f;--cream:#fff;--olive-rgb:58,47,143;--ink:#1d1b2e}
+  :root{--desk:#2a1f18;--desk2:#120d0a;--paperc:#f6edd6;--inkc:#2a221a;--hi:#ffe27a;--red:#b8202e;--mono:"Courier New",ui-monospace,monospace}
+  body.night{--desk:#06140d;--desk2:#000;--paperc:#e4f2e8;--inkc:#0a2016;--hi:#9dffb8;--red:#1a9a50}
+  html,body{background:radial-gradient(120% 70% at 50% 0%,var(--desk),var(--desk2));color:#f4ead8}
+  .sky{display:none}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:80;background:#fffaf0;color:#1d1b2e;border-radius:24px 24px 0 0;padding:20px 18px calc(var(--sab) + 18px);transform:translateY(105%);transition:transform .35s var(--ease);box-shadow:0 -20px 50px rgba(0,0,0,.5);max-width:640px;margin:0 auto}
+  .sheet.open{transform:none}
+  .sheet h3{font-family:var(--serif);font-weight:400;font-size:22px;margin:0 0 6px}
+  .sheet .row{display:flex;gap:8px}.sheet .row .btn{flex:1}
+  .sheet .btn.ghost{color:#1d1b2e;border-color:rgba(0,0,0,.15);background:rgba(0,0,0,.05)}
+  .series{display:flex;flex-direction:column;gap:12px}
+  #hb{position:fixed;z-index:40;left:12px;top:calc(var(--sat) + 8px)}
+  #app{position:fixed;inset:0;overflow:auto;-webkit-overflow-scrolling:touch}
+  .wrap{padding:calc(var(--sat) + 66px) 14px calc(var(--sab) + 90px);max-width:640px;margin:auto}
+  h1{font-family:var(--serif);font-weight:400;font-size:32px;margin:0;line-height:1.05}
+  .lede{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin:6px 0 14px}
+  .rank{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+  .rank b{font-family:var(--serif);font-weight:400;font-size:18px;color:var(--hi)}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .fold{position:relative;text-align:left;padding:22px 12px 12px;border-radius:4px 14px 14px 14px;background:linear-gradient(#d8b878,#c09a58);color:#2a1c10;min-height:112px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+  body.night .fold{background:linear-gradient(#7aa088,#4a7060);color:#04140c}
+  .fold:before{content:"";position:absolute;top:-9px;left:0;width:46%;height:12px;border-radius:6px 6px 0 0;background:inherit}
+  .fold .no{font-family:var(--mono);font-size:11px;letter-spacing:.12em;opacity:.7}
+  .fold .tt{font-family:var(--serif);font-size:16.5px;line-height:1.12;margin:3px 0 4px}
+  .fold .yr{font-size:11.5px;opacity:.75}
+  .fold .stamp{position:absolute;right:8px;top:6px;font-family:var(--mono);font-weight:800;font-size:11px;color:var(--red);border:2px solid var(--red);padding:1px 5px;transform:rotate(8deg);border-radius:3px;background:rgba(255,255,255,.35)}
+  .fold.lock{filter:grayscale(.8) brightness(.6)}
+  /* case view */
+  #case{display:none}
+  body.incase #list{display:none} body.incase #case{display:block}
+  .chead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .chead h2{margin:0;font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.05}
+  .chead .meta{font-family:var(--mono);font-size:11px;letter-spacing:.1em;opacity:.65;text-transform:uppercase}
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:0 -14px;padding-left:14px;padding-right:14px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;padding:8px 11px;border-radius:10px 10px 0 0;background:rgba(255,255,255,.1);font-size:12.5px;font-weight:700;white-space:nowrap;position:relative}
+  .tab.on{background:var(--paperc);color:var(--inkc)}
+  .tab.new:after{content:"";position:absolute;top:5px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--hi)}
+  .doc{position:relative;background:var(--paperc);color:var(--inkc);border-radius:0 12px 12px 12px;padding:18px 16px 18px;box-shadow:0 10px 28px rgba(0,0,0,.45);font-family:var(--mono);font-size:14px;line-height:1.55;min-height:300px}
+  .doc:before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(transparent 0 25px,rgba(0,0,0,.045) 25px 26px);pointer-events:none}
+  .doc .dt{font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:12px;border-bottom:2px solid currentColor;padding-bottom:6px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
+  .doc .dt span:last-child{color:var(--red)}
+  .doc .ln{display:block;width:100%;text-align:left;padding:4px 6px;margin:2px -6px;border-radius:6px;font:inherit;color:inherit;transition:background .2s}
+  .doc .ln.pin{background:var(--hi);box-shadow:inset 3px 0 0 var(--red)}
+  .doc .ln:active{background:rgba(0,0,0,.06)}
+  .doc .brief{font-family:var(--serif);font-size:16px;line-height:1.55;white-space:pre-wrap}
+  .doc .sus{display:flex;gap:10px;align-items:flex-start;margin:10px 0;padding:10px;border-radius:10px;background:rgba(0,0,0,.05)}
+  .doc .sus .av{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(0,0,0,.08)}
+  .doc .sus b{font-family:var(--serif);font-weight:400;font-size:17px;display:block}
+  .doc .tip{font-size:12px;opacity:.6;margin-top:12px;font-family:Figtree,sans-serif}
+  .partner{display:flex;gap:10px;align-items:flex-end;margin:12px 0 0;min-height:54px}
+  .partner .av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-size:22px;color:#222;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+  .partner .bub{background:rgba(255,255,255,.95);color:#222;border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:14px;line-height:1.4;opacity:0;transform:translateY(6px);transition:all .3s}
+  .partner .bub.on{opacity:1;transform:none}
+  .partner .bub b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+  .abar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:8px;padding:10px 12px calc(var(--sab) + 10px);background:linear-gradient(transparent,rgba(0,0,0,.75) 35%)}
+  .abar .btn{flex:1;min-height:48px;font-size:14px;padding:6px 8px}
+  .abar .btn.ghost{flex:0 0 auto}
+  /* solve sheet */
+  .q{margin:12px 0 4px;font-weight:800;font-size:14px}
+  .opts{display:flex;flex-direction:column;gap:6px}
+  .opts button{text-align:left;padding:10px 12px;border-radius:12px;background:rgba(var(--olive-rgb),.08);font-size:14px;line-height:1.35;color:var(--ink)}
+  .opts button.on{background:var(--olive);color:var(--cream)}
+  .opts .mono{font-family:var(--mono);font-size:12.5px}
+  #sheet{max-height:86vh;overflow:auto}
+  #docu{position:fixed;inset:0;z-index:90;background:#050505;color:#eee;display:none;flex-direction:column;justify-content:center;padding:30px 26px;font-family:var(--mono)}
+  #docu.on{display:flex}
+  #docu .tag{font-size:11px;letter-spacing:.28em;color:var(--red);text-transform:uppercase;margin-bottom:12px}
+  body.night #docu .tag{color:#6aff9a}
+  #docu h2{font-family:var(--serif);font-weight:400;font-size:28px;margin:0 0 14px;color:#fff}
+  #docu p{font-size:15px;line-height:1.65;margin:0;white-space:pre-wrap;min-height:6em}
+  #docu .tap{position:absolute;bottom:calc(var(--sab) + 24px);left:0;right:0;text-align:center;font-size:11px;opacity:.5;letter-spacing:.2em}
+  .stars{font-size:28px;letter-spacing:4px;text-align:center;margin:6px 0}
+  .end-line{font-family:var(--hand);font-size:22px;line-height:1.2;color:var(--deep);margin:10px 0 0}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="wrap" id="list">
+    <h1 id="lt">The Case Files</h1>
+    <div class="lede" id="ll"></div>
+    <div class="rank" id="rank"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="wrap" id="case">
+    <div class="chead"><div><div class="meta" id="cm"></div><h2 id="ct"></h2></div></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="doc" id="doc"></div>
+    <div class="partner"><div class="av" id="pav">🕵️</div><div class="bub" id="bub"></div></div>
+  </div>
+</div>
+<div class="abar" id="bar" style="display:none">
+  <button class="btn ghost" id="bNote">📓 <span id="nN">0</span></button>
+  <button class="btn ghost" id="bHint">💡 Hint</button>
+  <button class="btn" id="bSolve">🔎 Solve the case</button>
+</div>
+<div class="sheet" id="sheet"></div>
+<div id="docu"><div class="tag"></div><h2></h2><p></p><div class="tap">TAP TO CONTINUE</div></div>
+<script src="../js/core.js"></script>
+<script src="../js/tone.js"></script>
+<script src="../js/cases/c1.js"></script>
+<script src="../js/cases/c2.js"></script>
+<script src="../js/cases/c3.js"></script>
+<script src="../js/cases/c4.js"></script>
+<script src="../js/cases/c5.js"></script>
+<script src="../js/cases/night.js"></script>
+<script src="../js/casegen.js"></script>
+<script>
+/* bridge the Case Files engine to 67Games */
+(function () {
+  var nm = G.name() || 'Rookie', partner = (G.C.tone >= 1 && G.C.from && G.C.from.name) ? G.C.from.name : 'Rao';
+  window.S = {
+    P: { his: partner, nick: nm, me: (G.C.to && G.C.to.g === 'f') ? 'girl' : 'boy' },
+    load: G.load, save: G.save, esc: G.esc,
+    t: function (s) { return String(s == null ? '' : s).replace(/\{nick\}/g, nm).replace(/\{his\}/g, partner).replace(/\{they\}/g, 'they'); },
+    te: function (s) { return G.esc(S.t(s)).replace(/\n/g, '<br>'); },
+    toast: G.toast, pop: function () { G.sfx('tap'); }, tone: function (f) { G.sfx(f > 400 ? 'tap' : 'bad'); }, chime: function () { G.sfx('clue'); },
+    vibrate: G.vib, pushBack: G.pushBack, music: function () { }, hush: function () { }, say: function () { },
+    homeButton: function () { var b = G.h('<button class="ib" id="hb">←</button>'); document.body.appendChild(b); return b; }
+  };
+  window.WORDS = { ending: function () { return TONE.line('win'); } };
+})();
+</script>
+<script>
+(function () {
+  var SP = new URLSearchParams(location.search).get('s');
+  if (!SP) {
+    var gs = G.load('cases_gen', {}), cs = G.load('cases_case', {}), ns = G.load('cases_night', {});
+    var cnt = function (d) { return Object.keys((d && d.solved) || {}).length; };
+    document.getElementById('lt').textContent = 'Case Files';
+    document.getElementById('ll').textContent = 'Realistic fiction · invented people · real detective work';
+    document.getElementById('rank').style.display = 'none';
+    var g = document.getElementById('grid'); g.className = 'series';
+    g.innerHTML = [['case', '🗂️', 'The Case Files', '50 deep, hand-written cases. Lies, ledgers and long nights.', cnt(cs) + '/50'],
+      ['night', '🛸', 'The Night Files', '12 unexplained events. Most ghosts have a pulse.', cnt(ns) + '/12'],
+      ['gen', '♾️', 'The Endless Casebook', '1000 generated cases. One liar each. Find the line that breaks them.', cnt(gs) + '/1000']]
+      .map(function (x) { return '<button class="fold" data-s="' + x[0] + '" style="min-height:120px"><div class="no">' + x[4] + ' solved</div><div class="tt" style="font-size:22px">' + x[1] + ' ' + x[2] + '</div><div class="yr" style="font-size:13px">' + x[3] + '</div></button>'; }).join('');
+    Array.prototype.forEach.call(g.querySelectorAll('.fold'), function (b) { b.onclick = function () { G.sfx('tap'); G.go('cases.html?s=' + b.dataset.s); }; });
+    S.homeButton().addEventListener('click', function () { G.go('../home.html'); });
+    G.pageHome = '../home.html';
+    return;
+  }
+  var SERIES = SP === 'night' ? 'night' : SP === 'gen' ? 'gen' : 'case';
+  var night = SERIES === 'night', GEN = SERIES === 'gen';
+  if (night) document.body.classList.add('night');
+  var LIST = GEN ? [] : ((window.CASEFILES && window.CASEFILES[SERIES]) || []);
+  if (GEN) { var cache = {}; LIST = { length: CASEGEN.count, get: function (i) { return cache[i] || (cache[i] = CASEGEN.make(i + 1)); } }; }
+  function at(i) { return GEN ? LIST.get(i) : LIST[i]; }
+  var KEY = 'cases_' + SERIES, D = S.load(KEY, {}); D.solved = D.solved || {}; D.pins = D.pins || {}; D.seen = D.seen || {};
+  function save() { S.save(KEY, D); }
+  var P = S.P, $ = function (id) { return document.getElementById(id); };
+  var partnerName = P.his, me = P.nick;
+  $('pav').textContent = P.me === 'girl' ? '👩' : '👨';
+  document.title = night ? 'The Night Files' : GEN ? 'The Endless Casebook' : 'The Case Files';
+  $('lt').textContent = document.title;
+  $('ll').textContent = night ? 'Unit 9 · Agents ' + me + ' & ' + partnerName + ' · Unexplained events' : GEN ? 'Case 1 to ' + LIST.length + ' · one liar per file' : 'The ' + me + ' & ' + partnerName + ' Detective Agency · ' + LIST.length + ' cases';
+  var RANKS = night ? ['Trainee', 'Field Agent', 'Special Agent', 'Senior Agent', 'Unit Chief'] : ['Rookie', 'Constable', 'Detective', 'Inspector', 'Chief Inspector', 'Legend'];
+  function nSolved() { return Object.keys(D.solved).length; }
+  function stars() { var t = 0; for (var k in D.solved) t += D.solved[k]; return t; }
+  function rank() { var n = nSolved(), f = n / Math.max(1, LIST.length); return RANKS[Math.min(RANKS.length - 1, Math.floor(f * (RANKS.length - 1) + (n >= LIST.length ? 1 : 0)))]; }
+  var shownTo = 0;
+  function drawList() {
+    $('rank').innerHTML = '<span>Rank: <b>' + rank() + '</b></span><span>' + nSolved() + '/' + LIST.length + ' closed · ⭐ ' + stars() + '</span>';
+    var g = $('grid'); g.innerHTML = '';
+    var upto = GEN ? Math.min(LIST.length, shownTo = Math.max(shownTo, nSolved() + 40)) : LIST.length;
+    for (var ii = 0; ii < upto; ii++) (function (c, i) {
+      var b = document.createElement('button');
+      b.className = 'fold';
+      b.innerHTML = '<div class="no">' + (night ? 'X-' : GEN ? 'No. ' : 'FILE ') + String(i + 1).padStart(GEN ? 4 : 2, '0') + '</div><div class="tt">' + S.te(c.t) + '</div><div class="yr">' + S.esc(c.y + ' · ' + c.where) + '</div>' +
+        (D.solved[c.id] ? '<span class="stamp">' + (night ? 'CLOSED' : 'SOLVED') + ' ' + '★'.repeat(D.solved[c.id]) + '</span>' : '');
+      b.onclick = function () { S.pop(); openCase(i); };
+      g.appendChild(b);
+    })(at(ii), ii);
+    if (upto < LIST.length) { var mo = document.createElement('button'); mo.className = 'fold'; mo.innerHTML = '<div class="tt">Show 40 more</div><div class="yr">' + upto + ' of ' + LIST.length + ' cases shown</div>'; mo.onclick = function () { shownTo = upto + 40; drawList(); }; g.appendChild(mo); }
+  }
+
+  /* ---------- a case ---------- */
+  var cur = null, ci = -1, tab = 0, misses = 0, hints = 0, unback = null;
+  var QUIPS = [
+    'Read slowly, {nick}. Liars hide in the boring lines.', 'Tap any line that bothers you. It goes in the notebook.', 'Somebody in this file is lying. Usually the one who talks most.',
+    'Times, {nick}. Always check the times.', 'Liars over-explain. Truth is usually boring.', 'Coffee? Tea? Okay. Back to work.',
+    'If the story is too neat, someone tidied it.', 'Look for the thing that should be there and isn\'t.', 'Receipts don\'t lie. People do.'
+  ];
+  var NQUIPS = ['Stay sceptical, {nick}. Most ghosts have a pulse.', 'Something here wants us to believe. Ask who benefits.', 'Write down everything. Even the weird bits. Especially the weird bits.', 'I\'m not saying it\'s aliens. I\'m saying check the receipts first.'];
+  function quip(t, who) { var b = $('bub'); b.classList.remove('on'); setTimeout(function () { b.innerHTML = '<b>' + S.esc(who || partnerName) + '</b>' + S.te(t); b.classList.add('on'); }, 120); }
+  function openCase(i) {
+    ci = i; cur = at(i); tab = 0; misses = 0; hints = 0;
+    D.pins[cur.id] = D.pins[cur.id] || []; D.seen[cur.id] = D.seen[cur.id] || {};
+    document.body.classList.add('incase'); $('bar').style.display = 'flex';
+    $('cm').textContent = (night ? 'X-FILE ' : GEN ? 'CASEBOOK No. ' : 'CASE FILE ') + String(i + 1).padStart(GEN ? 4 : 2, '0') + ' · ' + cur.y + ' · ' + cur.where;
+    $('ct').textContent = S.t(cur.t);
+    unback = S.pushBack(closeCase);
+    S.music(night ? 'eerie' : 'mystery', 0.05);
+    drawTabs(); drawDoc(); updN();
+    if (!D.solved[cur.id] && !D.seen[cur.id].intro) { D.seen[cur.id].intro = 1; save(); docu((night ? 'UNIT 9 · ' : 'CASE ') + cur.y, cur.t, cur.brief.split(/\n+/), function () {}); }
+    quip((night ? NQUIPS : QUIPS)[(i * 7) % (night ? NQUIPS.length : QUIPS.length)]);
+    $('app').scrollTop = 0;
+  }
+  function leaveCase() { if (unback) { var f = unback; unback = null; f(); } closeCase(); }
+  function closeCase() { unback = null; document.body.classList.remove('incase'); $('bar').style.display = 'none'; S.music(null); S.hush(); drawList(); }
+  function tabsList() { return [['🗂️ Briefing']].concat(cur.docs.map(function (d) { return [d[0]]; })).concat([['👥 Suspects']]); }
+  function drawTabs() {
+    var t = $('tabs'); t.innerHTML = '';
+    tabsList().forEach(function (x, k) {
+      var b = document.createElement('button'); b.className = 'tab' + (k === tab ? ' on' : '') + (k > 0 && k <= cur.docs.length && !D.seen[cur.id]['d' + k] ? ' new' : '');
+      b.textContent = x[0]; b.onclick = function () { tab = k; S.pop(); drawTabs(); drawDoc(); };
+      t.appendChild(b);
+      if (k === tab) setTimeout(function () { b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }, 30);
+    });
+  }
+  function ord(n, salt) { var a = [], h = 0, id = cur.id + salt; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; for (i = 0; i < n; i++) a.push(i); for (i = n - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; var j = h % (i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function clean(l) { return l.charAt(0) === '*' ? l.slice(1) : l; }
+  function drawDoc() {
+    var d = $('doc'), html = '';
+    if (tab === 0) {
+      html = '<div class="dt"><span>' + (night ? 'Unit 9 briefing' : 'Briefing') + '</span><span>' + S.esc(cur.y) + '</span></div><div class="brief">' + S.te(cur.brief) + '</div>' +
+        '<p class="tip">Read every document. Tap any line that seems wrong to pin it in your notebook. When you know who, why and which line proves it, tap Solve.</p>';
+    } else if (tab === cur.docs.length + 1) {
+      html = '<div class="dt"><span>Persons of interest</span><span>' + cur.sus.length + '</span></div>' + ord(cur.sus.length, 's').map(function (k) {
+        var p = cur.sus[k].split(' | '); return '<div class="sus"><div class="av">' + (p[2] || '👤') + '</div><div><b>' + S.te(p[0]) + '</b><span style="font-size:13px">' + S.te(p[1] || '') + '</span></div></div>';
+      }).join('');
+    } else {
+      var doc = cur.docs[tab - 1]; D.seen[cur.id]['d' + tab] = 1; save();
+      html = '<div class="dt"><span>' + S.te(doc[0].replace(/^\S+\s/, '')) + '</span><span>' + S.esc(doc[1] || '') + '</span></div>' +
+        doc[2].map(function (l, k) { var id = (tab - 1) + ':' + k, on = D.pins[cur.id].indexOf(id) >= 0; return '<button class="ln' + (on ? ' pin' : '') + '" data-id="' + id + '">' + S.te(clean(l)) + '</button>'; }).join('');
+      if (doc[3]) quip(doc[3]);
+    }
+    d.innerHTML = html;
+    Array.prototype.forEach.call(d.querySelectorAll('.ln'), function (b) {
+      b.onclick = function () {
+        var id = b.dataset.id, pins = D.pins[cur.id], k = pins.indexOf(id);
+        if (k >= 0) { pins.splice(k, 1); b.classList.remove('pin'); S.tone(300, 0.06, 'sine', 0.15); }
+        else { pins.push(id); b.classList.add('pin'); S.tone(660, 0.08, 'triangle', 0.18); S.vibrate(8); if (pins.length === 1) quip('Pinned. That goes in the notebook. Pin anything that smells wrong.'); }
+        save(); updN();
+      };
+    });
+  }
+  function updN() { $('nN').textContent = (D.pins[cur.id] || []).length; }
+  function lineText(id) { var p = id.split(':'); return clean(cur.docs[+p[0]][2][+p[1]]); }
+  function keyId() { for (var a = 0; a < cur.docs.length; a++) for (var b = 0; b < cur.docs[a][2].length; b++) if (cur.docs[a][2][b].charAt(0) === '*') return a + ':' + b; return null; }
+
+  var sheet = $('sheet'), sUnback = null;
+  function openSheet(html) { sheet.innerHTML = html; sheet.classList.add('open'); if (!sUnback) sUnback = S.pushBack(function () { sUnback = null; sheet.classList.remove('open'); }); return sheet; }
+  function closeSheet() { sheet.classList.remove('open'); if (sUnback) { var f = sUnback; sUnback = null; f(); } }
+  $('bNote').onclick = function () {
+    var pins = D.pins[cur.id];
+    openSheet('<h3>📓 Notebook</h3>' + (pins.length ? '<div class="opts">' + pins.map(function (id) { var p = id.split(':'); return '<button class="mono" disabled style="opacity:1">' + S.te(cur.docs[+p[0]][0]) + '<br>“' + S.te(lineText(id)) + '”</button>'; }).join('') + '</div>' : '<p>Nothing pinned yet. Tap a line in any document to pin it here.</p>') + '<div class="row" style="margin-top:12px"><button class="btn" id="sx">Back to the file</button></div>');
+    $('sx').onclick = closeSheet;
+  };
+  $('bHint').onclick = function () {
+    hints++; S.chime(3, 2, 0.08);
+    var h = cur.hint.split(' / ');
+    quip(h[Math.min(h.length - 1, hints - 1)] + (hints >= h.length ? '' : '  (Ask again for a bigger hint.)'));
+  };
+  $('bSolve').onclick = function () {
+    var pins = D.pins[cur.id], A = { who: null, why: null, line: null };
+    var html = '<h3>' + (night ? 'Close the X-file' : 'Name the killer') + '</h3>' +
+      '<div class="q">1. ' + (cur.qw || (night ? 'Who, or what, was behind it?' : 'Who did it?')) + '</div><div class="opts" id="o1">' + ord(cur.sus.length, 's').map(function (k) { return '<button data-k="' + k + '">' + S.te(cur.sus[k].split(' | ')[0]) + '</button>'; }).join('') + '</div>' +
+      '<div class="q">2. ' + (cur.qy || 'Why, and how?') + '</div><div class="opts" id="o2">' + ord(cur.why.length, 'w').map(function (k) { return '<button data-k="' + k + '">' + S.te(cur.why[k]) + '</button>'; }).join('') + '</div>' +
+      '<div class="q">3. Which line in the file proves it?</div>' + (pins.length ? '<div class="opts" id="o3">' + pins.map(function (id) { return '<button class="mono" data-k="' + id + '">“' + S.te(lineText(id)) + '”</button>'; }).join('') + '</div>' : '<p style="font-size:13.5px;opacity:.75">Your notebook is empty. Go back and pin the line that breaks the story (tap it in the document).</p>') +
+      '<div class="row" style="margin-top:12px"><button class="btn ghost" id="sx">Keep reading</button><button class="btn" id="sgo">Make the call</button></div>';
+    openSheet(html);
+    function pick(box, key) { Array.prototype.forEach.call(sheet.querySelectorAll('#' + box + ' button'), function (b) { b.onclick = function () { A[key] = b.dataset.k; S.pop(); Array.prototype.forEach.call(sheet.querySelectorAll('#' + box + ' button'), function (x) { x.classList.toggle('on', x === b); }); }; }); }
+    pick('o1', 'who'); pick('o2', 'why'); pick('o3', 'line');
+    $('sx').onclick = closeSheet;
+    $('sgo').onclick = function () {
+      if (A.who == null || A.why == null || A.line == null) { S.toast(pins.length ? 'Answer all three' : 'Pin the line that proves it first'); return; }
+      var okW = +A.who === cur.cul, okY = +A.why === cur.wa, okL = A.line === keyId();
+      closeSheet();
+      if (okW && okY && okL) { solved(); return; }
+      misses++; S.tone(150, 0.4, 'sawtooth', 0.12); S.vibrate(60);
+      var msg = !okW ? 'I don\'t think it\'s them, {nick}. Their story holds. Look again at who had the chance.' : !okY ? 'Right person, I\'d bet on it. But that\'s not why, or not how. Read their statement again.' : 'Right person, right reason. But that line won\'t convince a judge. Which line actually catches them out?';
+      quip(msg);
+    };
+  };
+  function solved() {
+    var st = Math.max(1, 3 - misses - (hints > 1 ? 1 : 0)), first = !D.solved[cur.id];
+    D.solved[cur.id] = Math.max(D.solved[cur.id] || 0, st); save();
+    S.music(null); S.chime(0, 6, 0.09); S.vibrate(40);
+    docu((night ? 'X-FILE CLOSED · ' : 'CASE CLOSED · ') + cur.y, cur.t, cur.end.split(/\n+/), function () {
+      var n = nSolved(), extra = (n % 5 === 0 && first) ? '<p class="end-line">' + S.esc(WORDS.ending()) + '</p>' : '';
+      openSheet('<h3>' + (night ? 'File closed' : 'Case solved') + '</h3><div class="stars">' + '★'.repeat(st) + '☆'.repeat(3 - st) + '</div>' +
+        '<p style="text-align:center;margin:0">' + (st === 3 ? S.t('Perfect, {nick}. First try, no hints. Terrifying.') : st === 2 ? 'Solved. One wrong turn, but who\'s counting? (Me.)' : 'Solved. The hard way, which is still a way.') + '</p>' +
+        '<p style="text-align:center;font-size:13px;opacity:.7;margin:6px 0 0">Rank: ' + rank() + ' · ' + n + '/' + LIST.length + ' closed</p>' + extra +
+        '<div class="row" style="margin-top:12px"><button class="btn ghost" id="sl">All files</button>' + (ci + 1 < LIST.length ? '<button class="btn" id="sn">Next file →</button>' : '') + '</div>');
+      $('sl').onclick = function () { closeSheet(); leaveCase(); };
+      var sn = $('sn'); if (sn) sn.onclick = function () { closeSheet(); leaveCase(); openCase(ci + 1); };
+    });
+  }
+  /* documentary cards */
+  var dEl = $('docu');
+  function docu(tag, title, lines, cb) {
+    var i = 0, typing = null, full = '', pEl = dEl.querySelector('p');
+    dEl.querySelector('.tag').textContent = tag; dEl.querySelector('h2').textContent = S.t(title); dEl.classList.add('on');
+    var ub = S.pushBack(function () { finish(); });
+    function show() { full = S.t(lines[i]); var k = 0; pEl.textContent = ''; S.say(full, 'narrator'); clearInterval(typing); typing = setInterval(function () { k += 2; pEl.textContent = full.slice(0, k); if (k >= full.length) { clearInterval(typing); typing = null; } }, 24); }
+    function finish() { clearInterval(typing); dEl.onclick = null; S.hush(); dEl.classList.remove('on'); cb && cb(); }
+    dEl.onclick = function () { if (typing) { clearInterval(typing); typing = null; pEl.textContent = full; return; } i++; if (i < lines.length) { show(); return; } ub(); finish(); };
+    show();
+  }
+  S.homeButton().addEventListener('click', function () { if (document.body.classList.contains('incase')) { leaveCase(); return; } G.go('cases.html'); });
+  G.pageHome = 'cases.html';
+  drawList();
+  window.__cases = { LIST: LIST, D: D, openCase: openCase, keyId: function () { return keyId(); }, solve: function (w, y, l) { D.pins[cur.id] = [l || keyId()]; } };
+})();
+</script>
+</body>
+</html>

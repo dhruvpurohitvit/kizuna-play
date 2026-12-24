@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Around the World</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css">
+<style>
+html,body{overflow:hidden;background:#0a1430;color:#fff}
+.sky{display:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;z-index:6;pointer-events:none}
+.top{left:0;right:0;top:calc(var(--sat) + 10px);display:flex;align-items:center;gap:8px;padding:0 12px;pointer-events:auto}
+.top h1{flex:1;margin:0;text-align:center;font-family:"Playfair Display",serif;font-weight:500;font-size:20px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.pill{padding:8px 12px;border-radius:999px;background:rgba(10,14,40,.55);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-weight:700;font-size:13px;pointer-events:auto}
+#tasks{left:12px;top:calc(var(--sat) + 60px);display:flex;flex-direction:column;gap:6px}
+#tasks div{padding:7px 11px;border-radius:12px;background:rgba(10,14,40,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12.5px;font-weight:700}
+#tasks div.ok{background:rgba(60,170,110,.7)}
+#joy{position:fixed;z-index:6;left:22px;bottom:calc(var(--sab) + 26px);width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);display:none;touch-action:none}
+#knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+#act{position:fixed;z-index:6;right:22px;bottom:calc(var(--sab) + 40px);width:84px;height:84px;border-radius:50%;background:var(--gold,#ffb43a);color:#2a1a08;font-weight:800;font-size:12px;display:none;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+#act span{font-size:28px}
+#night{position:fixed;z-index:6;right:16px;top:calc(var(--sat) + 60px);display:none}
+.card{position:fixed;z-index:20;left:16px;right:16px;bottom:calc(var(--sab) + 18px);max-width:520px;margin:0 auto;padding:18px;border-radius:22px;background:color-mix(in srgb,var(--paper,#fff6ee) 96%,transparent);color:var(--ink,#2a1d36);box-shadow:0 20px 40px -12px rgba(0,0,0,.6);display:none}
+.card.on{display:block;animation:pin .35s var(--ease) both}
+.card h3{margin:0 0 4px;font-family:"Playfair Display",serif;font-weight:500;font-size:23px}
+.card p{margin:4px 0 12px;font-size:14.5px;line-height:1.45;opacity:.85}
+.card .opts{display:grid;gap:8px}
+.card .opts button{padding:12px;border-radius:14px;background:rgba(0,0,0,.06);font-weight:700;text-align:left}
+.card .opts button.right{background:#bfe8c9}.card .opts button.wrong{background:#f3c2c2}
+.card .row{display:flex;gap:8px}.card .row .btn{flex:1}
+#pins{position:fixed;inset:0;z-index:5;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:#2a1d36;font-size:11.5px;font-weight:800;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:opacity .2s}
+.pin.done{background:#ffd76a}
+.pin::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:rgba(255,255,255,.92);border-bottom:0}
+.pin.done::after{border-top-color:#ffd76a}
+#flash{position:fixed;inset:0;z-index:30;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
+#fade{position:fixed;inset:0;z-index:29;background:#0a1430;opacity:0;pointer-events:none;transition:opacity .6s}
+.pass{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 12px}
+.pass div{aspect-ratio:1;border-radius:50%;border:2px dashed rgba(0,0,0,.2);display:grid;place-items:center;text-align:center;font-size:10.5px;font-weight:800;padding:6px;opacity:.5}
+.pass div.got{opacity:1;border:3px solid #b8452f;color:#b8452f;transform:rotate(-8deg);background:rgba(184,69,47,.06)}
+.timer{position:fixed;z-index:7;left:0;right:0;top:calc(var(--sat) + 104px);text-align:center;font-family:Fredoka;font-size:26px;font-weight:600;text-shadow:0 2px 10px rgba(0,0,0,.5);display:none}
+body.telling .hud,body.telling #joy,body.telling #act,body.telling #night,body.telling #tasks{display:none!important}
+</style>
+</head><body>
+<canvas id="cv"></canvas>
+<div id="pins"></div>
+<div class="hud top"><button class="ib" id="bk">←</button><h1 id="ttl">Around the World</h1><button class="pill" id="pp">🛂 0/12</button></div>
+<div class="hud" id="tasks"></div>
+<button class="pill" id="night">🌙 Night</button>
+<div class="timer" id="timer"></div>
+<div id="joy"><div id="knob"></div></div>
+<button id="act"><span>✋</span><b>Look</b></button>
+<div class="card" id="card"></div>
+<div id="flash"></div><div id="fade"></div>
+<script src="../js/core.js"></script>
+<script src="../js/look.js"></script>
+<script src="../lib/three.min.js"></script>
+<script src="../js/monuments.js"></script>
+<script src="../js/voice.js"></script>
+<script src="../data/tours.js"></script>
+<script>
+(function () {
+  var C = G.C; LOOK.apply(C); G.pageHome = '../home.html';
+  var T = THREE, $ = G.$, MON = MONUMENTS.LIST, F = LOOK.F(C);
+  var EXTRA = {
+    eiffel: { hi: 'Bonjour', item: '🥐', itemN: 'croissants', food: 'Croissants and crêpes' },
+    taj: { hi: 'Namaste', item: '🪷', itemN: 'lotus flowers', food: 'Petha and biryani' },
+    giza: { hi: 'Ahlan', item: '🏺', itemN: 'old pots', food: 'Koshari and falafel' },
+    colosseum: { hi: 'Ciao', item: '🍕', itemN: 'pizza slices', food: 'Carbonara and gelato' },
+    bigben: { hi: 'Hello', item: '☂️', itemN: 'umbrellas', food: 'Fish and chips' },
+    pisa: { hi: 'Ciao', item: '🍦', itemN: 'gelato cones', food: 'Cecina and gelato' },
+    liberty: { hi: 'Hi', item: '🍎', itemN: 'Big Apples', food: 'Bagels and pizza' },
+    opera: { hi: 'G’day', item: '🐚', itemN: 'shells', food: 'Meat pies and pavlova' },
+    wall: { hi: 'Nǐ hǎo', item: '🏮', itemN: 'lanterns', food: 'Dumplings and Peking duck' },
+    pagoda: { hi: 'Konnichiwa', item: '🌸', itemN: 'blossoms', food: 'Matcha sweets and tofu' },
+    goldengate: { hi: 'Hi', item: '🦭', itemN: 'sea lions', food: 'Sourdough and clam chowder' },
+    indiagate: { hi: 'Namaste', item: '🪁', itemN: 'kites', food: 'Chaat and butter chicken' }
+  };
+  var SV = G.load('world3d', { done: {}, tasks: {} }); function save() { G.save('world3d', SV); }
+  function stamps() { return Object.keys(SV.done).length; }
+  function ppText() { $('#pp').textContent = '🛂 ' + stamps() + '/' + MON.length; }
+  ppText();
+
+  var R = new T.WebGLRenderer({ canvas: $('#cv'), antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  var cam = new T.PerspectiveCamera(50, 1, 0.1, 500);
+  function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+  addEventListener('resize', size); size();
+
+  /* ================= GLOBE ================= */
+  var GS = new T.Scene(); GS.background = new T.Color(0x070b22);
+  (function () { var n = 1200, p = new Float32Array(n * 3); for (var i = 0; i < n; i++) { var a = Math.random() * 6.283, b = Math.acos(Math.random() * 2 - 1), r = 90; p[i * 3] = Math.sin(b) * Math.cos(a) * r; p[i * 3 + 1] = Math.cos(b) * r; p[i * 3 + 2] = Math.sin(b) * Math.sin(a) * r; }
+    var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); GS.add(new T.Points(g, new T.PointsMaterial({ color: 0xffffff, size: 0.5 }))); })();
+  GS.add(new T.HemisphereLight(0xdfe8ff, 0x203050, 0.8)); var gsun = new T.DirectionalLight(0xffffff, 0.9); gsun.position.set(10, 8, 12); GS.add(gsun);
+  /* hand-painted style map: rough continents as blobs (lon, lat, rx, ry) */
+  var LAND = [[-100, 45, 32, 16], [-85, 60, 30, 10], [-110, 33, 14, 10], [-90, 18, 8, 7], [-60, -10, 16, 18], [-65, -35, 8, 14], [-42, 72, 14, 8], [15, 50, 18, 10], [30, 58, 30, 10], [5, 42, 8, 5], [20, 8, 24, 20], [25, -18, 12, 14], [45, 25, 12, 8], [78, 22, 9, 10], [95, 45, 40, 14], [110, 30, 14, 10], [105, 12, 8, 8], [138, 37, 3, 7], [133, -25, 18, 10], [172, -42, 3, 5], [120, 0, 12, 5], [100, 65, 40, 9], [-3, 54, 3, 4], [47, -19, 3, 6]];
+  var mc = document.createElement('canvas'); mc.width = 1024; mc.height = 512; var mg = mc.getContext('2d');
+  var og = mg.createLinearGradient(0, 0, 0, 512); og.addColorStop(0, '#2c6fb0'); og.addColorStop(0.5, '#3d8fd0'); og.addColorStop(1, '#2c6fb0'); mg.fillStyle = og; mg.fillRect(0, 0, 1024, 512);
+  LAND.forEach(function (l) { var x = (l[0] + 180) / 360 * 1024, y = (90 - l[1]) / 180 * 512; mg.fillStyle = Math.abs(l[1]) > 55 ? '#e8f0e8' : Math.abs(l[1]) < 30 && (l[0] > -20 && l[0] < 60) ? '#d9b874' : '#6fb15f';
+    mg.beginPath(); mg.ellipse(x, y, l[2] / 360 * 1024 * 1.1, l[3] / 180 * 512 * 1.1, 0, 0, 7); mg.fill(); });
+  for (var i = 0; i < 3000; i++) { mg.fillStyle = 'rgba(255,255,255,' + Math.random() * 0.05 + ')'; mg.fillRect(Math.random() * 1024, Math.random() * 512, 3, 3); }
+  var globe = new T.Mesh(new T.SphereGeometry(6, 64, 40), new T.MeshStandardMaterial({ map: new T.CanvasTexture(mc), roughness: 0.85 })); GS.add(globe);
+  var atmo = new T.Mesh(new T.SphereGeometry(6.35, 48, 32), new T.MeshBasicMaterial({ color: 0x8ec8ff, transparent: true, opacity: 0.12, side: T.BackSide })); GS.add(atmo);
+  function ll(lat, lon, r) { var phi = (90 - lat) * Math.PI / 180, th = (lon + 180) * Math.PI / 180; return new T.Vector3(-Math.sin(phi) * Math.cos(th) * r, Math.cos(phi) * r, Math.sin(phi) * Math.sin(th) * r); }
+  /* little plane */
+  var plane = new T.Group(); (function () { var w = new T.MeshStandardMaterial({ color: 0xffffff, flatShading: true }), r = new T.MeshStandardMaterial({ color: 0xe04a5a, flatShading: true });
+    var b = new T.Mesh(new T.CylinderGeometry(0.09, 0.06, 0.6, 8), w); b.rotation.x = Math.PI / 2; plane.add(b); var wg = new T.Mesh(new T.BoxGeometry(0.7, 0.03, 0.16), r); plane.add(wg); var tl = new T.Mesh(new T.BoxGeometry(0.24, 0.03, 0.08), r); tl.position.z = -0.26; plane.add(tl); var fin = new T.Mesh(new T.BoxGeometry(0.03, 0.14, 0.1), r); fin.position.set(0, 0.08, -0.26); plane.add(fin); })();
+  GS.add(plane);
+  var gYaw = 0, gPitch = 0.3, gVel = 0, here = SV.here || 'eiffel', flight = null;
+  function placePlane() { var m = MON.filter(function (x) { return x.id === here; })[0]; var p = ll(m.lat, m.lon, 6.5); plane.position.copy(p); plane.lookAt(0, 0, 0); plane.rotateX(-Math.PI / 2); }
+  placePlane();
+  function pinsHTML() { $('#pins').innerHTML = MON.map(function (m) { return '<div class="pin' + (SV.done[m.id] ? ' done' : '') + '" data-id="' + m.id + '">' + (SV.done[m.id] ? '✓ ' : '') + m.city + '</div>'; }).join('');
+    G.$$('#pins .pin').forEach(function (el) { el.onclick = function () { pick(el.dataset.id); }; }); }
+  function pick(id) {
+    if (flight) return; var m = MON.filter(function (x) { return x.id === id; })[0]; G.sfx('tap');
+    card('<h3>' + m.n + '</h3><p>' + m.city + ', ' + m.country + (SV.done[id] ? ' · stamped ✓' : '') + '</p><div class="row"><button class="btn ghost" data-a="x">Not now</button><button class="btn" data-a="go">✈️ Fly there</button></div>', function (a) { if (a === 'go') fly(id); });
+  }
+  function fly(id) {
+    var a = MON.filter(function (x) { return x.id === here; })[0], b = MON.filter(function (x) { return x.id === id; })[0];
+    var A = ll(a.lat, a.lon, 1).normalize(), B = ll(b.lat, b.lon, 1).normalize(), ang = A.angleTo(B);
+    flight = { A: A, B: B, t: 0, dur: Math.max(2.2, ang * 2.2), id: id }; $('#pins').style.opacity = 0;
+  }
+  function globeFrame(dt) {
+    if (flight) {
+      flight.t += dt / flight.dur; var k = Math.min(1, flight.t), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      var p = new T.Vector3().copy(flight.A).lerp(flight.B, e).normalize(), h = 6.5 + Math.sin(e * Math.PI) * 1.4, nx = new T.Vector3().copy(flight.A).lerp(flight.B, Math.min(1, e + 0.02)).normalize();
+      plane.position.copy(p).multiplyScalar(h); plane.up.copy(p); plane.lookAt(nx.multiplyScalar(h));
+      var tgYaw = Math.atan2(p.x, p.z), tgPitch = Math.asin(p.y); gYaw += ((tgYaw - gYaw + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 3); gPitch += (tgPitch * 0.8 - gPitch) * Math.min(1, dt * 3);
+      if (k >= 1) { var id = flight.id; flight = null; here = id; SV.here = id; save(); land(id); }
+    } else { gYaw += gVel; gVel *= 0.95; if (!gDrag && gZt > 0.8 && !gTo) gYaw += dt * 0.05; }
+    var d0 = Math.max(17, 7.4 / (Math.tan(25 * Math.PI / 180) * Math.min(1, cam.aspect))), d; if (flight) gZt = 1; gZ += (gZt - gZ) * Math.min(1, dt * 9); d = 6 + (d0 - 6) * gZ; if (gTo) { var gy = ((gTo[0] - gYaw + Math.PI * 3) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; gYaw += gy * Math.min(1, dt * 5); gPitch += (gTo[1] - gPitch) * Math.min(1, dt * 5); if (Math.abs(gy) + Math.abs(gTo[1] - gPitch) < 0.01) gTo = null; } cam.position.set(Math.sin(gYaw) * Math.cos(gPitch) * d, Math.sin(gPitch) * d, Math.cos(gYaw) * Math.cos(gPitch) * d); cam.lookAt(0, 0, 0);
+    if (!flight) { var v = new T.Vector3(); G.$$('#pins .pin').forEach(function (el) { var m = MON.filter(function (x) { return x.id === el.dataset.id; })[0], p = ll(m.lat, m.lon, 6.05);
+      var vis = p.clone().normalize().dot(cam.position.clone().normalize()) > 0.15; v.copy(p).project(cam); el.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - v.y) / 2 * innerHeight) + 'px'; el.style.opacity = vis ? 1 : 0; el.style.pointerEvents = vis ? 'auto' : 'none'; }); }
+    R.render(GS, cam);
+  }
+  var gDrag = null, gZ = 1, gZt = 1, gTo = null, cityD = 11.5;
+  /* the place on the globe under a finger, as [yaw, pitch] */
+  function under(x, y) { var rc = new T.Raycaster(); rc.setFromCamera(new T.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); var p = rc.ray.intersectSphere(new T.Sphere(new T.Vector3(), 6), new T.Vector3()); if (!p) return null; p.normalize(); return [Math.atan2(p.x, p.z), Math.max(-1.1, Math.min(1.1, Math.asin(p.y)))]; }
+
+  /* ================= CITY ================= */
+  var CS = null, city = null, player, pv = new T.Vector3(), pyaw = 0, camYaw = 0, camPitch = 0.42, items = [], nightOn = false, lights = [], spots = {}, npc, game = null;
+  var SKY = { day: [0x8fc8f0, 0xdff0ff, 1.0], dawn: [0xf0b8a0, 0xffe2c8, 0.9], dusk: [0x7a6ab0, 0xf7b08a, 0.75], night: [0x1a2348, 0x3a4a7a, 0.45] };
+  function chibi(col, hair) {
+    var g = new T.Group(), m = function (c) { return new T.MeshStandardMaterial({ color: c, flatShading: true, roughness: 0.8 }); };
+    var body = new T.Mesh(new T.CylinderGeometry(0.28, 0.36, 0.7, 10), m(col)); body.position.y = 0.75; g.add(body);
+    var head = new T.Mesh(new T.SphereGeometry(0.34, 14, 10), m(0xf3c9a8)); head.position.y = 1.38; g.add(head);
+    var hr = new T.Mesh(new T.SphereGeometry(0.36, 14, 10, 0, Math.PI * 2, 0, Math.PI / 1.8), m(hair)); hr.position.y = 1.42; hr.rotation.x = -0.25; g.add(hr);
+    [-0.12, 0.12].forEach(function (x, i) { var l = new T.Mesh(new T.CylinderGeometry(0.08, 0.08, 0.42, 6), m(0x2a2a3a)); l.position.set(x, 0.21, 0); g.add(l); g.userData['leg' + i] = l;
+      var e = new T.Mesh(new T.SphereGeometry(0.04, 6, 6), m(0x1a1a1a)); e.position.set(x * 0.9, 1.4, 0.31); g.add(e); });
+    g.traverse(function (o) { if (o.isMesh) o.castShadow = true; }); return g;
+  }
+  function land(id) {
+    $('#fade').style.opacity = 1;
+    setTimeout(function () { buildCity(id); mode = 'city'; $('#fade').style.opacity = 0; $('#pins').innerHTML = ''; uiCity(true);
+      var m = city.m; G.toast('Welcome to ' + m.city + '! ' + EXTRA[id].hi + ' 👋', 2600); }, 650);
+  }
+  function buildCity(id) {
+    var m = MON.filter(function (x) { return x.id === id; })[0], sk = SKY[m.sky] || SKY.day; city = { m: m, id: id };
+    CS = new T.Scene(); CS.background = new T.Color(sk[0]); CS.fog = new T.Fog(sk[0], 40, 90);
+    var hemi = new T.HemisphereLight(sk[1], 0x4a5a3a, 0.5 * sk[2] + 0.15); CS.add(hemi);
+    var sun = new T.DirectionalLight(0xffffff, 0.9 * sk[2]); sun.position.set(14, 22, 10); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); var sc = sun.shadow.camera; sc.left = sc.bottom = -30; sc.right = sc.top = 30; CS.add(sun);
+    city.hemi = hemi; city.sun = sun; city.sk = sk;
+    var ground = new T.Mesh(new T.CircleGeometry(34, 48), new T.MeshStandardMaterial({ color: id === 'giza' ? 0xe3c88e : 0x8cc472, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; CS.add(ground);
+    var plaza = new T.Mesh(new T.CircleGeometry(14, 40), new T.MeshStandardMaterial({ color: 0xcbbda4, roughness: 1 })); plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.02; plaza.receiveShadow = true; CS.add(plaza);
+    var mon = MONUMENTS.build(id); var bb = new T.Box3().setFromObject(mon), sz = bb.getSize(new T.Vector3()), k = Math.min(16 / sz.y, 20 / Math.max(sz.x, sz.z)); mon.scale.setScalar(k); mon.position.set(0, -bb.min.y * k, -9); CS.add(mon);
+    city.mon = mon; city.monR = Math.max(sz.x, sz.z) * k / 2 + 0.8;
+    /* trees, benches, lamps, tourists */
+    var leaf = new T.MeshStandardMaterial({ color: id === 'pagoda' ? 0xf4b6c8 : 0x4f9a52, flatShading: true }), trunk = new T.MeshStandardMaterial({ color: 0x6a4a30, flatShading: true });
+    for (var i = 0; i < 26; i++) { var a = i / 26 * Math.PI * 2 + Math.random() * 0.1, r = 17 + Math.random() * 12, tr = new T.Group(); if (Math.cos(a) > 0.75) continue; var t1 = new T.Mesh(new T.CylinderGeometry(0.15, 0.22, 1.4, 6), trunk); t1.position.y = 0.7; tr.add(t1);
+      var c1 = new T.Mesh(id === 'giza' ? new T.ConeGeometry(0.2, 0.01, 3) : new T.IcosahedronGeometry(1.1 + Math.random() * 0.5, 0), leaf); c1.position.y = 2; tr.add(c1); tr.position.set(Math.sin(a) * r, 0, Math.cos(a) * r); tr.traverse(function (o) { if (o.isMesh) o.castShadow = true; }); CS.add(tr); }
+    lights = [];
+    for (var j = 0; j < 10; j++) { var a2 = j / 10 * Math.PI * 2, lp = new T.Group(); var pole = new T.Mesh(new T.CylinderGeometry(0.05, 0.07, 2.6, 6), new T.MeshStandardMaterial({ color: 0x2a2a34 })); pole.position.y = 1.3; lp.add(pole);
+      var bulb = new T.Mesh(new T.SphereGeometry(0.18, 10, 8), new T.MeshStandardMaterial({ color: 0xfff2c8, emissive: 0xffc860, emissiveIntensity: 0.2 })); bulb.position.y = 2.7; lp.add(bulb); lp.position.set(Math.sin(a2 + 0.31) * 14.6, 0, Math.cos(a2 + 0.31) * 14.6); CS.add(lp); lights.push(bulb); }
+    /* starry string lights over the plaza (shown at night) */
+    var sp = []; for (var s = 0; s < 260; s++) { var a3 = Math.random() * 6.283, r3 = Math.random() * 13; sp.push(Math.sin(a3) * r3, 3 + Math.random() * 9 + (r3 < 6 ? 4 : 0), Math.cos(a3) * r3 - 3); }
+    var sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(new Float32Array(sp), 3));
+    city.stars = new T.Points(sg, new T.PointsMaterial({ color: 0xfff0b0, size: 0.28, transparent: true, opacity: 0 })); CS.add(city.stars);
+    city.glow = new T.PointLight(0xffcf7a, 0, 40); city.glow.position.set(0, 7, -1); CS.add(city.glow);
+    /* guide NPC + tourists */
+    npc = chibi(0x3a8a7a, 0x2a1a10); npc.position.set(5, 0, 6); npc.rotation.y = -0.8; CS.add(npc);
+    var flag = new T.Mesh(new T.ConeGeometry(0.12, 0.4, 3), new T.MeshStandardMaterial({ color: 0xffd34a })); flag.position.set(0.35, 1.9, 0); npc.add(flag);
+    city.tour = []; for (var q = 0; q < 6; q++) { var tt = chibi([0xe27a8a, 0x7a8ae2, 0xe2c27a, 0x8ad27a, 0xc27ae2, 0x7ad2d2][q], [0x2a1a10, 0x6a4a2a, 0x1a1a1a][q % 3]); var a4 = Math.random() * 6.283; tt.position.set(Math.sin(a4) * 11, 0, Math.cos(a4) * 11 - 2); tt.userData.a = a4; tt.userData.s = (Math.random() < 0.5 ? -1 : 1) * (0.05 + Math.random() * 0.05); CS.add(tt); city.tour.push(tt); }
+    /* photo spot */
+    var ring = new T.Mesh(new T.RingGeometry(0.8, 1.05, 32), new T.MeshBasicMaterial({ color: 0xffd35a, transparent: true, opacity: 0.85, side: T.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(-4, 0.05, 9); CS.add(ring);
+    spots = { photo: ring.position.clone(), guide: npc.position.clone() }; city.ring = ring;
+    player = chibi(new T.Color(LOOK.P(C).main).getHex(), 0x3a2418); player.position.set(0, 0, 17); pyaw = Math.PI; camYaw = 0; camPitch = 0.3; CS.add(player);
+    nightOn = m.sky === 'night'; setNight(nightOn);
+    items = []; game = null;
+  }
+  function setNight(on) {
+    nightOn = on; if (!city) return; var sk = on ? SKY.night : (SKY[city.m.sky] || SKY.day);
+    CS.background.setHex(sk[0]); CS.fog.color.setHex(sk[0]); city.hemi.intensity = on ? 0.32 : 0.5 * sk[2] + 0.15; city.sun.intensity = on ? 0.06 : 0.9 * sk[2];
+    city.stars.material.opacity = on ? 0.95 : 0; city.glow.intensity = on ? 1.4 : 0; lights.forEach(function (b) { b.material.emissiveIntensity = on ? 1.6 : 0.2; });
+    $('#night').textContent = on ? '☀️ Day' : '🌙 Night';
+  }
+  $('#night').onclick = function () { G.sfx('tap'); setNight(!nightOn); };
+  function tk() { var t = SV.tasks[city.id] || (SV.tasks[city.id] = {}); return t; }
+  function uiCity(on) {
+    $('#joy').style.display = on ? 'block' : 'none'; $('#night').style.display = on ? 'block' : 'none'; $('#tasks').style.display = on ? 'flex' : 'none';
+    $('#ttl').textContent = on ? city.m.city : 'Around the World'; drawTasks();
+  }
+  function drawTasks() {
+    if (!city) return; var t = tk(), E = EXTRA[city.id];
+    $('#tasks').innerHTML = '<div class="' + (t.photo ? 'ok' : '') + '">📸 Photo at the gold ring</div><div class="' + (t.game ? 'ok' : '') + '">' + E.item + ' Collect 8 ' + E.itemN + '</div><div class="' + (t.quiz ? 'ok' : '') + '">🙋 Hear the guide’s story</div>';
+    if (t.photo && t.game && t.quiz && !SV.done[city.id]) { SV.done[city.id] = 1; save(); ppText(); G.sfx('win'); G.confetti && G.confetti();
+      setTimeout(function () { card('<h3>Passport stamped! 🛂</h3><p>' + city.m.n + ', ' + city.m.city + '. ' + stamps() + ' of ' + MON.length + ' stamps.</p><p><b>Try here:</b> ' + E.food + '</p><div class="row"><button class="btn ghost" data-a="x">Stay a while</button><button class="btn" data-a="globe">✈️ Next city</button></div>', function (a) { if (a === 'globe') toGlobe(); }); }, 600); }
+  }
+  function toGlobe() { $('#fade').style.opacity = 1; setTimeout(function () { mode = 'globe'; uiCity(false); $('#act').style.display = 'none'; pinsHTML(); $('#pins').style.opacity = 1; $('#fade').style.opacity = 0; placePlane(); }, 600); }
+
+  /* card */
+  var cardCb = null;
+  function card(html, cb) { var c = $('#card'); c.innerHTML = html; c.classList.add('on'); cardCb = cb; G.$$('[data-a]', c).forEach(function (b) { b.onclick = function () { c.classList.remove('on'); G.sfx('tap'); if (cardCb) cardCb(b.dataset.a); }; }); }
+
+  /* joystick + camera drag */
+  var joy = { x: 0, y: 0, id: null }, jEl = $('#joy'), kEl = $('#knob');
+  jEl.addEventListener('pointerdown', function (e) { joy.id = e.pointerId; jEl.setPointerCapture(e.pointerId); jm(e); e.stopPropagation(); });
+  jEl.addEventListener('pointermove', function (e) { if (joy.id === e.pointerId) jm(e); });
+  jEl.addEventListener('pointerup', function () { joy.id = null; joy.x = joy.y = 0; kEl.style.transform = ''; });
+  function jm(e) { var r = jEl.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), l = Math.hypot(dx, dy), mx = 44; if (l > mx) { dx *= mx / l; dy *= mx / l; } joy.x = dx / mx; joy.y = dy / mx; kEl.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
+  var drag = null, fing = {}, pin = 0, lastTap = 0, lastAt = [0, 0], down0 = null;
+  function two() { var k = Object.keys(fing); return k.length > 1 ? [Math.hypot(fing[k[0]][0] - fing[k[1]][0], fing[k[0]][1] - fing[k[1]][1]), (fing[k[0]][0] + fing[k[1]][0]) / 2, (fing[k[0]][1] + fing[k[1]][1]) / 2] : null; }
+  function zoomAt(k, x, y) { if (mode === 'globe') { if (flight) return; var o = gZt; gZt = Math.max(0.36, Math.min(1.15, gZt * k)); if (gZt < o) { var u = under(x, y); if (u) { var f = 1 - gZt / o, a = ((u[0] - gYaw + Math.PI * 3) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; gYaw += a * f; gPitch += (u[1] - gPitch) * f; } } gVel = 0; } else cityD = Math.max(3, Math.min(20, cityD * k)); }
+  addEventListener('pointerdown', function (e) { if (e.target.id !== 'cv' && !(e.target.closest && e.target.closest('#pins'))) return; fing[e.pointerId] = [e.clientX, e.clientY]; var q = two(); if (q) { pin = q[0]; down0 = null; } else down0 = [e.clientX, e.clientY, Date.now()]; gTo = null; });
+  addEventListener('pointermove', function (e) { if (!fing[e.pointerId]) return; fing[e.pointerId] = [e.clientX, e.clientY]; var q = two(); if (q && pin) { drag = null; zoomAt(pin / q[0], q[1], q[2]); pin = q[0]; } });
+  function lift(e) { if (!fing[e.pointerId]) return; delete fing[e.pointerId]; pin = 0; if (down0 && mode === 'globe' && Math.hypot(e.clientX - down0[0], e.clientY - down0[1]) < 10 && Date.now() - down0[2] < 350) { if (Date.now() - lastTap < 340 && Math.hypot(e.clientX - lastAt[0], e.clientY - lastAt[1]) < 36) { lastTap = 0; if (gZt < 0.7) gZt = 1; else { gTo = under(e.clientX, e.clientY); gZt = 0.42; } G.sfx('tap'); } else { lastTap = Date.now(); lastAt = [e.clientX, e.clientY]; } } }
+  addEventListener('pointerup', lift); addEventListener('pointercancel', lift); $('#cv').addEventListener('wheel', function (e) { e.preventDefault(); zoomAt(Math.exp(e.deltaY * 0.001), e.clientX, e.clientY); }, { passive: false });
+  $('#cv').addEventListener('pointerdown', function (e) { if (Object.keys(fing).length > 1) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; if (mode === 'globe') gDrag = 1; });
+  addEventListener('pointermove', function (e) { if (!drag || drag.id !== e.pointerId) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    if (mode === 'globe') { if (!flight) { var gs = Math.max(0.14, gZ); gYaw -= dx * 0.006 * gs; gVel = -dx * 0.002 * gs; gPitch = Math.max(-1.1, Math.min(1.1, gPitch + dy * 0.005 * gs)); } }
+    else { camYaw -= dx * 0.008; camPitch = Math.max(0.12, Math.min(1.1, camPitch + dy * 0.004)); } });
+  addEventListener('pointerup', function () { drag = null; gDrag = null; });
+  var keys = {}; addEventListener('keydown', function (e) { keys[e.key] = 1; }); addEventListener('keyup', function (e) { keys[e.key] = 0; });
+
+  /* interactions */
+  var near = null;
+  $('#act').onclick = function () {
+    if (!near) return; G.sfx('tap');
+    if (near === 'photo') { $('#flash').style.opacity = 0.9; setTimeout(function () { $('#flash').style.opacity = 0; }, 120); G.sfx('win'); tk().photo = 1; save(); drawTasks(); G.toast('📸 Lovely shot of the ' + city.m.n + '!', 2200); }
+    if (near === 'guide') { if (tk().quiz) story(); else story(quiz); }
+    if (near === 'start') startGame();
+  };
+  /* the guide's mini story: the camera circles the monument while they talk, and you make one decision */
+  var tour = null, au = null;
+  function hush() { if (au) { au.onended = au.onerror = null; au.pause(); au = null; } if (window.VOICE) VOICE.stop(); }
+  function story(then) {
+    var m = city.m, S = TOURS[m.id], i = 0, mute = G.load('tourmute', 0), box = G.h('<div class="tale"><div class="tb"><i></i></div><div class="th"><small>' + G.esc(S.t) + '</small><button class="tm" aria-label="Voice on or off">' + (mute ? '🔇' : '🔊') + '</button><button class="tx" aria-label="Close story">✕</button></div><p></p><div class="to"></div><div class="tn"><button class="btn ghost bk">Back</button><button class="btn nx">Next</button></div></div>');
+    document.body.appendChild(box); document.body.classList.add('telling'); tour = { a: camYaw, h: 5, r: 17, th: 5, tr: 17 };
+    var P = box.querySelector('p'), O = box.querySelector('.to'), nx = box.querySelector('.nx'), bk = box.querySelector('.bk');
+    function end(done) { hush(); tour = null; box.remove(); document.body.classList.remove('telling'); rm(); if (done && then) then(); }
+    var rm = G.pushBack(function () { end(); return true; });
+    function speak() { hush(); if (mute) return; var my = i, a = au = new Audio('../audio/tour/' + m.id + i + '.ogg'), fell = 0;
+      function fb() { if (fell || my !== i || !tour) return; fell = 1; au = null; VOICE.say(S.s[my], { gender: S.w }); } a.onerror = fb; var pr = a.play(); if (pr) pr.catch(function (e) { if (e.name === 'NotSupportedError') fb(); }); }
+    function show() { P.textContent = S.s[i]; O.innerHTML = ''; O.style.display = 'none'; P.style.display = ''; box.querySelector('.tb i').style.width = (i + 1) / S.s.length * 100 + '%'; bk.style.visibility = i ? '' : 'hidden'; nx.style.display = ''; nx.textContent = i === S.s.length - 1 ? (then ? 'Answer the guide' : 'Finish') : 'Next';
+      tour.tr = [19, 14, 17, 12.5, 21][i]; tour.th = [6, 3, 9, 4, 11][i]; speak(); }
+    function decide() { hush(); var A = S.ask; P.textContent = A.q; O.style.display = 'grid'; O.innerHTML = A.o.map(function (o) { return '<button>' + G.esc(o) + '</button>'; }).join(''); nx.style.display = 'none';
+      G.$$('button', O).forEach(function (b, k) { b.onclick = function () { if (O.dataset.d) return; O.dataset.d = 1; b.classList.add(k === A.a ? 'right' : 'wrong'); O.children[A.a].classList.add('right'); G.sfx(k === A.a ? 'win' : 'tap'); setTimeout(function () { delete O.dataset.d; if (!tour) return; i++; show(); }, 1100); }; }); }
+    nx.onclick = function () { G.sfx('tap'); if (i >= S.s.length - 1) return end(1); if (i === S.ask.at) return decide(); i++; show(); };
+    bk.onclick = function () { G.sfx('tap'); if (O.style.display !== 'none') return show(); if (i) { i--; show(); } };
+    box.querySelector('.tx').onclick = function () { end(); };
+    box.querySelector('.tm').onclick = function () { mute = mute ? 0 : 1; G.save('tourmute', mute); this.textContent = mute ? '🔇' : '🔊'; if (mute) hush(); else speak(); };
+    show();
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) hush(); });
+  function quiz() {
+    var m = city.m, others = MON.filter(function (x) { return x.id !== m.id; }).sort(function () { return Math.random() - 0.5; });
+    var Q = [
+      { q: TOURS[m.id].quiz.q, a: TOURS[m.id].quiz.o[TOURS[m.id].quiz.a], o: TOURS[m.id].quiz.o },
+      { q: 'Which country are we in?', a: m.country, o: [m.country].concat(others.map(function (x) { return x.country; }).filter(function (c, i, A) { return c !== m.country && A.indexOf(c) === i; }).slice(0, 2)) },
+      { q: 'How do people often say hello here?', a: EXTRA[m.id].hi, o: [EXTRA[m.id].hi].concat(others.map(function (x) { return EXTRA[x.id].hi; }).filter(function (c, i, A) { return c !== EXTRA[m.id].hi && A.indexOf(c) === i; }).slice(0, 2)) }
+    ], qi = 0, right = 0;
+    function ask() {
+      if (qi >= Q.length) { if (right === Q.length) { tk().quiz = 1; save(); drawTasks(); } card('<h3>' + (right === Q.length ? 'Perfect! 🌟' : 'Nice try!') + '</h3><p>Did you know? ' + m.fact + '</p><div class="row"><button class="btn" data-a="x">' + (right === Q.length ? 'Thank you!' : 'I’ll try again later') + '</button></div>'); return; }
+      var q = Q[qi], opts = q.o.slice().sort(function () { return Math.random() - 0.5; });
+      card('<h3>🙋 Guide</h3><p>' + '' + q.q + '</p><div class="opts">' + opts.map(function (o) { return '<button>' + o + '</button>'; }).join('') + '</div>');
+      G.$$('#card .opts button').forEach(function (b) { b.onclick = function () { var ok = b.textContent === q.a; b.classList.add(ok ? 'right' : 'wrong'); if (ok) right++; G.sfx(ok ? 'win' : 'tap'); setTimeout(function () { qi++; ask(); }, 650); }; });
+    }
+    ask();
+  }
+  function emojiSprite(e) { var c = document.createElement('canvas'); c.width = c.height = 128; var g = c.getContext('2d'); g.font = '96px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 64, 70); var s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), transparent: true })); s.scale.set(1.3, 1.3, 1); return s; }
+  function startGame() {
+    if (game) return; var E = EXTRA[city.id]; items.forEach(function (s) { CS.remove(s); }); items = [];
+    for (var i = 0; i < 8; i++) { var a = Math.random() * 6.283, r = 6 + Math.random() * 18; var x = Math.sin(a) * r, z = Math.cos(a) * r - 2; if (Math.hypot(x, z + 9) < city.monR + 1) { i--; continue; } var s = emojiSprite(E.item); s.position.set(x, 1, z); s.userData.ph = Math.random() * 6; CS.add(s); items.push(s); }
+    game = { t: 60, got: 0 }; $('#timer').style.display = 'block'; G.toast('Find 8 ' + E.itemN + ' before time runs out!', 2200);
+  }
+  function endGame(win) { game = null; $('#timer').style.display = 'none'; items.forEach(function (s) { CS.remove(s); }); items = [];
+    if (win) { tk().game = 1; save(); drawTasks(); G.sfx('win'); G.toast('All found! ' + EXTRA[city.id].item, 2200); } else card('<h3>Time’s up</h3><p>So close. The gold flag by the start sign lets you try again.</p><div class="row"><button class="btn" data-a="x">Okay</button></div>'); }
+
+  /* ================= LOOP ================= */
+  var mode = 'globe', last = performance.now(), wt = 0;
+  pinsHTML();
+  function cityFrame(dt, t) {
+    var ix = joy.x + ((keys.ArrowRight || keys.d) ? 1 : 0) - ((keys.ArrowLeft || keys.a) ? 1 : 0), iy = joy.y + ((keys.ArrowDown || keys.s) ? 1 : 0) - ((keys.ArrowUp || keys.w) ? 1 : 0);
+    var mag = Math.min(1, Math.hypot(ix, iy)), locked = !!tour || $('#card').classList.contains('on');
+    if (mag > 0.08 && !locked) {
+      var fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
+      var mx = rx * ix - fx * iy, mz = rz * ix - fz * iy, ml = Math.hypot(mx, mz); mx /= ml; mz /= ml;
+      var sp = 6.5 * mag * dt, nx = player.position.x + mx * sp, nz = player.position.z + mz * sp;
+      if (Math.hypot(nx, nz + 9) < city.monR) { var a = Math.atan2(nx, nz + 9); nx = Math.sin(a) * city.monR; nz = Math.cos(a) * city.monR - 9; }
+      var rr = Math.hypot(nx, nz); if (rr > 31) { nx *= 31 / rr; nz *= 31 / rr; }
+      player.position.x = nx; player.position.z = nz; var ty = Math.atan2(mx, mz), d = ty - pyaw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; pyaw += d * Math.min(1, dt * 12); wt += dt * 10 * mag;
+    } else wt *= 0.9;
+    player.rotation.y = pyaw; player.userData.leg0.rotation.x = Math.sin(wt) * 0.6; player.userData.leg1.rotation.x = -Math.sin(wt) * 0.6; player.position.y = Math.abs(Math.sin(wt)) * 0.06;
+    city.tour.forEach(function (p) { p.userData.a += p.userData.s * dt; p.position.set(Math.sin(p.userData.a) * 11, Math.abs(Math.sin(t * 6 + p.userData.a * 9)) * 0.05, Math.cos(p.userData.a) * 11 - 2); p.rotation.y = p.userData.a + (p.userData.s > 0 ? Math.PI / 2 : -Math.PI / 2); });
+    npc.position.y = Math.abs(Math.sin(t * 2)) * 0.04; city.ring.rotation.z = t; city.ring.material.opacity = 0.6 + Math.sin(t * 4) * 0.25;
+    if (nightOn) city.stars.material.size = 0.26 + Math.sin(t * 3) * 0.05;
+    /* nearby */
+    var p = player.position, n2 = null;
+    if (p.distanceTo(spots.photo) < 1.6 && !tk().photo) n2 = 'photo';
+    else if (p.distanceTo(npc.position) < 2.2) n2 = tk().game || game ? 'guide' : 'start';
+    near = locked ? null : n2; var act = $('#act'); act.style.display = near ? 'flex' : 'none';
+    if (near) act.innerHTML = near === 'photo' ? '<span>📸</span><b>Photo</b>' : near === 'guide' ? '<span>🙋</span><b>Talk</b>' : '<span>' + EXTRA[city.id].item + '</span><b>Play</b>';
+    /* collect game */
+    if (game && !locked) { game.t -= dt; $('#timer').textContent = '⏱ ' + Math.ceil(game.t) + 's · ' + game.got + '/8';
+      items.forEach(function (s) { if (!s.visible) return; s.position.y = 1 + Math.sin(t * 3 + s.userData.ph) * 0.2; if (Math.hypot(s.position.x - p.x, s.position.z - p.z) < 1.2) { s.visible = false; game.got++; G.sfx('pop'); } });
+      if (game.got >= 8) endGame(true); else if (game.t <= 0) endGame(false); }
+    if (tour) { tour.a += dt * 0.13; tour.h += (tour.th - tour.h) * dt * 0.9; tour.r += (tour.tr - tour.r) * dt * 0.9; var mt = 3.6;
+      cam.position.set(Math.sin(tour.a) * tour.r, tour.h, Math.cos(tour.a) * tour.r - 9); cam.lookAt(0, mt - 2.2, -9); R.render(CS, cam); return; }
+    /* camera */
+    var cd = cityD, tgt = new T.Vector3(p.x, 1.6, p.z); cam.position.set(tgt.x + Math.sin(camYaw) * Math.cos(camPitch) * cd, tgt.y + Math.sin(camPitch) * cd, tgt.z + Math.cos(camYaw) * Math.cos(camPitch) * cd); cam.lookAt(tgt.x - Math.sin(camYaw) * 4, tgt.y + 2.6, tgt.z - Math.cos(camYaw) * 4);
+    R.render(CS, cam);
+  }
+  function frame(now) {
+    requestAnimationFrame(frame); if (document.hidden) { last = now; return; }
+    var dt = Math.min(0.05, (now - last) / 1000), t = now / 1000; last = now;
+    if (mode === 'globe') globeFrame(dt); else cityFrame(dt, t);
+  }
+  requestAnimationFrame(frame);
+  $('#pp').onclick = function () { G.sfx('tap'); card('<h3>My passport</h3><div class="pass">' + MON.map(function (m) { return '<div class="' + (SV.done[m.id] ? 'got' : '') + '">' + (SV.done[m.id] ? m.city.toUpperCase() : m.city) + '</div>'; }).join('') + '</div><div class="row"><button class="btn" data-a="x">Close</button></div>'); };
+  $('#bk').onclick = function () { if (mode === 'city') { toGlobe(); return; } G.go('../home.html'); };
+  G.pushBack(function () { if (mode === 'city') toGlobe(); else G.go('../home.html'); });
+  window.__w = { fly: fly, land: land, get mode() { return mode; }, get city() { return city; }, player: function () { return player; }, SV: SV, startGame: startGame, quiz: quiz, setNight: setNight, story: story };
+  if (!SV.seen) { SV.seen = 1; save(); card('<h3>Around the World ✈️</h3><p>Spin the globe and tap a city. Fly there, walk around the landmark, and earn a passport stamp: take a photo, play the local mini-game and hear the guide’s story.</p><div class="row"><button class="btn" data-a="x">Let’s go</button></div>'); }
+})();
+</script>
+</body></html>

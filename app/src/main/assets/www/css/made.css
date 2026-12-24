@@ -1,0 +1,46 @@
+/* The first app's look for everything in "Made for them": soft paper, serif titles, handwriting, their colours */
+@font-face{font-family:"Young Serif";src:url(../fonts/young-serif-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Caveat";src:url(../fonts/caveat-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:"Caveat";src:url(../fonts/caveat-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Noto Sans Oriya";src:url(../fonts/noto-sans-oriya-oriya-400-normal.woff2) format("woff2");unicode-range:U+0B00-0B7F,U+200C-200D;font-display:block}
+@font-face{font-family:"Noto Sans Bengali";src:url(../fonts/noto-sans-bengali-bengali-400-normal.woff2) format("woff2");unicode-range:U+0980-09FF,U+200C-200D;font-display:block}
+.mf{color:#fff;height:100%;overflow:hidden;background:radial-gradient(90% 62% at 50% 40%,color-mix(in srgb,var(--main) 62%,var(--bg)) 0%,color-mix(in srgb,var(--main) 26%,var(--bg)) 52%,var(--bg) 100%) fixed!important}
+.mf #toast{bottom:calc(var(--sab) + 190px)}
+.mf .sky{display:none}
+.mf .full{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity .9s}
+.mf .full.show{opacity:1}
+.mf .bar{background:none;pointer-events:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none}.mf .bar>*{pointer-events:auto}
+.mf .bar h1{font-family:"Young Serif",serif;font-weight:400;font-size:21px;letter-spacing:.01em;text-shadow:0 1px 12px #000a}
+.mf .bar .vchip{display:none}
+.mtop{position:fixed;z-index:6;left:0;right:0;top:calc(var(--sat) + 62px);text-align:center;pointer-events:none;transition:opacity .4s}
+.mtop small{font-size:13px;color:rgba(255,255,255,.82);text-shadow:0 1px 8px #000}
+.dock{position:fixed;z-index:8;left:0;right:0;bottom:0;padding:26px 14px calc(var(--sab) + 14px);background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 86%,transparent) 44%);transition:transform .5s cubic-bezier(.2,.9,.25,1),opacity .4s}
+.dock.off,.mtop.off{opacity:0;pointer-events:none}.dock.off{transform:translateY(60%)}
+.chs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px 2px;margin:0 -14px 9px;padding-inline:14px;touch-action:pan-x}.chs::-webkit-scrollbar{display:none}
+.chs.mid{justify-content:safe center}
+.ch{flex:none;min-height:42px;padding:0 16px;border-radius:21px;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);font:600 14.5px Figtree,sans-serif;white-space:nowrap;transition:background .25s,color .25s,transform .15s}
+.ch:active{transform:scale(.95)}
+.ch.on{background:var(--paper);color:var(--ink);border-color:transparent}
+.ch.em{padding:0;width:46px;font-size:20px;display:inline-grid;place-items:center}
+.tools{display:flex;gap:8px;align-items:center}
+.tools .ch{flex:1;padding:0 6px}.tools .ch.em{flex:0 0 46px}
+.pcard{position:fixed;z-index:12;left:12px;right:12px;bottom:calc(var(--sab) + 14px);max-width:520px;margin:auto;padding:18px 20px 14px;border-radius:22px;color:var(--ink);background:linear-gradient(170deg,#fffaf3,var(--paper));box-shadow:0 24px 60px -18px #000c;transform:translateY(130%);opacity:0;transition:transform .55s cubic-bezier(.2,.95,.25,1),opacity .3s}
+.pcard.on{transform:none;opacity:1}
+.pcard .k{font-size:12px;letter-spacing:.02em;opacity:.72;padding-right:44px}
+.pcard .w{font-family:"Young Serif","Noto Sans Bengali","Noto Sans Oriya",serif;font-size:27px;line-height:1.22;margin:5px 0 2px;overflow-wrap:anywhere}
+.pcard .g{font-size:13.5px;opacity:.78}
+.pcard .m{font-family:Caveat,cursive;font-weight:600;font-size:23px;line-height:1.16;margin:9px 0 2px;color:color-mix(in srgb,var(--popd) 78%,#200)}
+.pcard .r{display:flex;gap:8px;margin-top:12px}
+.pcard .r button{flex:1;min-height:44px;border-radius:14px;background:color-mix(in srgb,var(--main) 14%,transparent);color:var(--ink);font:600 14px Figtree,sans-serif}
+.pcard .r button.p{background:var(--main2);color:#fff}
+.pcard .x{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;color:var(--ink);font-size:17px;opacity:.7}
+.mload{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;background:var(--bg);transition:opacity .8s}.mload.go{opacity:0;pointer-events:none}
+.mload i{width:64px;height:64px;border-radius:50%;background:conic-gradient(from 0deg,transparent,var(--gold));-webkit-mask:radial-gradient(circle at 50% 50%,transparent 27px,#000 28px);mask:radial-gradient(circle at 50% 50%,transparent 27px,#000 28px);animation:mspin 1.1s linear infinite}
+.mload p{font-family:Caveat,cursive;font-weight:600;font-size:25px;margin:0;color:var(--paper)}
+@keyframes mspin{to{transform:rotate(1turn)}}
+.oname{position:fixed;z-index:7;left:24px;right:24px;bottom:calc(var(--sab) + 92px);text-align:center;font-family:Caveat,cursive;font-weight:600;font-size:27px;line-height:1.15;color:var(--paper);opacity:0;transition:opacity 1.2s;pointer-events:none;text-shadow:0 2px 16px #000}.oname.on{opacity:1}
+.skip{position:fixed;z-index:9;right:16px;bottom:calc(var(--sab) + 18px);min-height:44px;padding:0 18px;border-radius:22px;background:rgba(255,255,255,.12);color:#fff;font:600 14px Figtree,sans-serif}
+[hidden]{display:none!important}
+@media (max-height:680px){.pcard .w{font-size:23px}.pcard .m{font-size:21px}}
+
+.mf .modal .btn{margin:0 8px 8px 0}

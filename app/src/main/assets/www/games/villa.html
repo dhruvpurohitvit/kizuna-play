@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Moonlit Villa</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1a0e24;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+#bg{position:fixed;inset:0;width:100%;height:100%}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 50%,rgba(20,0,30,.55))}
+#cast{position:fixed;left:0;right:0;bottom:0;height:min(70%,150vw);pointer-events:none}
+.ch{position:absolute;bottom:4%;height:100%;aspect-ratio:400/520;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .4s;filter:drop-shadow(0 8px 24px rgba(0,0,0,.35))}
+.ch.dim{filter:brightness(.62) drop-shadow(0 8px 24px rgba(0,0,0,.35))}
+#top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 8px;z-index:5}
+#top .pill{background:rgba(20,8,30,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:7px 12px;font-weight:700;font-size:13px}
+#top .sp{flex:1}
+#top button{background:rgba(20,8,30,.55);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:7px 12px;font-weight:700;font-size:13px}
+#box{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:6;background:linear-gradient(180deg,rgba(40,14,50,.78),rgba(24,8,34,.9));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,190,230,.35);border-radius:22px;padding:22px 18px 16px;min-height:96px;box-shadow:0 10px 40px rgba(0,0,0,.45);transition:opacity .3s,transform .3s}
+#box.hide{opacity:0;transform:translateY(20px);pointer-events:none}
+#nm{position:absolute;top:-15px;left:16px;padding:5px 14px;border-radius:99px;font-weight:800;font-size:14px;letter-spacing:.3px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#tx{font-size:16.5px;line-height:1.5;min-height:50px}
+#tx.narr{font-style:italic;color:#ffe0f0;text-align:center}
+#tx.me{color:#bfe8ff}
+#more{position:absolute;right:16px;bottom:8px;font-size:12px;opacity:.6;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(3px)}}
+#ch{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:7;display:flex;flex-direction:column;gap:9px}
+#ch button{display:flex;align-items:center;gap:10px;text-align:left;background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,236,246,.95));color:#3a1438;border:0;border-radius:16px;padding:14px 16px;font-size:15.5px;font-weight:650;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:pop .35s both}
+#ch button .ic{font-size:20px;flex:none}
+#ch button.gem{background:linear-gradient(90deg,#ffe48a,#ffb8e0);}
+#ch button.gem .cost{margin-left:auto;font-size:13px;font-weight:800;color:#8a3a7a}
+#ch button:active{transform:scale(.97)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+#ttl{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;opacity:0;transition:opacity .6s}
+#ttl.on{opacity:1}
+#ttl .d{font-size:14px;letter-spacing:5px;text-transform:uppercase;opacity:.85}
+#ttl .t{font-family:Georgia,serif;font-style:italic;font-size:44px;font-weight:700;text-shadow:0 0 30px #ff5aa8,0 4px 14px rgba(0,0,0,.5)}
+.float{position:fixed;z-index:9;font-weight:900;font-size:26px;pointer-events:none;animation:fl 1.6s ease-out forwards;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+@keyframes fl{from{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1;transform:translateY(-20px) scale(1.15)}to{opacity:0;transform:translateY(-120px) scale(1)}}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(14,4,20,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.sheet .in{width:100%;max-height:86%;overflow:auto;background:linear-gradient(180deg,#2e1238,#1a0a22);border-radius:26px 26px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 20px);border-top:1px solid rgba(255,190,230,.35);animation:up .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(60px)}}
+.sheet h2{margin:0 0 4px;font-family:Georgia,serif;font-style:italic;font-size:26px}
+.sheet p.s{margin:0 0 14px;opacity:.75;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#5a2a6a,#2a1034);border:2px solid transparent;padding:0 0 8px;text-align:center;color:#fff}
+.card img{width:100%;aspect-ratio:400/330;object-fit:cover;object-position:top;display:block}
+.card b{display:block;font-size:14px;margin-top:4px}
+.card i{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;opacity:.7;font-style:normal;padding:0 4px}
+.card .hb{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.45);border-radius:99px;padding:2px 7px;font-size:12px;font-weight:800}
+.card.sel{border-color:#ff8ac8;box-shadow:0 0 18px #ff5aa8}
+.card.off{opacity:.4}
+.btn{display:block;width:100%;margin-top:12px;border:0;border-radius:16px;padding:15px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(90deg,#ff5aa8,#ff8a6a);box-shadow:0 6px 20px rgba(255,90,168,.4)}
+.btn.ghost{background:rgba(255,255,255,.12);box-shadow:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{border:0;border-radius:99px;padding:9px 14px;font-weight:700;background:rgba(255,255,255,.12);color:#fff;font-size:14px}
+.chip.on{background:#ff6ab0}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.sw.on{border-color:#fff}
+#me{width:56%;margin:0 auto;aspect-ratio:400/520}
+input.nm{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;padding:13px;font-size:16px;margin:6px 0}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px}
+.bar div{height:100%;background:linear-gradient(90deg,#ff5aa8,#ffb86a);border-radius:9px}
+#mg{position:fixed;inset:0;z-index:15;display:none}
+#mg canvas{width:100%;height:100%;display:block}
+#mgh{position:fixed;top:calc(env(safe-area-inset-top) + 56px);left:0;right:0;text-align:center;z-index:16;font-weight:800;font-size:20px;text-shadow:0 2px 10px rgba(0,0,0,.5);pointer-events:none}
+.end{text-align:center}
+.end .duo{display:flex;justify-content:center;margin:-10px 0 4px}
+.end .duo div{width:42%;aspect-ratio:400/520}
+.end h2{font-size:32px}
+</style>
+</head><body>
+<canvas id="bg"></canvas><div id="vig"></div>
+<div id="cast"></div>
+<div id="ttl"><div class="d" id="ttlD"></div><div class="t" id="ttlT"></div></div>
+<div id="top"><button id="bk">‹</button><div class="pill" id="day">Day 1</div><div class="sp"></div><div class="pill" id="gems">💎 3</div><button id="hearts">♥ Hearts</button></div>
+<div id="box" class="hide"><div id="nm"></div><div id="tx"></div><div id="more">tap ▾</div></div>
+<div id="ch"></div>
+<div id="mg"><canvas id="mgc"></canvas><div id="mgh"></div></div>
+
+<script src="../js/core.js"></script>
+<script src="../js/anime.js"></script>
+<script src="../js/villacast.js"></script>
+<script src="../js/villaarcs.js"></script>
+<script src="../js/villabg.js"></script>
+<script>
+(function () {
+  var $ = function (q) { return document.querySelector(q); };
+  var BG = VBG.start($('#bg'));
+  var TRAIT = { bold: '🔥', funny: '😂', sweet: '🌸', honest: '🤍', flirty: '💋', mysterious: '🌙' };
+  var POOLS = { m: ['ren', 'dai', 'kai', 'haru', 'noah', 'sora'], f: ['mika', 'lena', 'yuki', 'ava', 'rin', 'zara'], a: ['ren', 'dai', 'haru', 'mika', 'yuki', 'ava'] };
+  var BOMB = { m: ['jun'], f: ['elle'], a: ['jun', 'elle'] };
+  var S = G.load('villa') || null;
+  function fresh() { return { v: 1, day: 0, step: 0, name: '', me: { g: 'f', seed: 5, skin: '#f8dcc8', hairColor: '#3a2a4a', hairStyle: 'long', eyeColor: '#c05aff', eyeShape: 'soft', outfit: 'tank', outfitColor: '#ff7ab0' }, into: 'm', pool: [], aff: {}, beats: {}, partner: null, gems: 3, loyal: 1, quiz: 0, flags: {}, endings: [] }; }
+  function save() { G.save('villa', S); }
+  function C(id) { return VCAST[id]; }
+  function nm(id) { return id === 'me' ? (S.name || 'You') : C(id).short || C(id).n; }
+
+  /* ------------ staging ------------ */
+  var onStage = {};
+  function stage(ids, focus) {
+    var box = $('#cast'), keep = {};
+    ids = ids.slice(0, 3);
+    var pos = ids.length === 1 ? [50] : (ids.length === 2 ? [30, 70] : [20, 50, 80]);
+    ids.forEach(function (id, i) {
+      var o = onStage[id];
+      if (!o) {
+        var d = document.createElement('div'); d.className = 'ch'; d.style.opacity = 0; box.appendChild(d);
+        var spec = id === 'me' ? S.me : C(id).spec;
+        o = onStage[id] = { el: d, p: ANIME.portrait(d, spec, 'neutral') };
+        d.style.left = pos[i] + '%'; d.style.transform = 'translateX(-50%) translateY(30px) scale(' + (ids.length > 1 ? .7 : 1) + ')';
+        requestAnimationFrame(function () { requestAnimationFrame(function () { d.style.opacity = 1; d.style.transform = 'translateX(-50%) scale(' + (ids.length > 1 ? .7 : 1) + ')'; }); });
+      } else { o.el.style.left = pos[i] + '%'; o.el.style.transform = 'translateX(-50%) scale(' + (ids.length > 1 ? .7 : 1) + ')'; }
+      o.el.style.zIndex = id === focus ? 3 : 1;
+      o.el.classList.toggle('dim', !!focus && focus !== id && ids.length > 1);
+      keep[id] = 1;
+    });
+    Object.keys(onStage).forEach(function (id) { if (!keep[id]) { var o = onStage[id]; delete onStage[id]; o.el.style.opacity = 0; o.el.style.transform += ' translateY(30px)'; setTimeout(function () { o.p.kill(); o.el.remove(); }, 500); } });
+  }
+  function emo(id, e) { if (onStage[id] && e) onStage[id].p.set(e); }
+
+  /* ------------ text ------------ */
+  var tapFn = null, typing = null;
+  function say(who, text, e) {
+    return new Promise(function (res) {
+      text = text.replace(/\{name\}/g, S.name || 'you');
+      var box = $('#box'), tx = $('#tx'), n = $('#nm');
+      box.classList.remove('hide'); $('#ch').innerHTML = '';
+      tx.className = who === 'narr' ? 'narr' : (who === 'me' ? 'me' : '');
+      if (who === 'narr' || who === 'host' && 0) { n.style.display = 'none'; }
+      else { n.style.display = ''; n.textContent = who === 'host' ? 'Marisol · host' : nm(who); var c = who === 'me' ? '#5ab8ff' : (C(who) ? (C(who).spec.accent || A(C(who).spec.hairColor)) : '#ff6ab0'); n.style.background = c; }
+      if (who !== 'narr' && who !== 'me') { emo(who, e); var ids = Object.keys(onStage); if (ids.length > 1) ids.forEach(function (id) { onStage[id].el.classList.toggle('dim', id !== who); }); if (onStage[who]) onStage[who].p.talk(Math.min(2600, text.length * 32)); }
+      var i = 0; tx.textContent = ''; clearInterval(typing);
+      typing = setInterval(function () { i += 2; tx.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(typing); typing = null; } }, 22);
+      $('#more').style.display = '';
+      tapFn = function () { if (typing) { clearInterval(typing); typing = null; tx.textContent = text; return; } tapFn = null; G.sfx('tap'); res(); };
+    });
+  }
+  function A(hc) { return ANIME.mix(hc, '#ff5aa8', 0.45); }
+  document.addEventListener('click', function (ev) { if (ev.target.closest('#ch,#top,.sheet,#mg')) return; if (tapFn) tapFn(); });
+  function lines(L) { var p = Promise.resolve(); L.forEach(function (l) { p = p.then(function () { return say(l[0], l[1], l[2]); }); }); return p; }
+  function choose(opts) {
+    return new Promise(function (res) {
+      $('#more').style.display = 'none';
+      var ch = $('#ch'); ch.innerHTML = '';
+      $('#box').classList.add('hide');
+      opts.forEach(function (o, i) {
+        var b = document.createElement('button'); if (o.gem) b.className = 'gem';
+        b.innerHTML = '<span class="ic">' + (o.ic || '') + '</span><span>' + o.t + '</span>' + (o.gem ? '<span class="cost">💎 ' + o.gem + '</span>' : '');
+        b.style.animationDelay = (i * 70) + 'ms';
+        b.onclick = function (ev) { ev.stopPropagation(); if (o.gem && S.gems < o.gem) { G.toast('Not enough diamonds. Win challenges to earn more 💎'); return; } if (o.gem) { S.gems -= o.gem; hud(); } G.sfx('card'); ch.innerHTML = ''; res(o); };
+        ch.appendChild(b);
+      });
+    });
+  }
+  function floatTxt(t, col) { var d = document.createElement('div'); d.className = 'float'; d.textContent = t; d.style.color = col; d.style.left = (40 + Math.random() * 20) + '%'; d.style.top = '38%'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 1700); }
+  function addAff(id, n) {
+    S.aff[id] = Math.max(0, Math.min(100, (S.aff[id] || 0) + n));
+    if (n > 0) { floatTxt('♥ +' + n, '#ff7ab8'); G.sfx('good'); G.vib(20); } else if (n < 0) { floatTxt('💔 ' + n, '#9ab0ff'); G.sfx('bad'); }
+  }
+  function title(d, t) { return new Promise(function (res) { $('#ttlD').textContent = d; $('#ttlT').textContent = t; $('#ttl').classList.add('on'); $('#box').classList.add('hide'); G.sfx('whoosh'); setTimeout(function () { $('#ttl').classList.remove('on'); setTimeout(res, 500); }, 1900); }); }
+  function hud() { $('#day').textContent = S.day ? 'Day ' + S.day + ' / 10' : 'Moonlit Villa'; $('#gems').textContent = '💎 ' + S.gems; }
+
+  /* ------------ a beat from a character's arc ------------ */
+  var BEATS = ['chat', 'date', 'secret', 'final'];
+  function nextBeat(id) { var b = S.beats[id] || 0; return Math.min(b, 2); }
+  function playBeat(id, which, extra) {
+    var arc = VARCS[id][which];
+    BG.set(arc.bg); stage([id], id);
+    return lines(arc.lines).then(function () {
+      var c = C(id), opts = arc.q.map(function (q) { return { t: q[0], tr: q[1], ic: TRAIT[q[1]] }; });
+      opts = G.shuffle(opts);
+      opts.push({ t: 'Say exactly what is in your heart', tr: 'spark', ic: '✨', gem: 2 });
+      return choose(opts).then(function (o) {
+        var good = o.tr === 'spark' || c.like.indexOf(o.tr) >= 0, bad = c.dis === o.tr;
+        if (o.tr !== 'spark') { }
+        var gain = o.tr === 'spark' ? 16 : (good ? 12 : (bad ? -8 : 4)) + (which === 'final' ? 4 : 0);
+        return say('me', o.tr === 'spark' ? pickSpark(which) : o.t).then(function () {
+          addAff(id, gain);
+          if (which !== 'final') S.beats[id] = Math.max(S.beats[id] || 0, BEATS.indexOf(which) + 1);
+          save();
+          return lines(good || !bad && gain > 0 && which !== 'final' ? arc.good : arc.bad).then(function () { return good; });
+        });
+      });
+    });
+  }
+  function pickSpark(which) { return G.pick({ chat: ['I didn’t come here for a game. I came here hoping for someone like you.'], date: ['You don’t have to be anyone else with me. Just this. Just you.'], secret: ['Thank you for trusting me with that. I’m not going anywhere.'], final: ['I love you. Not the villa version of you. All of you.'] }[which]); }
+
+  /* ------------ sheets ------------ */
+  function sheet(html, onReady) { var s = document.createElement('div'); s.className = 'sheet'; s.innerHTML = '<div class="in">' + html + '</div>'; document.body.appendChild(s); if (onReady) onReady(s); return s; }
+  function thumb(id) { return ANIME.dataURL(id === 'me' ? S.me : C(id).spec, 'smile'); }
+  function pickPerson(titleT, sub, ids, opt) {
+    opt = opt || {};
+    return new Promise(function (res) {
+      var html = '<h2>' + titleT + '</h2><p class="s">' + sub + '</p><div class="grid">' + ids.map(function (id) {
+        var off = opt.off && opt.off(id);
+        return '<button class="card' + (off ? ' off' : '') + '" data-id="' + id + '"><img src="' + thumb(id) + '"><span class="hb">♥ ' + (S.aff[id] || 0) + '</span><b>' + C(id).short + '</b><i>' + (opt.sub ? opt.sub(id) : C(id).age + ' · ' + C(id).job) + '</i></button>';
+      }).join('') + '</div>' + (opt.skip ? '<button class="btn ghost" id="skp">' + opt.skip + '</button>' : '');
+      var s = sheet(html, function (s) {
+        s.querySelectorAll('.card').forEach(function (c) { c.onclick = function () { if (c.classList.contains('off')) { G.toast(opt.offMsg || 'Not now'); return; } G.sfx('pop'); s.remove(); res(c.dataset.id); }; });
+        var k = s.querySelector('#skp'); if (k) k.onclick = function () { s.remove(); res(null); };
+      });
+    });
+  }
+  $('#hearts').onclick = function () {
+    var ids = S.pool.concat(S.flags.bomb ? BOMB[S.into] : []);
+    var html = '<h2>Hearts</h2><p class="s">How each islander feels about you. ' + (S.partner ? 'Coupled up with <b>' + nm(S.partner) + '</b>.' : 'You are single.') + '</p>' + ids.map(function (id) {
+      var c = C(id), a = S.aff[id] || 0;
+      return '<div style="display:flex;gap:12px;align-items:center;margin:10px 0"><img src="' + thumb(id) + '" style="width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:top;background:#4a2050"><div style="flex:1"><b>' + c.n + (S.partner === id ? ' 💞' : '') + '</b><div style="font-size:12px;opacity:.75">' + c.tag + '</div><div style="font-size:12px;margin-top:2px">Likes ' + c.like.map(function (t) { return TRAIT[t] + ' ' + t; }).join(', ') + ' · dislikes ' + TRAIT[c.dis] + ' ' + c.dis + '</div><div class="bar"><div style="width:' + a + '%"></div></div></div><b>' + a + '</b></div>';
+    }).join('') + '<button class="btn ghost" id="cl">Close</button>';
+    var s = sheet(html, function (s) { s.querySelector('#cl').onclick = function () { s.remove(); }; s.onclick = function (e) { if (e.target === s) s.remove(); }; });
+  };
+
+  /* ------------ the opening: who are you, who are you into ------------ */
+  function creator() {
+    return new Promise(function (res) {
+      var me = S.me, P = null;
+      var looks = {
+        g: [['f', 'Feminine'], ['m', 'Masculine']],
+        hairStyle: [['long', 'Long'], ['wavy', 'Wavy'], ['bob', 'Bob'], ['pony', 'Pony'], ['twin', 'Twin tails'], ['bun', 'Bun'], ['messy', 'Messy'], ['spiky', 'Spiky'], ['wolf', 'Wolf'], ['side', 'Side part'], ['slick', 'Slick'], ['curly', 'Curly']],
+        hairColor: ['#2a1a1a', '#3a2a4a', '#6a3a2a', '#c8432a', '#f0d080', '#f4e8c0', '#ff9ac0', '#8a6aff', '#4ac8e8', '#e8eaf4'],
+        skin: ['#fbe6d6', '#f6d2b8', '#e8b890', '#c8906a', '#9a6040', '#6a3a24'],
+        eyeColor: ['#4a6aff', '#c05aff', '#2aa86a', '#e8a030', '#e83a5a', '#6a3a1a', '#3ad0e0'],
+        outfit: [['tank', 'Tank'], ['dress', 'Dress'], ['swimF', 'Bikini'], ['tee', 'Tee'], ['open', 'Open shirt'], ['swimM', 'Swim shorts'], ['hoodie', 'Hoodie'], ['blazer', 'Blazer'], ['jacket', 'Jacket']],
+        outfitColor: ['#ff7ab0', '#ffffff', '#16161f', '#e8384a', '#3a5aa8', '#2ad0a0', '#f0b860', '#8a6aff']
+      };
+      function seg(k, lab) { return '<div style="margin-top:10px;font-size:13px;opacity:.8">' + lab + '</div><div class="row">' + looks[k].map(function (v) { return Array.isArray(v) ? '<button class="chip' + (me[k] === v[0] ? ' on' : '') + '" data-k="' + k + '" data-v="' + v[0] + '">' + v[1] + '</button>' : '<button class="sw' + (me[k] === v ? ' on' : '') + '" style="background:' + v + '" data-k="' + k + '" data-v="' + v + '"></button>'; }).join('') + '</div>'; }
+      var s = sheet('<h2>Welcome to the villa</h2><p class="s">First, who are you?</p><div id="me"></div><input class="nm" id="nmI" placeholder="Your name" maxlength="16" value="' + (S.name || (G.C && G.C.name) || '') + '">' + seg('g', 'Look') + seg('hairStyle', 'Hair') + seg('hairColor', 'Hair colour') + seg('skin', 'Skin') + seg('eyeColor', 'Eyes') + seg('outfit', 'Outfit') + seg('outfitColor', 'Outfit colour') +
+        '<div style="margin-top:14px;font-size:13px;opacity:.8">Who are you hoping to meet?</div><div class="row"><button class="chip" data-into="m">Guys</button><button class="chip" data-into="f">Girls</button><button class="chip" data-into="a">Everyone</button></div><button class="btn" id="go">Enter the villa ✨</button>', function (s) {
+        function draw() { var box = s.querySelector('#me'); box.innerHTML = ''; if (P) P.kill(); P = ANIME.portrait(box, me, 'smile'); }
+        draw();
+        s.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { me[b.dataset.k] = b.dataset.v; if (b.dataset.k === 'g') { me.eyeShape = b.dataset.v === 'f' ? 'soft' : 'sharp'; } s.querySelectorAll('[data-k="' + b.dataset.k + '"]').forEach(function (x) { x.classList.toggle('on', x === b); }); G.sfx('tap'); draw(); }; });
+        s.querySelectorAll('[data-into]').forEach(function (b) { b.classList.toggle('on', b.dataset.into === S.into); b.onclick = function () { S.into = b.dataset.into; s.querySelectorAll('[data-into]').forEach(function (x) { x.classList.toggle('on', x === b); }); G.sfx('tap'); }; });
+        s.querySelector('#go').onclick = function () { var v = s.querySelector('#nmI').value.trim(); if (!v) { G.toast('Pick a name first'); return; } S.name = v; if (P) P.kill(); s.remove(); res(); };
+      });
+    });
+  }
+
+  /* ------------ the season ------------ */
+  function host(L) { stage(['host'], 'host'); return lines(L.map(function (l) { return ['host', l[0], l[1] || 'smile']; })); }
+  VCAST.host.short = 'Marisol';
+  var DAYS = [];
+  /* Day 1: arrival, meet everyone, first coupling */
+  DAYS[1] = function () {
+    BG.set('villa');
+    return title('Day 1', 'Arrival').then(function () {
+      return host([['Welcome to Moonlit Villa, {name}! Ten days. Six singles. One moon that has seen everything.', 'grin'], ['Tonight you meet them. Tomorrow you start falling. Ready?', 'flirt']]);
+    }).then(function () {
+      var p = Promise.resolve();
+      S.pool.forEach(function (id) { p = p.then(function () { BG.set(G.pick(['pool', 'villa'])); stage([id], id); return say(id, 'Hey. I’m ' + C(id).short + '. ' + C(id).age + '. ' + C(id).job + '.', 'smile').then(function () { return say('narr', C(id).tag); }); }); });
+      return p;
+    }).then(function () {
+      BG.set('firepit');
+      return host([['Time for the first coupling! Pick the islander you want to share a bed with tonight. Purely for sleeping. Probably.', 'smirk']]);
+    }).then(function () {
+      return pickPerson('Couple up', 'Choose who you want to couple up with first. You can change your mind later... if they let you.', S.pool);
+    }).then(function (id) {
+      S.partner = id; addAff(id, 10); stage(['me', id], id);
+      return say(id, G.pick(['I was hoping it would be me.', 'Bold choice. I like it.', 'You picked me? Okay. Okay. Wow.']), 'smile');
+    });
+  };
+  /* Day 2: two chats */
+  DAYS[2] = function () {
+    BG.set('pool');
+    return title('Day 2', 'First Sparks').then(function () { return say('narr', 'Morning sun. Coffee by the pool. Everyone is pretending not to watch who talks to who.'); })
+      .then(function () { return pickPerson('Pull someone for a chat', 'Get to know someone. Every islander likes different answers: watch their reactions.', S.pool); })
+      .then(function (id) { if (S.partner && id !== S.partner) addAff(S.partner, -2); return playBeat(id, 'chat'); })
+      .then(function () { return pickPerson('One more chat', 'Who else do you want to get to know?', S.pool, { off: function (id) { return (S.beats[id] || 0) > 0; }, offMsg: 'You already chatted' }); })
+      .then(function (id) { return playBeat(id, 'chat'); });
+  };
+  /* Day 3: Heart Rate challenge */
+  DAYS[3] = function () {
+    BG.set('stage');
+    return title('Day 3', 'Heart Rate Rush').then(function () {
+      return host([['Challenge time! Tap the rising hearts. Avoid the broken ones. Every heart you catch earns diamonds.', 'grin']]);
+    }).then(heartRush).then(function (got) {
+      S.gems += got; hud(); return say('narr', 'You caught enough hearts for 💎 ' + got + '. Then the music changes. One slow dance. You choose who.');
+    }).then(function () { return pickPerson('Slow dance', 'Who do you dance with?', S.pool); })
+      .then(function (id) {
+        stage(['me', id], id);
+        if (id === S.partner) { addAff(id, 8); return say(id, 'Me? Of course it was me. Come here.', 'grin'); }
+        addAff(id, 10); if (S.partner) addAff(S.partner, -8);
+        return say(id, 'Your partner is staring daggers at us. Worth it.', 'smirk').then(function () { if (S.partner) { stage([S.partner], S.partner); return say(S.partner, 'Interesting choice tonight.', 'cold'); } });
+      })
+      .then(function () { BG.set('firepit'); var left = S.pool.filter(function (id) { return !(S.beats[id] > 0); }); return pickPerson('Evening chat', 'One more conversation by the fire.', S.pool, { off: function (id) { return (S.beats[id] || 0) >= 2; } }).then(function (id) { return playBeat(id, BEATS[nextBeat(id)]); }); });
+  };
+  /* Day 4: dates */
+  DAYS[4] = function () {
+    BG.set('beach');
+    return title('Day 4', 'Date Day').then(function () {
+      return host([['You’ve got a text! “{name}, choose an islander and go on a date.” Choose wisely.', 'flirt']]);
+    }).then(function () { return pickPerson('Choose your date', 'Dates are where people open up.', S.pool, { off: function (id) { return (S.beats[id] || 0) >= 2; }, offMsg: 'You’ve already been on a date' }); })
+      .then(function (id) { if (S.partner && id !== S.partner) addAff(S.partner, -6); return playBeat(id, S.beats[id] ? 'date' : 'chat'); });
+  };
+  /* recoupling */
+  function recouple(min, label) {
+    BG.set('firepit');
+    return title(label, 'Recoupling').then(function () {
+      return host([[label === 'Day 5' ? 'Recoupling time. Choose who you want. But they have to want you back.' : 'The final recoupling. Anyone left single is dumped from the villa. No pressure.', 'cold']]);
+    }).then(function attempt() {
+      var ids = S.pool.concat(S.flags.bomb ? BOMB[S.into] : []);
+      return pickPerson('Who do you choose?', 'They’ll say yes if their heart is at least ♥ ' + min + '.', ids, {}).then(function (id) {
+        stage(['me', id], id);
+        if ((S.aff[id] || 0) >= min) {
+          var was = S.partner; S.partner = id; addAff(id, 6);
+          return say(id, G.pick(['Yes. Obviously yes.', 'I was praying you’d say my name.', 'Took you long enough.']), 'grin').then(function () { if (was && was !== id) { addAff(was, -10); stage([was], was); return say(was, 'Wow. Okay. Noted.', 'sad'); } });
+        }
+        return say(id, 'I’m sorry. I don’t feel it yet. I’m choosing someone else.', 'sad').then(function () {
+          S.partner = null;
+          var back = ids.filter(function (x) { return x !== id && (S.aff[x] || 0) >= min; });
+          if (!back.length) return say('narr', 'Nobody steps forward for you.');
+          if (S.gems >= 2) return choose([{ t: 'Rewind the moment and choose again', ic: '⏪', gem: 2 }, { t: 'Accept it', ic: '💔' }]).then(function (o) { if (o.gem) return attempt(); });
+        });
+      });
+    });
+  }
+  DAYS[5] = function () { return recouple(25, 'Day 5').then(function () { if (!S.partner) return say('narr', 'You’re single tonight. Not dumped... yet. Work harder before the final recoupling.'); }); };
+  /* Day 6: the bombshell */
+  DAYS[6] = function () {
+    BG.set('pool'); S.flags.bomb = 1;
+    var bombs = BOMB[S.into];
+    return title('Day 6', 'Bombshell').then(function () { return host([['Islanders... I have a text. “Brace yourselves.”', 'shock']]); })
+      .then(function () { var p = Promise.resolve(); bombs.forEach(function (b) { S.aff[b] = S.aff[b] || 10; p = p.then(function () { stage([b], b); return say(b, 'Hi. I’m ' + C(b).short + '. ' + C(b).job + '. Which one of you is going to show me around?', 'smirk'); }); }); return p; })
+      .then(function () { var b = bombs.length > 1 ? null : bombs[0]; return b ? b : pickPerson('Chat to a bombshell', 'Who do you want to talk to?', bombs); })
+      .then(function (b) {
+        S.flags.b = b;
+        return playBeat(b, 'chat').then(function () {
+          if ((S.aff[b] || 0) < 20) return say('narr', C(b).short + ' picks someone else for the bombshell date.');
+          stage([b], b);
+          return say(b, 'I get one date. I’m choosing you. Coming?', 'flirt').then(function () {
+            return choose([{ t: 'Go on the date', ic: '💋' }, { t: 'Stay loyal to ' + (S.partner ? nm(S.partner) : 'myself'), ic: '🤍' }]);
+          }).then(function (o) {
+            if (o.t === 'Go on the date') { if (S.partner) { S.loyal = 0; addAff(S.partner, -12); } return playBeat(b, 'date'); }
+            if (S.partner) { addAff(S.partner, 10); stage([S.partner], S.partner); return say(S.partner, 'You turned them down? For me? ...Come here.', 'shy'); }
+          });
+        });
+      });
+  };
+  /* Day 7: secrets */
+  DAYS[7] = function () {
+    BG.set('terrace');
+    return title('Day 7', 'Secrets').then(function () { return say('narr', 'Somewhere around day seven, the villa stops being a game.'); })
+      .then(function () {
+        var ids = S.pool.concat(S.flags.bomb ? BOMB[S.into] : []);
+        return pickPerson('Who do you want to get closer to?', 'Their secret only comes out if they trust you (♥ 30+).', ids, { off: function (id) { return (S.aff[id] || 0) < 30; }, offMsg: 'They don’t trust you enough yet' , skip: 'Nobody yet: just chat' });
+      })
+      .then(function (id) {
+        if (!id) return pickPerson('Chat', 'Talk to someone.', S.pool, {}).then(function (i2) { return playBeat(i2, BEATS[nextBeat(i2)]); });
+        var b = S.beats[id] || 0; return (b < 2 ? playBeat(id, b ? 'date' : 'chat') : Promise.resolve()).then(function () { return playBeat(id, 'secret'); });
+      });
+  };
+  /* Day 8: drama and the quiz */
+  DAYS[8] = function () {
+    BG.set('kitchen');
+    return title('Day 8', 'Do You Know Me?').then(function () {
+      if (!S.partner) return;
+      var p = S.partner, b = S.flags.b || BOMB[S.into][0];
+      return say('narr', 'A text lands in the kitchen: “' + nm(p) + ' was seen laughing with ' + nm(b) + ' on the terrace last night.”').then(function () {
+        stage([p], p); return say(p, 'Before you say anything. Let me explain.', 'shock');
+      }).then(function () { return choose([{ t: 'Tell me the truth. Calmly.', tr: 'honest', ic: '🤍' }, { t: 'Storm off. They can follow if they care.', tr: 'bold', ic: '🔥' }, { t: 'I trust you. I don’t need an explanation.', tr: 'sweet', ic: '🌸' }]); })
+        .then(function (o) { var good = C(p).like.indexOf(o.tr) >= 0; addAff(p, good ? 8 : -4); return say(p, good ? 'It was nothing. They were asking about you, actually. You’re all I talk about.' : 'I... okay. I didn’t expect that reaction.', good ? 'smile' : 'sad'); })
+        .then(function () { BG.set('stage'); return host([['Challenge! How well do you know your partner? Three questions. Every right answer wins their heart a little more.', 'grin']]); })
+        .then(quiz);
+    });
+  };
+  function quiz() {
+    var p = S.partner, c = C(p), others = G.shuffle(S.pool.filter(function (x) { return x !== p; })), score = 0;
+    var Q = [
+      { q: 'What does ' + c.short + ' do for a living?', a: c.job, w: others.slice(0, 2).map(function (o) { return C(o).job; }) },
+      { q: 'Which answer does ' + c.short + ' love most?', a: TRAIT[c.like[0]] + ' Something ' + c.like[0], w: ['bold', 'funny', 'sweet', 'honest', 'flirty', 'mysterious'].filter(function (t) { return c.like.indexOf(t) < 0; }).slice(0, 2).map(function (t) { return TRAIT[t] + ' Something ' + t; }) },
+      { q: 'Who said this: “' + VARCS[p].chat.lines[VARCS[p].chat.lines.length - 1][1].slice(0, 70) + '…”', a: c.short, w: others.slice(2, 4).map(function (o) { return C(o).short; }) }
+    ];
+    var pr = Promise.resolve();
+    Q.forEach(function (q) { pr = pr.then(function () { return say('host', q.q, 'think').then(function () { return choose(G.shuffle([{ t: q.a, ok: 1 }].concat(q.w.map(function (w) { return { t: w }; })))); }).then(function (o) { if (o.ok) { score++; addAff(p, 4); G.sfx('coin'); } else G.sfx('bad'); return say('host', o.ok ? 'Correct!' : 'Ooh, no. It was: ' + q.a, o.ok ? 'grin' : 'sad'); }); }); });
+    return pr.then(function () { S.quiz = score; S.gems += score; hud(); stage([p], p); return say(p, score === 3 ? 'Three out of three. You actually listen. Do you know how rare that is?' : (score ? 'Not bad. You were paying some attention.' : 'Zero? Wow. Were you even there?'), score === 3 ? 'grin' : (score ? 'smile' : 'cold')); });
+  }
+  DAYS[9] = function () {
+    return recouple(45, 'Day 9').then(function () {
+      if (!S.partner) return dumped();
+      BG.set('roof'); stage(['me', S.partner], S.partner);
+      return say('narr', 'Later, on the roof terrace, under too many stars, ' + nm(S.partner) + ' finds your hand without looking.');
+    });
+  };
+  DAYS[10] = function () {
+    BG.set('villa');
+    return title('Day 10', 'The Final').then(function () { return host([['The final night. The public has been voting. But first... the islanders have something to say.', 'smile']]); })
+      .then(function () { return playBeat(S.partner, 'final'); })
+      .then(function (good) { return ending(good); });
+  };
+
+  function heartRush() {
+    return new Promise(function (res) {
+      var mg = $('#mg'), cv = $('#mgc'), x = cv.getContext('2d'), d = Math.min(2, devicePixelRatio || 1); mg.style.display = 'block';
+      cv.width = innerWidth * d; cv.height = innerHeight * d;
+      var items = [], score = 0, t0 = performance.now(), T = 20000, last = t0, spawn = 0, alive = true;
+      function draw(now) {
+        if (!alive) return; var dt = Math.min(50, now - last); last = now; var left = T - (now - t0);
+        if (left <= 0) { alive = false; mg.style.display = 'none'; $('#mgh').textContent = ''; res(Math.min(4, Math.floor(score / 7))); return; }
+        spawn -= dt; if (spawn <= 0) { spawn = 420 - (T - left) / T * 200; items.push({ x: (0.1 + Math.random() * 0.8) * cv.width, y: cv.height + 40, v: (0.12 + Math.random() * 0.1) * d * (1 + (T - left) / T), bad: Math.random() < 0.22, r: (26 + Math.random() * 10) * d, w: Math.random() * 6 }); }
+        x.clearRect(0, 0, cv.width, cv.height); x.fillStyle = 'rgba(40,0,40,.25)'; x.fillRect(0, 0, cv.width, cv.height);
+        x.textAlign = 'center'; x.textBaseline = 'middle';
+        items.forEach(function (it) { it.y -= it.v * dt; it.w += dt / 400; x.font = (it.r * 2) + 'px sans-serif'; x.fillText(it.pop ? '✨' : (it.bad ? '💔' : '💗'), it.x + Math.sin(it.w) * 12 * d, it.y); });
+        items = items.filter(function (it) { return it.y > -60 && !(it.pop && (it.pop -= dt) < 0); });
+        $('#mgh').textContent = '💗 ' + score + '   ⏱ ' + Math.ceil(left / 1000);
+        requestAnimationFrame(draw);
+      }
+      cv.onpointerdown = function (e) { var px = e.clientX * d, py = e.clientY * d; for (var i = items.length - 1; i >= 0; i--) { var it = items[i]; if (it.pop) continue; if (Math.hypot(px - it.x, py - it.y) < it.r * 1.3) { if (it.bad) { score = Math.max(0, score - 3); G.sfx('bad'); G.vib(40); } else { score++; G.sfx('pop'); } it.pop = 250; break; } } };
+      requestAnimationFrame(draw);
+    });
+  }
+
+  function dumped() {
+    BG.set('firepit'); stage([], null);
+    return say('host', 'I’m sorry, {name}. You’re single, and that means... you’ve been dumped from Moonlit Villa.', 'sad').then(function () {
+      return new Promise(function (res) {
+        sheet('<div class="end"><h2>Dumped 💔</h2><p class="s">Nobody’s heart was quite there for the final recoupling. Try different answers, and watch what each islander likes in ♥ Hearts.</p><button class="btn" id="r5">Rewind to Day 5</button><button class="btn ghost" id="rn">Start a new season</button></div>', function (s) {
+          s.querySelector('#r5').onclick = function () { s.remove(); var snap = S.snap5; if (snap) { S = JSON.parse(snap); S.snap5 = snap; } S.day = 4; save(); res('again'); };
+          s.querySelector('#rn').onclick = function () { s.remove(); S = fresh(); save(); location.reload(); };
+        });
+      });
+    });
+  }
+  function ending(good) {
+    var p = S.partner, score = (S.aff[p] || 0) + (S.loyal ? 10 : 0) + S.quiz * 3 + (good ? 8 : 0);
+    var tier = score >= 100 ? 'win' : (score >= 78 ? 'love' : 'part');
+    BG.set(tier === 'part' ? 'beach' : 'roof'); stage(['me', p], p);
+    var L = { win: ['Moonlit Villa Winners 👑', 'The public voted, and it wasn’t close. You and ' + nm(p) + ' win the season.'], love: ['Runners-up, still in love 💞', 'You didn’t win the vote. You walked out holding ' + nm(p) + '’s hand, which turned out to be the better prize.'], part: ['Leaving as friends 🌅', 'You leave the villa together, but not quite in love. Maybe next summer. Maybe outside.'] }[tier];
+    if (S.endings.indexOf(p + ':' + tier) < 0) S.endings.push(p + ':' + tier);
+    S.done = 1; save();
+    if (tier !== 'part') G.confetti(140);
+    G.sfx(tier === 'part' ? 'bell' : 'win');
+    return host([[tier === 'win' ? 'And the winners of Moonlit Villa are... {name} and ' + nm(p) + '!' : 'Our final couple tonight: {name} and ' + nm(p) + '.', tier === 'win' ? 'grin' : 'smile']]).then(function () {
+      return new Promise(function (res) {
+        sheet('<div class="end"><div class="duo"><div id="e1"></div><div id="e2"></div></div><h2>' + L[0] + '</h2><p class="s">' + L[1] + '</p><p class="s">Endings found: ' + S.endings.length + ' of ' + (S.pool.length * 3) + '. Every islander has their own story and three endings.</p><button class="btn" id="ag">New season</button><button class="btn ghost" id="hm">Leave the villa</button></div>', function (s) {
+          ANIME.portrait(s.querySelector('#e1'), S.me, 'laugh'); ANIME.portrait(s.querySelector('#e2'), C(p).spec, tier === 'part' ? 'smile' : 'grin');
+          s.querySelector('#ag').onclick = function () { var e = S.endings; S = fresh(); S.endings = e; save(); location.reload(); };
+          s.querySelector('#hm').onclick = function () { G.pageHome(); };
+        });
+      });
+    });
+  }
+
+  /* ------------ main loop ------------ */
+  function run() {
+    hud();
+    if (S.day >= 10 && S.done) return;
+    S.day++; if (S.day === 5) S.snap5 = JSON.stringify(Object.assign({}, S, { snap5: null, day: 4 }));
+    S.gems += S.day > 1 ? 1 : 0; save(); hud();
+    DAYS[S.day]().then(function (r) { save(); if (S.day < 10) run(); });
+  }
+  var unBack = null;
+  function guard() { unBack = G.pushBack(function () { G.ask('Leave the villa?', 'Your season is saved at the start of today.', [{ t: 'Stay', f: guard }, { t: 'Leave', c: 'bad', f: function () { G.pageHome(); } }]); }); }
+  guard();
+  $('#bk').onclick = function () { window.goBack(); };
+
+  if (!S || S.v !== 1) S = fresh();
+  if (S.day && !S.done) { S.day--; run(); }
+  else if (S.done) { var e = S.endings; S = fresh(); S.endings = e; start(); }
+  else start();
+  function start() {
+    BG.set('villa'); hud();
+    creator().then(function () {
+      S.pool = POOLS[S.into].slice(); S.pool.concat(BOMB[S.into]).forEach(function (id) { S.aff[id] = 10; }); save(); run();
+    });
+  }
+  window.__villa = { S: function () { return S; }, tap: function () { if (tapFn) tapFn(); }, choose: function (i) { var b = document.querySelectorAll('#ch button')[i || 0]; if (b) b.click(); } };
+})();
+</script>
+</body></html>

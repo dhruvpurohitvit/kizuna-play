@@ -1,0 +1,1 @@
+window.KP_VER = '20'; window.KP_BY = 'Big D'; window.KP_NOTES = "All 12 German chapters are open: 60 lessons, one mystery, real voices. German stays in your gifts when you edit them. Levels in the puzzle games are open from the start.";

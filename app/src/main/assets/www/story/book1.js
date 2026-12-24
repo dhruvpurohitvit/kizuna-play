@@ -1,0 +1,476 @@
+/* THE SALT LEDGER: Book One of the Salt Ledger trilogy. Original story; see story/bible.md */
+(function () {
+  var K = function (k, p, o) { o = o || {}; o.k = k; o.p = p; return o; };
+  var B = window.BOOK1 = {
+    id: 'b1', series: 'The Salt Ledger Trilogy · Book One', title: 'The Salt Ledger',
+    tag: 'A clerk drowned in a dry room. A ledger of human debts. A city that floats lanterns for the dead it made.',
+    hero: 'nadi', narrName: 'Watch Report', voiceDir: '../audio/b1/', menuRoom: 'harbour', endCount: 4
+  };
+
+  /* ---------------- cast ---------------- */
+  B.chars = {
+    nadi: { n: 'Nadi Sorel', col: '#c9622f', side: 'l', voice: [3, 1], bio: 'Junior Inspector, Harbour Watch. 27. The arsonist\'s daughter, or so the city says. Notices hands, shoes and lies.', face: { g: 'f', hair: 'bob', hairColor: '#2a1a14', skin: '#c58c63', eyes: 'round', eyeColor: '#c98a2a', outfit: '#24305a', accent: '#d9a441', brows: 'thick' } },
+    elias: { n: 'Elias Marr', col: '#8a6a3a', side: 'r', voice: [9, .95], bio: 'Detective Inspector. 52. Best detective in the Watch, passed over eleven times. Widower. Quotes the tide tables like scripture.', face: { g: 'm', hair: 'side', hairColor: '#a3a3ae', skin: '#e9c2a0', eyes: 'narrow', eyeColor: '#5a6a7a', outfit: '#b08a5a', accent: '#6a2a2a', tie: 1, beard: 1, glasses: 'gold', age: 'old' } },
+    kit: { n: 'Kit Ambry', col: '#3f8a5a', side: 'r', voice: [4, 1.08], bio: 'Unlicensed echo-Reader. 19. Talks to glass like it can hear her. Her mother was carried down to the mines when Kit was nine.', face: { g: 'f', hair: 'short', hairColor: '#d4dbe8', skin: '#f6d6be', eyes: 'round', eyeColor: '#3f8a5a', outfit: '#3f6a3a', accent: '#ffd35c', glasses: 'black', blush: 1 } },
+    brine: { n: 'Mother Brine', col: '#2f6a62', side: 'r', voice: [8, .88], bio: 'Head of the Gullmen dock syndicate. 61. Smuggler, extortionist, and the only person who pays the families of the carried-down.', face: { g: 'f', hair: 'bun', hairColor: '#a7a7b2', skin: '#d9a684', eyes: 'narrow', eyeColor: '#9ab8c8', outfit: '#2f6a62', accent: '#c9a24a', earrings: 1, age: 'old' } },
+    vane: { n: 'Councillor Isolde Vane', col: '#6a8aa0', side: 'r', voice: [7, .95], bio: 'Youngest member of the Tide Council. 44. A reformer who promises to end mine-debt. Reasonable, which makes her dangerous.', face: { g: 'f', hair: 'long', hairColor: '#e3d2a8', skin: '#f6dcc8', eyes: 'sharp', eyeColor: '#6a8a7a', outfit: '#eeeae2', accent: '#9fe8ff', earrings: 1 } },
+    lune: { n: 'Dr. Hesper Lune', col: '#7a4a6a', side: 'r', voice: [1, .98], bio: 'City coroner. 38. Precise, unhurried, darkly funny. The only person Elias is afraid of.', face: { g: 'f', hair: 'curly', hairColor: '#1c1520', skin: '#6b4029', eyes: 'soft', eyeColor: '#3a2418', outfit: '#5a4030', glasses: 'gold', accent: '#d9b15c' } },
+    lio: { n: 'Lio Brandt', col: '#4a6aa8', side: 'r', voice: [6, .95], bio: 'Night warden of the Tide Exchange. 34. Former docker, gentle, careful. His younger brother Pim was carried down two years ago.', face: { g: 'm', hair: 'short', hairColor: '#6b3e1f', skin: '#f0c8a8', eyes: 'soft', eyeColor: '#4a7aa8', outfit: '#26304a', accent: '#c9a24a', badge: 1, brows: 'thick' } },
+    marg: { n: 'Marguerite Fell', col: '#8a3a5a', side: 'r', voice: [2, 1], bio: 'Deputy Clerk of the Tide Exchange. 41. Has waited ten years for Abel Quist\'s chair.', face: { g: 'f', hair: 'side', hairColor: '#7a1f2b', skin: '#ffe0c7', eyes: 'sharp', eyeColor: '#6b8a3a', outfit: '#4a2a4a', accent: '#e8d3a8', earrings: 1 } },
+    sall: { n: 'Benedikt Sall', col: '#7a7a2a', side: 'r', voice: [5, 1.02], bio: 'Salt-glass broker. 57. Smooth, perspiring, in debt to people who do not forgive.', face: { g: 'm', hair: 'bald', hairColor: '#3a2418', skin: '#e9b48f', eyes: 'narrow', eyeColor: '#5a3a2a', outfit: '#5a5a2a', accent: '#ffd35c', tie: 1, beard: 1, age: 'old' } },
+    reyes: { n: 'Captain Odile Reyes', col: '#3a4a7a', side: 'r', voice: [0, .97], bio: 'Head of the Harbour Watch. 49. Honest and exhausted, squeezed between the street and the Crown.', face: { g: 'f', hair: 'pony', hairColor: '#1c1520', skin: '#b57a55', eyes: 'sharp', eyeColor: '#3a2418', outfit: '#24305a', accent: '#d9a441', badge: 1 } },
+    wren: { n: 'Wren Talley', col: '#a05a4a', side: 'r', voice: [1, 1.1], bio: 'Tea-girl at the Tide Exchange. 22. Sees more than anyone thinks to ask her about.', face: { g: 'f', hair: 'bun', hairColor: '#a8682f', skin: '#ffe0c7', eyes: 'round', eyeColor: '#5a3a2a', outfit: '#7a3a4a', accent: '#fff', blush: 1 } },
+    narr: { voice: [10, .92] }
+  };
+
+  /* ---------------- places ---------------- */
+  var night = { sky: '#b9c6ff', ground: '#2a2040', hemi: .55, sun: '#9fb0ff', sunI: .35 };
+  B.rooms = {
+    harbour: { open: 1, w: 30, d: 30, sky: '#0b1022', fog1: 6, fog2: 30, floor: '#14324a', floorK: 'tile', rain: 1, start: [0, 6, 0, -.05], light: { sky: '#7f9cff', ground: '#10202a', hemi: .6, points: [[0, 2, -4, '#ff9a4a', 2, 14], [-6, 2, -8, '#ffb36b', 1.5, 12]] },
+      objs: [].concat(
+        [[-3, -3], [-1.5, -5], [1, -4], [2.5, -6], [-4.5, -7], [4, -3.5], [0, -8], [-2, -10], [3, -9], [5.5, -7]].map(function (p, i) { return K('lantern', [p[0], .25, p[1]], { c: i % 3 ? '#ffb05a' : '#ff7a5a', r: .14 + (i % 3) * .03 }); }),
+        [[-10, -14, 3, 6], [-6, -15, 2.5, 9], [-2, -16, 3, 12], [2.5, -15, 2.4, 7], [6, -14, 3, 10], [10, -15, 2.6, 5]].map(function (b) { return { t: 'box', p: [b[0], b[3] / 2, b[1]], s: [b[2], b[3], 2.4], c: '#1c2240' }; }),
+        [[-10, -12.7], [-6, -13.7], [-2, -14.7], [2.5, -13.7], [6, -12.7], [-6, -13.7], [-2.4, -14.7]].map(function (b, i) { return { t: 'box', p: [b[0] + (i % 2 ? .6 : -.5), 2 + (i * 1.3) % 6, b[1]], s: [.45, .6, .05], c: '#ffd88a', e: '#ffb85a', ei: 1.2, ol: 0 }; }),
+        [{ t: 'cyl', p: [-1.6, .6, 2], s: [.14, 1.2], c: '#4a3424' }, { t: 'cyl', p: [1.6, .6, 2], s: [.14, 1.2], c: '#4a3424' }, K('crate', [2.6, 0, 4]), K('barrel', [-2.8, 0, 3.6])])
+    },
+    station: { w: 7, d: 6, h: 3.2, wall: '#2e3a52', wallK: 'stripe', floor: '#5a4030', start: [0, 2.2, 0, -.08], light: { sky: '#c6d0ff', ground: '#3a2a20', hemi: .7, points: [[-1.8, 1.4, -1.6, '#ffcf8a', 1.4, 6], [1.8, 1.4, -1.6, '#ffcf8a', 1.2, 6]] },
+      objs: [K('desk', [-1.8, 0, -1.6]), K('desk', [1.8, 0, -1.6], { c: '#6a4026' }), K('lamp', [-1.4, .78, -1.7], { c: '#ffe2a0', e: '#ffb85a' }), K('lamp', [2.2, .78, -1.7], { c: '#ffe2a0', e: '#ffb85a' }), K('chair', [-1.8, 0, -.95], { ry: Math.PI }), K('chair', [1.8, 0, -.95], { ry: Math.PI }), K('shelf', [3.2, 0, 0], { ry: -Math.PI / 2, w: 2.4, seed: 3 }), K('window', [0, 1.8, -2.94], { w: 2, h: 1.3 }), { t: 'box', p: [-3.44, 1.6, 0], s: [.04, 1.4, 2.2], c: '#a8763e' }, K('paper', [-3.4, 1.8, -.5], { c: '#f3ead2' }), K('paper', [-1.6, .79, -1.5]), K('book', [1.5, .79, -1.5], { c: '#2c4f8b' }), K('cup', [-2.1, .78, -1.4]), K('plant', [-3, 0, -2.4]), K('door', [0, 0, 2.94], { ry: Math.PI })]
+    },
+    ledger: { w: 6, d: 6, h: 3.6, wall: '#3a2c3c', wallK: 'stripe', floor: '#6b4a35', trim: '#1e1420', start: [.3, 2.55, -.15, -.3], light: { sky: '#d0c8ff', ground: '#3a2430', hemi: .6, sunI: .3, points: [[-.6, 1.4, -1.7, '#bfe8ff', 1.5, 5], [1.5, 2.6, 1, '#ffcf8a', .7, 6]] },
+      objs: [K('desk', [-.5, 0, -1.8], { c: '#5a3520' }), K('figure', [-.5, 0, -1.2], { pose: 'slump', c: '#2a2a35', h: '#b8b8c4' }), K('chair', [-.5, 0, -1.1], { ry: Math.PI, c: '#3a2214' }), K('lamp', [-1.1, .78, -1.95], {}), K('cup', [.1, .78, -1.7]), K('paper', [-.2, .79, -1.95], { ry: .2 }), K('paper', [.45, .79, -1.85], { ry: -.3, c: '#e9dfc0' }),
+        K('shelf', [2.6, 0, -1.2], { ry: -Math.PI / 2, w: 2.6, h: 3, seed: 11 }), K('wardrobe', [-2.55, 0, -.6], { ry: Math.PI / 2 }), K('grate', [.9, 0, .4]), K('door', [0, 0, 2.94], { ry: Math.PI, c: '#3a2414' }), { t: 'box', p: [.38, 1.1, 2.84], s: [.2, .06, .08], c: '#c9a24a', ol: 0 }, K('window', [-1.2, 2.1, -2.94], { w: 1.2, h: 1.2, c: '#1d2a4a', e: '#0f1a3a' }), K('rug', [-.5, 0, -1.2], { w: 2.4, d: 1.8, c: '#4a1a2a', c2: '#8a5a3a' }), { t: 'cyl', p: [2.2, .22, 1.8], s: [.18, .44, 14, .15], c: '#3a3a42' }, K('paper', [2.2, .45, 1.8], { w: .1, d: .14, c: '#fff' }), K('crate', [-2.3, 0, 2.2], { s: .6, c: '#6a4a2a' })],
+      clues: [
+        { id: 'collar', p: [-.5, 1.0, -1.0], hint: 'Look closely at Quist himself.', lines: [['nadi', 'think', 'His collar. Buttoned one hole off, all the way down, so the whole shirt sits crooked.'], ['elias', 'neutral', 'A man who keeps a ledger for thirty years does not button his shirt like a drunk.'], ['nadi', 'think', 'Unless he didn\'t button it. Someone facing him did, crossing over the wrong way.']], ev: 'collar' },
+        { id: 'grate', p: [.9, .15, .4], hint: 'Something on the floor that doesn\'t belong in a dry room.', lines: [['think', 'The floor grate. White crust in the seams. I touch it and taste my finger. Salt, fresh, not old. Seawater came up through here tonight.'], ['elias', 'think', 'The Exchange sits on the old tide cistern. Drowned-city stone. When the tide is high, that grate breathes.']], ev: 'salt' },
+        { id: 'tide', p: [.45, .9, -1.85], hint: 'Paper on the desk. Check what he was reading.', lines: [['think', 'Today\'s Tide Table. Low water, 04:12, circled twice in pencil. Pencil numbers crawl along the margins too, small and neat.'], ['elias', 'smile', 'A clerk who circles low tide. Either he fished, or he planned to go *down*.']], ev: 'tide' },
+        { id: 'bolt', p: [.38, 1.1, 2.8], hint: 'The door. How was it locked?', lines: [['think', 'The inside bolt. The brass knob has a bright new scratch along its top. Thin and straight, like a wire.'], ['nadi', 'smug', 'Elias. You can slide this from the corridor with a stiff wire through the gap. This was never a locked room.'], ['elias', 'smile', 'There she is.']], ev: 'bolt' },
+        { id: 'cup', p: [.1, .9, -1.7], hint: 'Something on the desk is for a guest.', lines: [['think', 'A tea cup, cold. Sticky ring at the bottom. Two sugars, at least.'], ['elias', 'think', 'Quist took his tea black. Thirty years of black tea. Everybody in the building knows that.'], ['think', 'So who sat here and drank sweet tea with a man who died hours later?']], ev: 'cup' },
+        { id: 'card', p: [2.2, .55, 1.8], hint: 'The wastepaper bin. People throw away what they shouldn\'t.', lines: [['think', 'Torn calling card in the bin. Ivory, expensive. *A. Pell, Private Secretary, Office of Councillor Vane.*'], ['think', 'On the back, a woman\'s handwriting: *M.F. Thurs. 23:30. Mercer Bridge.*'], ['elias', 'cold', 'A Councillor\'s secretary arranging midnight meetings. Put that somewhere very safe.']], ev: 'card' },
+        { id: 'fibres', p: [1.25, .12, .55], hint: 'Kneel by the grate and look at the hinge side.', lines: [['think', 'Caught on a burr of the grate\'s frame: three threads of coarse navy wool. Damp.'], ['nadi', 'think', 'Navy wool. Watch coats are navy. So are warden\'s coats. So are half the coats on the Shelf.'], ['elias', 'neutral', 'Half the coats on the Shelf didn\'t kneel at this grate last night.']], ev: 'fibres' },
+        { id: 'thread', p: [.55, .12, .2], hint: 'The other side of the grate. Something was pulled through.', lines: [['think', 'A twist of waxed thread snagged on the grate\'s latch. Stiff, greasy. Oilcloth. The kind sailors wrap logbooks in.'], ['nadi', 'think', 'Something wrapped in oilcloth came up through this grate. Or went down.']], ev: 'thread' },
+        { id: 'wardrobe', opt: 1, p: [-2.3, 1.3, -.6], hint: 'His wardrobe. Clerks keep spares.', lines: [['think', 'Quist\'s wardrobe. Two coat hooks, four shirt hangers. Three shirts, starched. One hanger empty.'], ['think', 'And the shirt he\'s wearing has creases from folding. It came off that hanger tonight.']], ev: 'shirt' },
+        { id: 'shelf', opt: 1, p: [2.45, 1.6, -1.2], hint: 'The shelves. Is anything missing?', lines: [['think', 'Every shelf packed tight, except one gap the width of a large book. The dust stops in a clean rectangle.'], ['elias', 'think', 'The Salt Ledger. Whatever that actually is.']], ev: 'gap' },
+        { id: 'lamp', p: [-1.1, 1.25, -1.95], hint: 'The lamp on the desk is not ordinary glass.', lines: [['think', 'The desk lamp. Salt-glass shade. Pale and faintly warm, like it\'s been looking at something.'], ['nadi', 'think', 'If anything saw what happened in this room, it\'s this.'], ['elias', 'nervous', 'The Echo Office will want a week and a licence fee to read it. And they report to the Council.'], ['nadi', 'smug', 'Then we don\'t ask the Echo Office.']], ev: 'lamp' }
+      ]
+    },
+    morgue: { w: 6, d: 6, h: 3, wall: '#cfd8de', wallK: 'tile', floor: '#9aa6ae', floorK: 'tile', trim: '#6a7a84', sky: '#1a2026', start: [0, 2, 0, -.25], light: { sky: '#e8f4ff', ground: '#5a6a74', hemi: .85, sun: '#e8f4ff', sunI: .5, points: [[0, 2.6, 0, '#e8f8ff', 1.2, 6]] },
+      objs: [K('slab', [0, 0, 0]), K('table', [2, 0, -1.6], { w: 1, d: .6, c: '#8a949c' }), K('cup', [1.8, .78, -1.6], { c: '#c8d6e0' }), K('wardrobe', [-2.5, 0, -1.4], { ry: Math.PI / 2, c: '#8a949c' }), K('lamp', [2.3, .78, -1.7], { c: '#fff', e: '#e8f8ff' }), K('door', [0, 0, 2.94], { ry: Math.PI, c: '#6a7a84' })],
+      clues: [
+        { id: 'lungs', p: [0, 1.15, .4], hint: 'Dr. Lune\'s findings, on the slab.', lines: [['lune', 'neutral', 'Lungs full of seawater. Real harbour water, with silt and the little glass flecks you only get from the cistern stone.'], ['lune', 'smug', 'Not rain, not a bathtub. He drowned in the drowned city, Inspector. About forty minutes before four bells.']], ev: 'lungs' },
+        { id: 'hands', p: [.25, 1.05, -.2], hint: 'His hands. What did he grab?', lines: [['lune', 'think', 'Look at his fingernails. Rust and grit packed under them, and a crescent cut across both palms.'], ['lune', 'sad', 'He was holding on to a metal edge. Hard. For a while. Like the edge of a grate.'], ['nadi', 'sad', 'He was trying to climb out.']], ev: 'hands' }
+      ]
+    },
+    quarter: { open: 1, w: 18, d: 18, sky: '#1a0f24', fog1: 5, fog2: 22, floor: '#3a2a30', floorK: 'stone', rain: 1, start: [0, 5, 0, -.05], light: { sky: '#ffb3d0', ground: '#2a1020', hemi: .65, points: [[-2, 2.5, -2, '#ff7a5a', 2, 8], [2.5, 2.5, -4, '#ffcf5a', 2, 8], [0, 2.5, 2, '#ff5ca8', 1.2, 7]] },
+      objs: [].concat([K('stall', [-3, 0, -2], { ry: .4, c: '#c0392b' }), K('stall', [3, 0, -3], { ry: -.4, c: '#2a7a6a' }), K('stall', [-3.5, 0, 2.5], { ry: Math.PI / 2, c: '#d9a441' }), K('barrel', [4, 0, 1]), K('crate', [3.6, 0, 2.2]), K('pot', [-2.8, 1, -2])],
+        [[-6, -7, 4, 7], [-1.5, -8, 4, 9], [3.5, -7, 3.5, 6], [7, -5, 3, 8], [-7, -1, 3, 6]].map(function (b) { return { t: 'box', p: [b[0], b[3] / 2, b[1]], s: [b[2], b[3], 3], c: '#3a2440' }; }),
+        [-4, -2.5, -1, .5, 2, 3.5].map(function (x, i) { return K('lantern', [x, 3 + Math.sin(i) * .2, -5 + (i % 2)], { c: ['#ff5a5a', '#ffcf5a', '#ff9a4a', '#ff5ca8'][i % 4], r: .2 }); }))
+    },
+    kitshop: { w: 5, d: 5, h: 2.8, wall: '#2a3a3a', wallK: 'wood', floor: '#4a3626', sky: '#0f1418', start: [0, 1.8, 0, -.12], light: { sky: '#aef7ff', ground: '#3a2a20', hemi: .55, points: [[0, 1.6, -1.2, '#7fe8ff', 2, 5], [-1.6, 2, 1, '#ffb36b', .9, 5]] },
+      objs: [K('table', [0, 0, -1.2], { w: 1.8, d: .9, c: '#5a3a26' }), K('glasspane', [-.9, .78, -1.3], { w: .5, h: .6 }), K('glasspane', [.4, .78, -1.45], { w: .7, h: .5 }), K('glasspane', [-1.9, 0, -2.2], { w: .8, h: 1.8 }), K('glasspane', [1.6, 0, -2.2], { w: .6, h: 1.4 }), K('shelf', [2.2, 0, .4], { ry: -Math.PI / 2, w: 2, h: 2.2, seed: 5 }), K('lamp', [.9, .78, -1.1], { c: '#ffe2a0', e: '#ffb85a' }), K('crate', [-1.8, 0, 1.4], { s: .5 }), K('crate', [-1.9, .5, 1.4], { s: .4, c: '#8a6a3e' }), K('plant', [1.8, 0, 1.8], { c: '#2f7a5f' })]
+    },
+    interview: { w: 5, d: 5, h: 3, wall: '#3a3a46', wallK: 'stone', floor: '#4a4a52', floorK: 'tile', trim: '#22222a', sky: '#0a0a10', start: [0, 1.6, 0, -.12], light: { sky: '#cfd8ff', ground: '#2a2a34', hemi: .45, sunI: .2, points: [[0, 2.5, -.6, '#ffe2b0', 2, 5]] },
+      objs: [K('table', [0, 0, -.6], { w: 1.6, d: .9, c: '#5a5a62' }), K('chair', [0, 0, -1.4], { c: '#3a3a42' }), K('chair', [0, 0, .2], { ry: Math.PI, c: '#3a3a42' }), K('cup', [-.4, .78, -.6], { c: '#e8e8f0' }), K('paper', [.3, .79, -.5]), { t: 'cyl', p: [0, 2.6, -.6], s: [.2, .25, 12, .05], c: '#2a2a30' }, { t: 'sph', p: [0, 2.45, -.6], s: [.09], c: '#fff3c0', e: '#ffdf8a', ei: 1.5, ol: 0 }, K('glasspane', [2.44, .6, -.6], { w: 1.6, h: 1.2 }), K('door', [0, 0, 2.44], { ry: Math.PI, c: '#2a2a30' })]
+    },
+    netloft: { w: 8, d: 7, h: 3.4, wall: '#3a2a22', wallK: 'wood', floor: '#5a4030', trim: '#1a120c', sky: '#120c08', start: [0, 2.6, 0, -.12], light: { sky: '#ffd8b0', ground: '#3a2418', hemi: .55, points: [[0, 1.8, -1, '#ff9a4a', 2, 7], [-3, 2.2, 1.5, '#ffb36b', 1, 6]] },
+      objs: [].concat([K('table', [0, 0, -1], { w: 3, d: 1.1, c: '#6a4426' }), K('pot', [0, .78, -1.1], { c: '#2a2a30' }), K('cup', [-.8, .78, -.8]), K('cup', [.9, .78, -.7]), K('chair', [0, 0, -1.8]), K('chair', [-1.1, 0, -.2], { ry: Math.PI }), K('chair', [1.1, 0, -.2], { ry: Math.PI }), K('barrel', [-3.3, 0, -2.6]), K('barrel', [-2.6, 0, -2.8]), K('crate', [3.2, 0, -2.6]), K('crate', [3.1, .7, -2.6], { s: .55, c: '#8a5a30' }), K('window', [0, 2.2, -3.44], { w: 2.4, h: 1, c: '#2a3a5a', e: '#1a2a4a' })],
+        [-3, -1.5, 0, 1.5, 3].map(function (x) { return { t: 'box', p: [x, 3.0, 0], s: [.12, .12, 7], c: '#3a2618' }; }),
+        [{ t: 'box', p: [-3.9, 1.8, 0], s: [.04, 2.2, 5], c: '#8a7a5a', op: .55, ol: 0 }],
+        [-2, 0, 2].map(function (x, i) { return K('lantern', [x, 2.5, -1], { c: '#ffb05a', r: .15 }); }))
+    },
+    ferrow: { w: 6, d: 8, h: 4, wall: '#2a3a44', wallK: 'stone', floor: '#2a3036', floorK: 'stone', trim: '#141c22', sky: '#04080c', fog1: 3, fog2: 12, fogc: '#06121a', dustc: 0x9fe8ff, waterY: .25, start: [0, 3.2, 0, -.1], light: { sky: '#7fe8ff', ground: '#0a1a22', hemi: .45, sunI: .15, points: [[0, 2, -2, '#7fe8ff', 2, 8], [0, 3.6, 3.5, '#ffcf8a', 1, 6]] },
+      objs: [K('water', [0, 0, 0], { w: 6, d: 8, y: .25 }), K('ladder', [0, 0, 3.8], { h: 3.6 }), { t: 'box', p: [-2.9, 1.6, -1.5], s: [.2, .9, .6], c: '#3a5a4a' }, { t: 'box', p: [-2.78, 1.6, -1.5], s: [.04, .7, .45], c: '#c9a24a' }, { t: 'sph', p: [-2.75, 1.55, -1.5], s: [.05], c: '#1a1a1a', ol: 0 }, K('glasspane', [2.4, 0, -2.5], { w: 1.2, h: 2.4 }), K('glasspane', [-2.2, 0, -3.6], { w: 1.4, h: 1.6 }), K('glasspane', [2.6, 0, 1], { w: .8, h: 1.2 }), { t: 'box', p: [1.8, .5, -3.4], s: [.8, .2, .5], c: '#4a5a5a' }, K('pipe', [0, 3.4, -3.8], { l: 6 }), K('lantern', [0, 2.2, -3.8], { c: '#7fe8ff', r: .1 })],
+      clues: [{ id: 'box', p: [-2.75, 1.6, -1.5], short: 'The old lamplighters\' box. Dad\'s key turns. It opens.' }, { id: 'bag', p: [1.8, .75, -3.4], short: 'An oilcloth bag on the ledge. Heavy. A book.' }, { id: 'glass', p: [2.4, 1.6, -2.4], short: 'Salt-glass, humming faintly. Not now.' }]
+    },
+    exchange: { w: 12, d: 10, h: 6, wall: '#e8e2d4', wallK: 'stone', floor: '#cfc6b4', floorK: 'tile', trim: '#9a8a6a', ceil: '#d8d0c0', sky: '#a8b8d0', start: [0, 3.5, 0, -.05], light: { sky: '#ffffff', ground: '#9a8a6a', hemi: .9, sun: '#fff4e0', sunI: .7 },
+      objs: [].concat([-4, -1.3, 1.3, 4].map(function (x) { return { t: 'cyl', p: [x, 3, -3], s: [.35, 6, 18], c: '#f2ede2' }; }), [-4, -1.3, 1.3, 4].map(function (x) { return { t: 'cyl', p: [x, 3, 1.5], s: [.35, 6, 18], c: '#f2ede2' }; }),
+        [{ t: 'box', p: [0, .5, -4.4], s: [5, 1, .8], c: '#7a4b2e' }, { t: 'box', p: [0, 1.6, -4.9], s: [3, 2.4, .1], c: '#2a3a5a' }, K('book', [-1, 1.02, -4.3], { w: .8, d: .5, c: '#5a2030' }), K('book', [1, 1.02, -4.3], { w: .8, d: .5, c: '#2c4f8b' }), K('window', [-4, 4.2, -4.94], { w: 1.4, h: 2.4, c: '#bfe0ff', e: '#9fd0ff', f: '#9a8a6a' }), K('window', [4, 4.2, -4.94], { w: 1.4, h: 2.4, c: '#bfe0ff', e: '#9fd0ff', f: '#9a8a6a' })])
+    },
+    flat: { w: 4.5, d: 4.5, h: 2.7, wall: '#4a3a5a', wallK: 'stripe', floor: '#5a3e2e', sky: '#0b0a14', start: [0, 1.6, 0, -.12], light: { sky: '#c8b8ff', ground: '#2a1a20', hemi: .55, points: [[-1.2, 1.2, -1.6, '#ffcf8a', 1.4, 5]] },
+      objs: [{ t: 'box', p: [1.4, .25, -1], s: [1.2, .5, 2], c: '#6a4a3a' }, { t: 'box', p: [1.4, .55, -1], s: [1.1, .12, 1.9], c: '#e8d8f0', ol: 0 }, { t: 'box', p: [1.4, .65, -1.75], s: [.8, .14, .35], c: '#fff' }, K('table', [-1.3, 0, -1.6], { w: .9, d: .6 }), K('lamp', [-1.5, .78, -1.7], { c: '#ffe2a0', e: '#ffb85a' }), K('cup', [-1.1, .78, -1.5]), { t: 'box', p: [-1.25, .84, -1.75], s: [.18, .22, .02], c: '#d9b15c', r: [-.2, 0, 0] }, K('window', [0, 1.6, -2.19], { w: 1.2, h: 1.1, c: '#1d2a4a', e: '#16244a' }), K('door', [0, 0, 2.19], { ry: Math.PI, c: '#3a2a2a' }), K('rug', [0, 0, .3], { w: 1.8, d: 1.2, c: '#3a2a5a', c2: '#c9984a' }), K('paper', [.1, .02, 1.85], { w: .3, d: .4, c: '#f3e3c0', ry: .4 })]
+    }
+  };
+  B.rooms.ferrow.objs = B.rooms.ferrow.objs;
+
+  /* ---------------- evidence ---------------- */
+  B.evidence = {
+    collar: { n: 'The crooked collar', ic: '👔', d: 'Quist\'s shirt is buttoned one hole off, crossed the wrong way, as if someone facing him did it.' },
+    salt: { n: 'Salt on the grate', ic: '🧂', d: 'Fresh sea salt crusted in the floor grate. Seawater came up from the old cistern last night.' },
+    tide: { n: 'Quist\'s tide table', ic: '🌊', d: 'Low water 04:12, circled twice. Neat pencil numbers in the margins.' },
+    bolt: { n: 'Scratched bolt', ic: '🔩', d: 'A fresh straight scratch on the bolt knob. It can be slid shut from the corridor with a wire.' },
+    cup: { n: 'Sweet tea cup', ic: '☕', d: 'A guest\'s cup, two sugars. Quist drank his tea black. Someone sat with him last night.' },
+    card: { n: 'Pell\'s calling card', ic: '🪪', d: '"A. Pell, Private Secretary, Office of Councillor Vane." On the back: "M.F. Thurs. 23:30. Mercer Bridge."' },
+    fibres: { n: 'Navy wool threads', ic: '🧵', d: 'Damp navy wool caught on the grate frame. Coarse, uniform-grade.' },
+    thread: { n: 'Oilcloth thread', ic: '🪢', d: 'Waxed thread from an oilcloth wrap, snagged on the grate latch. Something wrapped was pulled through.' },
+    shirt: { n: 'The empty hanger', ic: '🧥', d: 'One of Quist\'s spare shirts is gone from his wardrobe. He is wearing it, fold-creases and all.' },
+    gap: { n: 'Gap on the shelf', ic: '📚', d: 'A clean, dust-free rectangle where a large book stood until recently.' },
+    lamp: { n: 'Salt-glass lamp', ic: '🏮', d: 'The desk lamp\'s shade is salt-glass. It may hold an echo of the night.' },
+    lungs: { n: 'Seawater lungs', ic: '🫁', d: 'Dr. Lune: drowned in cistern water, about 03:20 to 03:50. Not natural causes.' },
+    hands: { n: 'Cut palms', ic: '✋', d: 'Rust under his nails, crescent cuts on both palms. He clung to a metal edge, trying to climb out.' },
+    echo: { n: 'The lamp\'s echo', ic: '👁️', d: 'Kit\'s reading: two figures struggling by the grate. One wears a peaked cap with a brass badge. A splash. A long stillness.' },
+    log: { n: 'Exchange visitor log', ic: '📒', d: 'Signed out: M. Fell 21:10. B. Sall 22:25. No one signed in after. The night warden keeps the book.' },
+    wren: { n: 'Wren\'s statement', ic: '🫖', d: 'Wren left at ten. Only Miss Fell takes two sugars. Wren saw a man in a Crown-white collar take a parcel from a Gullman on Mercer Bridge at dawn.' },
+    pim: { n: 'Pim Brandt\'s contract', ic: '📜', d: 'Public ledger page: "Brandt, Pim, 19. Debt of Brandt, Jory (deceased). Contract sold to Kessel Mine, two years." From Mother Brine.' },
+    courier: { n: 'Brine\'s word', ic: '🐚', d: 'Mother Brine: a Gullman courier met the Exchange\'s night warden at 03:30 with an offer. The courier never came home.' },
+    cipher: { n: 'Quist\'s message', ic: '🗝️', d: 'The tide-table numbers spell FERROW, the drowned Ferrow Stair under the Lantern Quarter.' },
+    ledger2: { n: 'The Salt Ledger, second half', ic: '📕', d: 'Ten years of secret entries in Quist\'s hand. Debts erased, families sold, names carried down.' }
+  };
+
+  /* ---------------- interrogations ---------------- */
+  B.interros = {
+    marg: { who: 'marg', title: 'Marguerite Fell · testimony',
+      intro: [['room', 'interview', 'look'], ['show', 'marg', 'cold', 'r'], ['show', 'elias', 'neutral', 'l'], ['say', 'marg', 'cold', 'I have an Exchange to run, Inspectors. Abel is dead and the clerks are already fighting over his pens.'], ['say', 'elias', 'smile', 'Then we\'ll be quick. Tell Inspector Sorel about your evening.'], ['hide', 'elias'], ['show', 'nadi', 'neutral', 'l']],
+      stmts: [
+        { t: 'I signed out at ten past nine. You have the log. I went home, I read, I slept.', emo: 'cold', press: [['say', 'nadi', 'think', 'Home where?'], ['say', 'marg', 'smug', 'The Crown side of Mercer Bridge. Rent I pay myself, Inspector. Unlike some.']] },
+        { t: 'I had not seen Abel since the afternoon. We were not friends. We did not take tea together.', emo: 'neutral', lie: 'cup', hint1: 'What did someone drink with him?', hint2: 'Something on his desk says a guest stayed for tea.', press: [['say', 'marg', 'cold', 'He drank his tea black and bitter, like the man himself. I never shared a pot with him.']], brk: [['say', 'nadi', 'smug', 'A cup on his desk. Two sugars. Wren says you\'re the only person in the building who takes two, and she brewed nothing after ten.'], ['say', 'marg', 'shock', '...'], ['say', 'marg', 'nervous', 'Fine. I went back. Around eleven. The side door, the warden let me in. I didn\'t sign. Why would I sign, I work there.'], ['say', 'nadi', 'neutral', 'Why go back?'], ['say', 'marg', 'sad', 'To ask him, one more time, when he would retire. He laughed at me. He was... packing. A book into oilcloth. Very nervous.']] },
+        { t: 'Abel had no enemies. He was a clerk. Clerks do not have enemies, they have files.', emo: 'smug', press: [['say', 'marg', 'think', 'Though lately he jumped at doors. He started locking the Ledger Room even when he was in it.'], ['think', 'A man afraid of the door, killed in a locked room.']] },
+        { t: 'If you want a suspect, ask the brokers. Benedikt Sall was in at ten, begging for an extension.', emo: 'neutral', press: [['say', 'marg', 'smug', 'Sall owes money the way the harbour owes water. Look at him.']] },
+        { t: 'And I have never discussed Abel\'s work with anyone outside the Exchange. Ever.', emo: 'cold', lie: 'card', hint1: 'Who was she meeting at half eleven?', hint2: 'The bin in the Ledger Room had someone\'s card in it.', press: [['say', 'marg', 'angry', 'The Exchange\'s affairs are confidential by law. I would lose my position.']], brk: [['say', 'nadi', 'neutral', 'Then why did Councillor Vane\'s private secretary leave you a card? "M.F., Thursday, half past eleven, Mercer Bridge." That\'s last night.'], ['say', 'marg', 'shock', 'That was in the *bin*. He told me he\'d burn it.'], ['fx', 'shake'], ['say', 'marg', 'cry', 'Pell came to me a month ago. He said the Councillor wanted to know what Abel kept. That if I helped, the chair would be mine when Abel... retired.'], ['say', 'marg', 'cry', 'Last night I told Pell that Abel was packing the book. That I thought he meant to take it to the *Watch*. To you.'], ['say', 'marg', 'sad', 'I thought they\'d frighten him. Just frighten him. I swear to you, when I left at twenty past eleven he was alive and rude to me.']] }
+      ],
+      outro: [['show', 'elias', 'cold', 'l'], ['say', 'elias', 'cold', 'You sold a frightened old man to the Crown for a chair.'], ['say', 'marg', 'sad', 'I sold him for *ten years*. That\'s how long I waited.'], ['evidence', 'log', 1], ['clear'], ['set', { marg_broke: 1 }]],
+      fail: [['show', 'elias', 'neutral', 'l'], ['say', 'elias', 'neutral', 'Let\'s take a breath. Miss Fell, we\'ll start again from the top.'], ['think', 'I\'m throwing paper at her. Slow down. Only the evidence that actually contradicts her.']]
+    },
+    lio: { who: 'lio', title: 'Lio Brandt · testimony',
+      intro: [['room', 'interview', 'look'], ['show', 'lio', 'nervous', 'r'], ['show', 'nadi', 'neutral', 'l'], ['say', 'lio', 'nervous', 'Is this about Mr Quist? I already told the Constabulary men. I didn\'t see anything.'], ['say', 'nadi', 'smile', 'Then tell me the same nothing, Mr Brandt. Slowly.']],
+      stmts: [
+        { t: 'I did my rounds at midnight, two, and four. Every door locked, every lamp checked.', emo: 'nervous', press: [['say', 'lio', 'neutral', 'It\'s in the warden\'s book. Twenty years of wardens, same rounds. I don\'t skip.'], ['think', 'He says it like a prayer.']] },
+        { t: 'I never went into the Ledger Room. Not once all night. It was bolted.', emo: 'neutral', lie: ['fibres', 'echo'], hint1: 'Who knelt by that grate?', hint2: 'Something of his coat stayed behind in that room.', press: [['say', 'lio', 'nervous', 'I knocked at four. No answer. I thought he\'d gone home through the back.']], brk: [['say', 'nadi', 'neutral', 'Navy wool. Warden\'s grade. Caught on the Ledger Room grate, still damp. And a salt-glass lamp that remembers a man in a peaked cap with a brass badge.'], ['say', 'lio', 'shock', 'The lamp... the *lamp* saw?'], ['say', 'lio', 'sad', 'I went in. Alright. I went in.']] },
+        { t: 'Mr Quist must have had a turn. His heart. He was old, he worked all hours.', emo: 'sad', lie: 'lungs', hint1: 'What did the coroner find?', hint2: 'His heart didn\'t kill him.', press: [['say', 'lio', 'sad', 'He used to give me his leftover salt-bread. He was kind, in a stiff way.']], brk: [['say', 'nadi', 'cold', 'His lungs were full of cistern water. Silt, glass flecks. He drowned, Mr Brandt, under your floor, and then someone dressed him in a dry shirt and sat him at his desk.'], ['say', 'lio', 'cry', 'Stop. Please.']] },
+        { t: 'I don\'t know anything about any ledger. I\'m a warden. I hold keys, not books.', emo: 'nervous', lie: ['courier', 'thread'], hint1: 'Someone made him an offer last night.', hint2: 'Mother Brine told you something about the night warden.', press: [['say', 'lio', 'angry', 'Why does everyone keep asking me about books!'], ['think', '"Everyone." So someone else asked.']], brk: [['say', 'nadi', 'neutral', 'A Gullman courier met you at half past three. Mother Brine told me so herself. She also says her courier never came home.'], ['say', 'lio', 'shock', 'Never came... no. No, he was *fine*, I gave it to him, he ran.']] },
+        { t: 'And I\'ve no reason to steal from anyone. No debts. Nothing.', emo: 'cold', lie: 'pim', hint1: 'Does his family owe anything?', hint2: 'Mother Brine gave you a page from the public ledger.', press: [['say', 'lio', 'cold', 'I live in one room. I eat at the soup kitchen. What would I want with money?']], brk: [['say', 'nadi', 'sad', 'Pim Brandt. Nineteen. Your father\'s debt, sold to the Kessel Mine two years ago.'], ['say', 'lio', 'cry', 'He was *seventeen* when they took him. He was afraid of the dark. He\'s been in the dark for two years.']] }
+      ],
+      outro: [['label', 'lioConf'], ['say', 'lio', 'cry', 'The courier said, get the book and Pim comes up. Tonight. Contract torn.'], ['say', 'lio', 'sad', 'I asked Mr Quist. I *asked*. He said no, he said the book was going to the Watch and the whole city would know. He pulled up the grate to show me it was gone already, hidden below.'], ['say', 'lio', 'cry', 'I grabbed his arm. He slipped. The latch gave. He went down into the cistern and the water was high, and the bag was floating right there, next to him.'], ['fx', 'black', 1], ['narr', 'Witness states he retrieved the oilcloth bag first. Witness states it was "less than a minute." Witness states it was "a long time."'], ['fx', 'black', 0], ['say', 'lio', 'cry', 'Then I pulled him out. He was already gone. I couldn\'t leave him like that, wet on the floor like a fish. So I dried him. I put him in a clean shirt. I sat him at his desk.'], ['say', 'lio', 'sad', 'I slid the bolt with a wire. Like the old wardens do when someone leaves a key inside.'],
+        ['choice', [['"You let a man drown for a book." (Press hard)', [['say', 'nadi', 'angry', 'Sixty seconds. You held a bag while a man held a grate with his bare hands. He cut his palms to the bone trying to climb out.'], ['say', 'lio', 'cry', 'I know. I know what I did. I\'ll hear it every night.'], ['set', { lio_hard: 1 }], ['add', { trust_elias: 0 }]]], ['"You wanted your brother back." (Understand him)', [['say', 'nadi', 'sad', 'You wanted your brother back. I know what it is to want someone back that badly.'], ['say', 'lio', 'sad', 'You\'re Corin Sorel\'s girl. I remember your father. He lit our street. He used to whistle.'], ['think', 'Nobody has said my father\'s name to me kindly in ten years.'], ['set', { lio_kind: 1 }]]]], 'He waits. Everyone in the building can hear the tide.'],
+        ['clear']],
+      fail: [['show', 'elias', 'neutral', 'l'], ['say', 'elias', 'neutral', 'Mr Brandt, have some water. Inspector, a word outside.'], ['say', 'elias', 'think', 'You\'re guessing. Don\'t guess at a frightened man, he\'ll only shut tighter. Go again.'], ['hide', 'elias']]
+    }
+  };
+
+  /* ---------------- deduction board ---------------- */
+  B.boards = {
+    main: { title: 'The Death of Abel Quist', qs: [
+      { q: 'Where did Abel Quist actually drown?', short: 'Where', pin: [18, 8], opts: ['salt', 'cup', 'lamp', 'gap'], a: 0, why: 'Seawater came up through the grate. He drowned in the cistern below his own floor.', hint: 'Dr. Lune found cistern silt in his lungs. Which clue ties the room to the cistern?' },
+      { q: 'How did the killer leave a bolted room?', short: 'How', pin: [78, 6], link: [0], opts: ['bolt', 'collar', 'card', 'tide'], a: 0, why: 'A wire through the door gap slides the bolt. It was never locked from inside.', hint: 'Look at the door itself.' },
+      { q: 'What proves the body was moved and dressed after death?', short: 'After', pin: [50, 32], link: [0, 1], opts: ['collar', 'lungs', 'log', 'courier'], a: 0, why: 'Buttoned one hole off, crossed the wrong way. Someone facing him dressed him.', hint: 'Look at what he was wearing.' },
+      { q: 'Who was in the room when Quist went into the water?', short: 'Who', pin: [20, 56], link: [2], opts: ['lio', 'marg', 'sall', 'elias'], a: 0, why: 'Navy warden\'s wool on the grate, a peaked cap in the echo, and his own confession.', hint: 'Navy wool. A peaked cap with a badge.' },
+      { q: 'What was he trying to take?', short: 'What', pin: [80, 56], link: [3], opts: ['thread', 'cup', 'bolt', 'hands'], a: 0, why: 'The oilcloth-wrapped Salt Ledger, pulled up through the grate.', hint: 'Something wrapped in waxed cloth went through the grate.' },
+      { q: 'And who really ended up with it?', short: 'Whose', pin: [50, 78], link: [4], opts: ['wren', 'courier', 'card', 'pim'], a: 0, why: 'Wren saw a man in a Crown-white collar take the parcel from the Gullman on Mercer Bridge. The Council has it now.', hint: 'Someone saw the parcel at dawn, on a bridge.' }
+    ] }
+  };
+
+  /* ---------------- cipher ---------------- */
+  B.ciphers = {
+    tide: { title: 'Quist\'s Tide Table', answer: 'FERROW',
+      paper: '<table><tr><td>Mon</td><td>HW 09:31 · 4.1</td><td>LW 15:48 · <b class="pen">◯ 0.6</b></td></tr><tr><td>Tue</td><td>HW 10:14 · 4.3</td><td>LW 16:30 · <b class="pen">◯ 0.5</b></td></tr><tr><td>Wed</td><td>HW 10:55 · 3.9</td><td>LW 17:11 · <b class="pen">◯ 1.8</b></td></tr><tr><td>Thu</td><td>HW 11:40 · 4.0</td><td>LW 04:12 · <b class="pen">◯ 1.8</b></td></tr><tr><td>Fri</td><td>HW 12:22 · 4.4</td><td>LW 05:01 · <b class="pen">◯ 1.5</b></td></tr><tr><td>Sat</td><td>HW 13:05 · 4.6</td><td>LW 05:47 · <b class="pen">◯ 2.3</b></td></tr></table><div class="pen" style="margin-top:6px">A = 0.1 — the sea will keep it for me.</div>',
+      prompt: 'Six circled heights. One letter each. Where did Quist hide the rest?',
+      hints: ['The circled low-water heights, one per day, in order.', 'Quist wrote A = 0.1. So 0.2 is B, 0.3 is C...', '0.6 is F. 0.5 is E. 1.8 is the 18th letter.'] }
+  };
+
+  /* ---------------- timed ---------------- */
+  B.timed = {
+    ferrow: { room: 'ferrow', secs: 50, rise: 1.25, need: ['box', 'bag'], goal: 'The tide is turning. Open the lamp-box and find the ledger before the water reaches the stair.',
+      fail: [['narr', 'Water at the third rung. Inspector Marr hauls Inspector Sorel up the ladder by her collar.'], ['show', 'elias', 'angry', 'r'], ['say', 'elias', 'angry', 'The sea does not *negotiate*, Nadi. Next ebb. We go again, and faster.'], ['clear']] }
+  };
+
+  /* ---------------- endings ---------------- */
+  B.endings = {
+    law: { t: 'The Lawful Tide', d: 'You gave the Ledger to Captain Reyes. Elias was suspended pending inquiry, and he never said a word against you. You got your detective\'s badge. The Ledger went up the hill to the Crown, and you have a feeling it is not coming back down.' },
+    brine: { t: 'Mother\'s Debt', d: 'You gave the Ledger to Mother Brine. Within a week, forty contracts were torn up and forty families met their children at the Ferrow Stair. Within a month, three councillors were paying the Gullmen. Elias is free. You are owed, and you owe.' },
+    keep: { t: 'The Quiet Partner', d: 'You kept the Ledger and told no one. Elias knows you know. Every morning he brings you black tea and neither of you mentions it. The book sits under your floorboard, and it is very heavy.' },
+    honest: { t: 'The Honest Debt', d: 'Elias walked into Captain Reyes\'s office and confessed everything before you had to choose. The Ledger went to the court, not the Crown, with a Watch detective\'s sworn testimony attached. It is the first crack in the wall.' }
+  };
+
+  /* ---------------- codex (spoiler-free) ---------------- */
+  B.codex = [
+    ['Vellmar', 'A tidal city-state on a delta of eleven islands, joined by bridges, ferries and a clattering tram called the Spindle. It rises in tiers: the Crown, where the Tide Council sits; the Exchange Tier, home of banks and brokers; the Lantern Quarter, loud, warm and poor; the Shelf, all docks and tar; and beneath the harbour, the Undertown.\n\nThe tide is the city\'s clock. Bridges lift on schedule, and the Tide Tables are pasted on every corner. People say "see you at second ebb" instead of "at four."'],
+    ['Salt-glass', 'Under the harbour, the drowned city\'s streets are crusted with a pale, faintly luminous crystal. Salt-glass holds light and sound. A pane that stood in a room keeps a blurred echo of what happened near it.\n\nTrained Readers coax echoes out with warmth, breath and patience. The Echo Office licenses them, and only licensed readings count in court. Echoes fade, smear, and can be misread. They are evidence, not proof.'],
+    ['Debt', 'By ancient law every debt in Vellmar is entered at the Tide Exchange. Unpaid debt may be worked off in the glass-mines of the Undertown, voluntarily and for wages, officially.\n\nOn the Shelf they have another word for it. They say someone was "carried down."'],
+    ['The Night of Lanterns', 'Three hundred and twelve years ago, Old Vellmar drowned in a single night. The official history says a storm tide broke the sea-gates, the lamplighters ran through the streets with lanterns to wake the sleeping, and the founders of the Council led the survivors up to the Crown.\n\nEvery year on Lanternfall, the whole city floats paper lanterns on the harbour for the drowned.'],
+    ['The Harbour Watch', 'Underfunded police for the Shelf and the Lantern Quarter. Honest people, tired people, and a few bought people. The Crown Constabulary, better paid and better dressed, answer to the Council and look down on the Watch.'],
+    ['The Gullmen', 'The dock syndicate run by Mother Brine. They smuggle, protect and run the illegal trade in mine contracts. They also run soup kitchens and pay widows when no one else will.'],
+    ['Tide bells and slang', 'One bell for flood, two for high, three for ebb, four for low. "Four bells" means trouble, or secrets.\n\n"Glassed": recorded, exposed. "Carried down": sent to the mines. "Dry drowned": ruined by debt. "Second ebb": four in the morning, the hour for crimes and confessions.\n\nA saying: the sea keeps a ledger too.'],
+    ['The Quiet Tide', 'A gentle faith of ferry-priests who believe the drowned are still listening. Their prayer is silence. To them, reading a dead person\'s echo without the family\'s consent is a sin.'],
+    ['The Lamplighters', 'Once a proud guild with the oath "No street left dark." Their keys open every lamp-box in Vellmar, even the oldest ones. Ten years ago they were blamed for the Ferrow Street Fire, which killed thirty-one people, and the guild was nearly disbanded.']
+  ];
+
+  /* ---------------- the script ---------------- */
+  B.script = [
+    ['chapter', 'Prologue', 'Lanternfall Eve'],
+    ['room', 'ledger', 'still', [0, 1.4, 0, -.12]],
+    ['fx', 'echo', 1],
+    ['narr', 'Watch report, Shelf Division. Second ebb, the eve of Lanternfall. Rain from the west. Tide falling.'],
+    ['narr', 'At approximately three bells after midnight, a salt-glass lamp in the Ledger Room of the Tide Exchange recorded the following.'],
+    ['view', [.9, .4, .4], 1600],
+    ['sfx', 'whoosh'],
+    ['narr', 'Two shapes by the floor grate. Raised voices, words unclear. One says *"the whole city will know."*'],
+    ['fx', 'shake'],
+    ['narr', 'A splash. Then a sound the Reader would later describe as "hands on iron." Then a long stillness.'],
+    ['fx', 'echo', 0],
+    ['fx', 'bell', 4],
+    ['narr', 'At first ebb, the body of Abel Quist, Senior Clerk of the Exchange, was found seated at his desk. The door was bolted from within. His lungs were full of seawater. His clothes were dry.'],
+
+    ['chapter', 'Act One', 'The Dry Drowning'],
+    ['room', 'station', 'look'],
+    ['person', 'nadi'], ['person', 'elias'], ['person', 'reyes'],
+    ['show', 'reyes', 'cold', 'r'],
+    ['say', 'reyes', 'cold', 'The Crown Constabulary wants Abel Quist\'s death written up as heart failure by noon. Natural causes. Very sad. Lanterns for the poor man tonight.'],
+    ['show', 'nadi', 'neutral', 'l'],
+    ['say', 'nadi', 'think', 'A clerk drowns in a dry room and the Crown wants it *sad*. Captain, that\'s not a heart attack. That\'s a message.'],
+    ['say', 'reyes', 'smug', 'And that, Sorel, is exactly why I didn\'t want you on it.'],
+    ['think', 'Because I\'m the arsonist\'s girl. Ten years, and every door in this city still smells of smoke when I walk through it.'],
+    ['show', 'elias', 'smile', 'r'], ['hide', 'reyes'],
+    ['say', 'elias', 'smile', 'Morning, Captain. Morning, Nadi. High water was nine thirty-one, low water four-twelve. The sea, as ever, is on time. We are not.'],
+    ['say', 'nadi', 'smile', 'You\'re late, Elias.'],
+    ['say', 'elias', 'neutral', 'I was at the Exchange already. Talked my way past two Constabulary boys with very clean boots. Nobody has touched the room but the man who found him.'],
+    ['show', 'reyes', 'neutral', 'r'], ['hide', 'elias'],
+    ['say', 'reyes', 'neutral', 'You get one day. Until Lanternfall lanterns go on the water tonight. Then it\'s heart failure whether you like it or not.'],
+    ['say', 'reyes', 'sad', 'And Marr... keep her out of the Crown\'s eye. They have long memories up there.'],
+    ['clear'],
+    ['think', 'One day. One dead clerk. And Elias won\'t look me in the eye this morning. He always looks me in the eye.'],
+
+    ['room', 'ledger', 'look'],
+    ['show', 'elias', 'think', 'r'],
+    ['say', 'elias', 'think', 'The Ledger Room. Abel Quist has sat at that desk since before you were born, and I don\'t think he ever laughed in here once.'],
+    ['show', 'nadi', 'neutral', 'l'],
+    ['say', 'nadi', 'neutral', 'Wren the tea-girl found him at first ebb. Door bolted. She had the warden break it... no. Look. The door\'s not broken.'],
+    ['say', 'elias', 'smile', 'Good. Hold that thought, and look at everything else too. Take your time. I\'ll be very quiet and very impressed.'],
+    ['clear'],
+    ['investigate', 'ledger'],
+    ['show', 'elias', 'neutral', 'r'], ['show', 'nadi', 'think', 'l'],
+    ['say', 'nadi', 'think', 'So. He drowned under the floor, someone pulled him out, dried him, changed his shirt, sat him at his desk, and slid the bolt from outside with a wire.'],
+    ['say', 'nadi', 'think', 'And a big book wrapped in oilcloth is missing. And a Councillor\'s secretary was meeting someone with the initials M.F. at half eleven.'],
+    ['say', 'elias', 'smile', 'And the lamp might have seen all of it. You\'re going to say something illegal now, aren\'t you.'],
+    ['say', 'nadi', 'smug', 'I know a Reader with no licence. She\'s very good.'],
+    ['say', 'elias', 'sad', 'Of course you do. First the coroner. Hesper will have opinions, and she charges for them in my dignity.'],
+    ['clear'],
+
+    ['room', 'morgue', 'look'],
+    ['person', 'lune'],
+    ['show', 'lune', 'smug', 'r'],
+    ['say', 'lune', 'smug', 'Elias. You look like a man who slept in a chair. And Inspector Sorel. You look like a woman who didn\'t sleep at all.'],
+    ['show', 'nadi', 'smile', 'l'],
+    ['say', 'nadi', 'smile', 'Doctor. What can he tell us?'],
+    ['say', 'lune', 'neutral', 'The dead are poor conversationalists but excellent witnesses. Have a look. I\'ll narrate.'],
+    ['clear'],
+    ['investigate', 'morgue'],
+    ['show', 'lune', 'think', 'r'],
+    ['say', 'lune', 'think', 'Time of death between twenty past three and ten to four. The Constabulary\'s "heart failure" is a lie, and I will say so on paper, which they will lose.'],
+    ['show', 'elias', 'cold', 'l'],
+    ['say', 'elias', 'cold', 'Then don\'t give them the paper until tonight, Hesper.'],
+    ['say', 'lune', 'smile', 'For you, darling, I\'ll misplace my pen.'],
+    ['clear'],
+
+    ['chapter', 'Act Two', 'The Glass Remembers'],
+    ['room', 'quarter', 'look'],
+    ['narr', 'Lantern Quarter, midmorning. Lanternfall stalls going up along Ink Street. Paper lanterns drying on strings above the gutter.'],
+    ['show', 'nadi', 'smile', 'l'],
+    ['think', 'The Quarter smells of ink-noodles and wet paper. I grew up four streets from here. Dad lit these lamps.'],
+    ['think', 'Every Lanternfall he\'d lift me onto his shoulders to float ours. "One for every street that was left dark," he\'d say.'],
+    ['clear'],
+    ['room', 'kitshop', 'look'],
+    ['person', 'kit'],
+    ['show', 'kit', 'shock', 'r'],
+    ['say', 'kit', 'shock', 'Nadi! No. Whatever it is, no. Last time you brought me "a little echo" I saw a man get hit with a fish for six hours.'],
+    ['show', 'nadi', 'smile', 'l'],
+    ['say', 'nadi', 'smile', 'A dead clerk. A salt-glass lamp. And I brought sweet buns.'],
+    ['say', 'kit', 'think', '...Lantern buns?'],
+    ['say', 'nadi', 'happy', 'Lantern buns.'],
+    ['say', 'kit', 'smile', 'Fine. Give me the lamp. And give the glass some *quiet*. It hears everything, it gets nervous.'],
+    ['hide', 'nadi'],
+    ['say', 'kit', 'think', 'Hello, little lamp. You had a bad night, didn\'t you. That\'s alright. Tell me slowly.'],
+    ['fx', 'echo', 1],
+    ['sfx', 'whoosh'],
+    ['say', 'kit', 'nervous', 'Two of them. One is old, thin. The other one\'s big. Peaked cap, brass on the front. Like a badge.'],
+    ['say', 'kit', 'shock', 'They\'re pulling at something. Oilcloth. The old one is saying "the whole city will"... then...'],
+    ['fx', 'shake'],
+    ['say', 'kit', 'cry', 'Water. He went into the water and the big one is just *standing* there holding the bag. Just standing. Oh. Oh, that\'s a long time.'],
+    ['fx', 'echo', 0],
+    ['say', 'kit', 'sad', 'I don\'t want to see the rest. The glass is crying, Nadi. I know you think that\'s a metaphor.'],
+    ['evidence', 'echo'],
+    ['show', 'nadi', 'sad', 'l'],
+    ['say', 'nadi', 'sad', 'Thank you, Kit. I mean it.'],
+    ['say', 'kit', 'sad', 'Find him. Whoever let that old man drown. And Nadi... you know the Echo Office can\'t ever know I did this.'],
+    ['say', 'nadi', 'neutral', 'You were never here. Neither was the lamp.'],
+    ['clear'],
+
+    ['room', 'quarter', 'look'],
+    ['person', 'wren'],
+    ['show', 'wren', 'nervous', 'r'],
+    ['show', 'elias', 'smile', 'l'],
+    ['say', 'elias', 'smile', 'Miss Talley. You found him this morning. That must have been awful.'],
+    ['say', 'wren', 'nervous', 'Everyone thinks the tea-girl doesn\'t see anything. I see *everything*, sir. I see which brokers take three sugars because they\'re about to lie.'],
+    ['say', 'elias', 'think', 'Who takes two?'],
+    ['say', 'wren', 'neutral', 'Only Miss Fell. And I left at ten. I didn\'t make any tea after ten, sir, so if there was a cup, she made it herself, which she never does.'],
+    ['say', 'wren', 'nervous', 'And... this morning, before I found him. I was crossing Mercer Bridge at dawn. A Gullman boy, the dock kind with the tin gull pin, was handing a parcel to a man in a white collar. Crown white.'],
+    ['say', 'wren', 'sad', 'The Gullman didn\'t want to give it. The white-collar man didn\'t ask twice. The Gullman went over the rail into the water, and nobody shouted.'],
+    ['evidence', 'wren'],
+    ['say', 'elias', 'cold', 'Miss Talley, you\'ve told no one else this?'],
+    ['say', 'wren', 'sad', 'Who would I tell, sir? The Crown?'],
+    ['clear'],
+    ['think', 'Two sugars. Councillor Vane\'s secretary. M.F. And someone at the Crown just drowned a Gullman for a parcel at dawn.'],
+    ['person', 'marg'],
+    ['interro', 'marg'],
+
+    ['room', 'exchange', 'look'],
+    ['person', 'vane'],
+    ['show', 'vane', 'smile', 'r'],
+    ['narr', 'Exchange Great Hall, noon. A Councillor arrives unannounced.'],
+    ['say', 'vane', 'smile', 'Inspector Sorel. Inspector Marr. I came to pay my respects to Abel. He kept this city\'s books honest for thirty years, which is more than most of us can say.'],
+    ['show', 'nadi', 'cold', 'l'],
+    ['say', 'nadi', 'cold', 'Your secretary was meeting his deputy at midnight, Councillor.'],
+    ['say', 'vane', 'think', 'Was he? Andrei is very diligent. I\'ve been trying to end mine-debt for six years, Inspector. Do you know how many clerks I\'ve had to buy tea for to understand where the bodies are kept?'],
+    ['say', 'vane', 'neutral', 'Metaphorically.'],
+    ['say', 'vane', 'cold', 'A word of advice, from someone who admired your father\'s guild. The Crown is going to call this heart failure. If you make it something else, make very sure it\'s true. And make sure you can bear what it costs.'],
+    ['hide', 'vane'],
+    ['show', 'elias', 'nervous', 'r'],
+    ['think', 'Elias hasn\'t said a word. He\'s staring at the floor where her shadow was.'],
+    ['say', 'nadi', 'think', 'Elias? You\'ve gone grey.'],
+    ['say', 'elias', 'neutral', 'I\'m fifty-two, Nadi. I\'ve been grey for years. Come on. The Gullmen owe us lunch.'],
+    ['clear'],
+
+    ['chapter', 'Act Three', 'The Debt'],
+    ['room', 'netloft', 'look'],
+    ['person', 'brine'],
+    ['narr', 'Gullmen net-loft, the Shelf. Two bells after noon. Soup on the table. No one at the table is hungry.'],
+    ['show', 'brine', 'smile', 'r'],
+    ['say', 'brine', 'smile', 'Sit, child. Eat. Then lie to me.'],
+    ['show', 'nadi', 'neutral', 'l'],
+    ['say', 'nadi', 'neutral', 'I\'m not here to lie, Mother. One of your boys went into the harbour off Mercer Bridge this morning.'],
+    ['say', 'brine', 'cold', 'Dov. Sixteen years old. He could swim like an eel. They held him under, Inspector. Under.'],
+    ['say', 'brine', 'think', 'You want to know what he was carrying. I want to know who has it now. Perhaps we eat together after all.'],
+    ['say', 'brine', 'neutral', 'There is a book. Older than you, older than me. The *real* ledger. Not the one in the Great Hall with the gold edges. The one where the Council writes what it actually bought.'],
+    ['say', 'brine', 'cold', 'Whose debts were quietly cancelled. Which families were sold below to keep their mouths shut. I have wanted that book for thirty years.'],
+    ['say', 'brine', 'smug', 'So I offered the night warden a trade. Lio Brandt. Get me the book, I tear up his brother\'s contract. Dov met him at half past three.'],
+    ['evidence', 'courier'],
+    ['say', 'brine', 'neutral', 'Ask him about Pim. Here. A page from the public ledger. I keep copies. Somebody should.'],
+    ['evidence', 'pim'],
+    ['say', 'nadi', 'cold', 'You sent a frightened man to steal from an old clerk, and the old clerk is dead.'],
+    ['say', 'brine', 'sad', 'And the Council has been drowning children in debt for three hundred years, girl, and nobody calls *that* murder. We all have a ledger.'],
+    ['say', 'brine', 'think', 'One more thing, since you ate my soup. That book has a man you trust in it.'],
+    ['fx', 'shake'],
+    ['show', 'elias', 'shock', 'r'], ['hide', 'brine'],
+    ['think', 'Elias put his spoon down very carefully. Like it might go off.'],
+    ['show', 'brine', 'smile', 'r'], ['hide', 'elias'],
+    ['say', 'brine', 'smile', 'Go on. Catch your warden. Come back when you know who you are.'],
+    ['clear'],
+    ['person', 'lio'],
+    ['interro', 'lio'],
+    ['show', 'nadi', 'think', 'l'],
+    ['think', 'Before I write anything down, I need it to hold together. Pins. String. The whole night.'],
+    ['clear'],
+    ['board', 'main'],
+    ['show', 'elias', 'smile', 'r'], ['show', 'nadi', 'neutral', 'l'],
+    ['say', 'elias', 'smile', 'That\'s the whole night, pinned and strung. Reyes will sign that. The Crown will hate it. Good work, Inspector.'],
+    ['show', 'lio', 'sad', 'c'],
+    ['say', 'lio', 'sad', 'Inspector. One more thing. The book I took... it ended. The last entry was ten years ago. Like the back half was cut out.'],
+    ['say', 'nadi', 'shock', 'Ten years ago.'],
+    ['say', 'lio', 'neutral', 'Mr Quist said something when he was showing me the grate. He said "The sea keeps the rest. The sea keeps it for me."'],
+    ['hide', 'lio'],
+    ['think', 'Ten years ago. The Ferrow Street Fire. The night my father disappeared.'],
+    ['think', '"The sea will keep it for me." That\'s what he wrote on the tide table.'],
+    ['clear'],
+
+    ['chapter', 'Act Four', 'The Second Half'],
+    ['room', 'station', 'look'],
+    ['narr', 'Shelf Watch station. Four in the afternoon. Lanternfall in five hours.'],
+    ['show', 'nadi', 'think', 'l'],
+    ['think', 'Those pencil numbers in the margins of his tide table. Quist didn\'t doodle. He counted.'],
+    ['clear'],
+    ['cipher', 'tide'],
+    ['evidence', 'cipher'],
+    ['show', 'nadi', 'shock', 'l'],
+    ['say', 'nadi', 'shock', 'Ferrow. The Ferrow Stair. It runs down from Lamp Street into the old drowned road. It\'s been sealed since...'],
+    ['show', 'elias', 'sad', 'r'],
+    ['say', 'elias', 'sad', 'Since the fire. The lamplighters\' stair. Every lamp-box on it opens with a guild key.'],
+    ['think', 'My hand is already at my throat. Dad\'s brass key, warm from my skin.'],
+    ['say', 'nadi', 'neutral', 'Low water tonight is at 17:11. Ninety minutes before the lanterns.'],
+    ['say', 'elias', 'neutral', 'Then we go down at five. And Nadi... whatever is in that book. Read it with me. Promise me that.'],
+    ['choice', [['"I promise."', [['say', 'nadi', 'smile', 'I promise, Elias.'], ['say', 'elias', 'sad', 'Thank you.'], ['add', { trust_elias: 1 }]]], ['"What are you afraid I\'ll find?"', [['say', 'nadi', 'cold', 'What are you afraid I\'ll find?'], ['say', 'elias', 'sad', 'Everything, love. Everything.'], ['set', { pushed_elias: 1 }]]]]],
+    ['clear'],
+
+    ['room', 'ferrow', 'look'],
+    ['narr', 'The Ferrow Stair. Below Lamp Street. Low water, 17:11. The old drowned road glows.'],
+    ['show', 'nadi', 'shock', 'l'],
+    ['think', 'It\'s beautiful. That\'s the worst part. The whole drowned street is lit from inside, like the city is still dreaming down here.'],
+    ['show', 'elias', 'nervous', 'r'],
+    ['say', 'elias', 'nervous', 'Tide turns in a few minutes and this stair fills to the ceiling. Find his box. Quickly.'],
+    ['clear'],
+    ['timed', 'ferrow'],
+    ['evidence', 'ledger2'],
+    ['room', 'ferrow', 'still'],
+    ['show', 'nadi', 'sad', 'l'],
+    ['think', 'Dad\'s key turned in the lock like it had been waiting ten years for me.'],
+    ['room', 'flat', 'look'],
+    ['narr', 'Inspector Sorel\'s rooms, Lamp Street. Half past six. The lanterns are being lit along the harbour.'],
+    ['show', 'nadi', 'think', 'l'],
+    ['think', 'Ten years of entries in Quist\'s cramped hand. Councillors\' debts erased. Whole families "carried down." Prices beside names, like fish.'],
+    ['think', 'And on the third page...'],
+    ['fx', 'shake'],
+    ['card', '📕', 'Elias Marr, six entries', '"E. Marr, Watch. Debt to Brine & Co. (medical, wife) erased by Council arrangement. In exchange: the Watch looks away. Ferrow annex inquiry. Kessel Mine complaint. Pell matter." Six entries over six years.'],
+    ['think', 'Ferrow annex inquiry. The fire. He looked away from the *fire*.'],
+    ['think', 'And one more line, on the night of the fire itself.'],
+    ['card', '🏮', 'C. Sorel, lamplighter', '"C. Sorel, Lamplighters\' Guild. Witness to annex fire. Carried down, Kessel, under false debt. NOT DROWNED." Underlined twice in Quist\'s hand.'],
+    ['say', 'nadi', 'cry', 'Not drowned.'],
+    ['say', 'nadi', 'cry', 'Dad.'],
+    ['fx', 'flash'],
+    ['narr', 'A knock at the door. Detective Inspector Marr, without his hat.'],
+    ['show', 'elias', 'sad', 'r'],
+    ['say', 'elias', 'sad', 'You read it without me.'],
+    ['say', 'nadi', 'angry', 'You *knew*. The fire. My father. You were the Watch on the Ferrow inquiry and you looked away. Thirty-one people, Elias.'],
+    ['say', 'elias', 'cry', 'I didn\'t know about your father. I swear on Saoirse\'s grave I didn\'t know he was alive. They told me the fire was an accident and to close it and the treatments would keep coming. She had eight months. They gave me eight months with her.'],
+    ['say', 'elias', 'sad', 'I\'m not asking you to forgive it. I\'m asking you to know that every day since, I have tried to be the man who deserved to train you.'],
+    ['if', 'trust_elias>=1', 'eliasOffer'],
+    ['goto', 'finalChoice'],
+    ['label', 'eliasOffer'],
+    ['say', 'elias', 'neutral', 'You kept your promise to read it with me. Mostly. So let me keep one too. Let me walk into Reyes\'s office myself. Tonight. With you, not behind you.'],
+    ['choice', [['"Then we go together." (Let Elias confess)', 'honestEnd'], ['"No. This is my choice to make."', 'finalChoice']], 'Elias is holding his hat in both hands.'],
+    ['label', 'finalChoice'],
+    ['say', 'nadi', 'think', 'The Crown has the first half. I have the second. Whoever holds this book holds the city by the throat.'],
+    ['choice', [['Take it to Captain Reyes. The law, whatever it costs Elias.', 'lawEnd'], ['Take it to Mother Brine. Free the carried-down, and owe the Gullmen.', 'brineEnd'], ['Keep it. Tell no one. Not yet.', 'keepEnd']], 'The lanterns are on the water. What do you do with the Salt Ledger?'],
+
+    ['label', 'lawEnd'],
+    ['show', 'reyes', 'sad', 'r'], ['hide', 'elias'],
+    ['say', 'reyes', 'sad', 'Six entries. I\'ve known Elias Marr twenty years.'],
+    ['say', 'nadi', 'sad', 'So have I, near enough.'],
+    ['say', 'reyes', 'neutral', 'This goes up to the Crown courts. You understand what that means. You understand who sits in those courts.'],
+    ['say', 'nadi', 'cold', 'Then let them sit there and read it.'],
+    ['goto', 'mapEnd_law'],
+    ['label', 'brineEnd'],
+    ['show', 'brine', 'smile', 'r'], ['hide', 'elias'],
+    ['say', 'brine', 'smile', 'Look at you. Come to Mother with the city in a bag.'],
+    ['say', 'brine', 'neutral', 'Forty contracts in this book I can break by Sunday. Forty children up the Ferrow Stair into the light. And I will make three councillors very, very polite.'],
+    ['say', 'nadi', 'cold', 'And Elias?'],
+    ['say', 'brine', 'smug', 'Elias Marr\'s debt is paid. He owes *you* now. Isn\'t that nicer?'],
+    ['goto', 'mapEnd_brine'],
+    ['label', 'keepEnd'],
+    ['say', 'nadi', 'cold', 'Nobody gets it. Not Reyes, not Brine, not the Crown. Not yet.'],
+    ['say', 'elias', 'sad', 'And me?'],
+    ['say', 'nadi', 'neutral', 'You bring me tea in the morning. Black. And you never lie to me again.'],
+    ['say', 'elias', 'sad', 'Black. Never again.'],
+    ['goto', 'mapEnd_keep'],
+    ['label', 'honestEnd'],
+    ['say', 'nadi', 'sad', 'Then we go together.'],
+    ['say', 'elias', 'cry', 'Together. Get your coat. It\'s raining, and it\'s Lanternfall, and I\'m going to need you to hold my hat.'],
+    ['show', 'reyes', 'shock', 'c'],
+    ['narr', 'Detective Inspector Elias Marr entered the Captain\'s office at 19:40 and gave a full statement over four hours. The Salt Ledger, second half, was logged as Watch evidence and sealed for the city court.'],
+    ['goto', 'mapEnd_honest'],
+
+    ['label', 'mapEnd_law'], ['set', { ending: 1 }], ['goto', 'mapScene'],
+    ['label', 'mapEnd_brine'], ['set', { ending: 2 }], ['goto', 'mapScene'],
+    ['label', 'mapEnd_keep'], ['set', { ending: 3 }], ['goto', 'mapScene'],
+    ['label', 'mapEnd_honest'], ['set', { ending: 4 }], ['goto', 'mapScene'],
+    ['label', 'mapScene'],
+    ['clear'],
+    ['room', 'flat', 'still', [0, .7, Math.PI, -.6]],
+    ['narr', 'Lamp Street. Midnight. Lanternfall. Ten thousand lanterns on the harbour.'],
+    ['show', 'nadi', 'think', 'l'],
+    ['think', 'Something under my door. A folded sheet, heavy paper. Ink and pencil.'],
+    ['card', '🗺️', 'A hand-drawn map', 'The drowned city, street by street, drawn by someone who has walked it. The Kessel Mine is marked. In the corner, a lamplighter\'s sigil, and three words in a hand I have known since I was four: "No street dark."'],
+    ['say', 'nadi', 'cry', 'He\'s alive.'],
+    ['narr', 'End of Book One.'],
+    ['if', 'ending==1', 'E1'], ['if', 'ending==2', 'E2'], ['if', 'ending==3', 'E3'], ['goto', 'E4'],
+    ['label', 'E1'], ['end', 'law'],
+    ['label', 'E2'], ['end', 'brine'],
+    ['label', 'E3'], ['end', 'keep'],
+    ['label', 'E4'], ['end', 'honest']
+  ];
+})();

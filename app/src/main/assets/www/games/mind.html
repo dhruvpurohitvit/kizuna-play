@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Mind Galaxy</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css"><link rel="stylesheet" href="../css/mind.css">
+<style>
+.lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 30%,rgba(60,30,120,.92),rgba(3,2,10,.98))}
+.lock h2{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:28px;margin:10px 0 4px}
+.lock p{opacity:.75;font-size:14px;text-align:center;max-width:300px;line-height:1.45;margin:0 0 18px}
+.dots{display:flex;gap:12px;margin-bottom:22px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.5)}.dots i.f{background:#c9a8ff;border-color:#c9a8ff;box-shadow:0 0 12px #c9a8ff}
+.dots.bad{animation:shk .35s}
+@keyframes shk{25%{translate:-8px}75%{translate:8px}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px}
+.pad button{height:76px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:26px;font-weight:600}
+.pad button:active{background:rgba(201,168,255,.35)}
+.orb{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c9a8ff 30%,#5a2ab8 70%,transparent 72%);box-shadow:0 0 40px #7a4aff;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 60px #9a6aff}}
+</style>
+</head><body>
+<canvas id="cv"></canvas><div id="labels"></div>
+<div class="say" id="say"></div>
+<div class="dock" id="dock"><div class="seg2"><button data-v="mind" class="on">Mind</button><button data-v="tree">Tree</button></div><button class="wr" id="bNew">Write</button><button class="al" id="bList">All days</button></div>
+<script src="../js/core.js"></script>
+<script>if (!document.createElement('canvas').getContext('webgl2')) document.write('<script src="../lib/three.min.js"><\/script>'); else document.write('<script src="../lib/three188/three188.min.js"><\/script><script src="../adv/js/plus.js"><\/script>');</script>
+<script src="../js/deepzoom.js"></script><script src="../js/feel.js"></script><script src="../js/mind.js"></script>
+</body></html>

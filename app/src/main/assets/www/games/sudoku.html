@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Sudoku</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css">
+<style>
+#grid{display:grid;grid-template-columns:repeat(9,1fr);width:min(94vw,460px);aspect-ratio:1;margin:0 auto;border-radius:16px;overflow:hidden;background:#2b2660;border:2px solid #8d7dff;box-shadow:0 20px 40px -18px rgba(124,92,255,.7)}
+.s{position:relative;display:grid;place-items:center;font-family:Fredoka;font-size:min(6.3vw,30px);font-weight:500;background:#16133a;border-right:1px solid #2f2a6a;border-bottom:1px solid #2f2a6a;transition:background .15s}
+.s:nth-child(9n+3),.s:nth-child(9n+6){border-right:2px solid #8d7dff}
+.s:nth-child(n+19):nth-child(-n+27),.s:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #8d7dff}
+.s.given{color:#fff}.s.user{color:#9fd7ff}
+.s.peer{background:#1f1b4d}.s.same{background:#3a2f8f}.s.sel{background:#5a46d6}
+.s.bad{color:#ff6b81;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.s .nt{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);font-size:min(2.4vw,11px);color:#b8b0ff;font-family:Figtree;line-height:1}
+.s .nt i{font-style:normal;display:grid;place-items:center}
+.s.pop{animation:pp .45s var(--ease)}
+@keyframes pp{40%{transform:scale(1.25);background:#7c5cff}}
+.pad{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;width:min(94vw,460px);margin:16px auto 0}
+.pad button{aspect-ratio:.66;padding-bottom:14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-family:Fredoka;font-size:min(7vw,28px);position:relative}
+.pad button small{position:absolute;bottom:2px;left:0;right:0;font-size:10px;color:var(--mut);font-family:Figtree}
+.pad button.gone{opacity:.25}
+.tools{display:flex;gap:8px;width:min(94vw,460px);margin:12px auto 0}
+.tools button{flex:1;padding:10px 4px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700}
+.tools button.on{background:var(--a)}
+.tools button b{display:block;font-size:20px}
+.stat{display:flex;justify-content:space-between;width:min(94vw,460px);margin:0 auto 10px;font-size:13px;color:var(--mut);font-weight:600}
+</style>
+</head><body>
+<main class="page" id="pg"></main>
+<script src="../js/core.js"></script>
+<script src="../js/rulebook.js"></script>
+<script src="../js/tone.js"></script>
+<script>
+(function () {
+  var SAVE = G.load('sudoku', { lv: 1, stars: {} }), MAX = 1000, pg = G.$('#pg');
+  G.bar('Sudoku', { home: '../home.html' });
+  var gBack = null;
+
+  /* ---------- puzzle making: full grid, then dig holes while the answer stays unique ---------- */
+  function fill(r) {
+    var g = new Array(81).fill(0);
+    function ok(i, v) { var R = Math.floor(i / 9), C = i % 9, br = R - R % 3, bc = C - C % 3; for (var k = 0; k < 9; k++) { if (g[R * 9 + k] === v || g[k * 9 + C] === v || g[(br + Math.floor(k / 3)) * 9 + bc + k % 3] === v) return false; } return true; }
+    function go(i) { if (i === 81) return true; var vs = G.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], r); for (var k = 0; k < 9; k++) { if (ok(i, vs[k])) { g[i] = vs[k]; if (go(i + 1)) return true; g[i] = 0; } } return false; }
+    go(0); return g;
+  }
+  function count(g, lim) {
+    var n = 0, a = g.slice();
+    function cand(i) { var R = Math.floor(i / 9), C = i % 9, br = R - R % 3, bc = C - C % 3, used = 0; for (var k = 0; k < 9; k++) used |= (1 << a[R * 9 + k]) | (1 << a[k * 9 + C]) | (1 << a[(br + Math.floor(k / 3)) * 9 + bc + k % 3]); return used; }
+    function go() {
+      var best = -1, bm = 0, bc = 10;
+      for (var i = 0; i < 81; i++) if (!a[i]) { var u = cand(i), c = 0; for (var v = 1; v <= 9; v++) if (!(u & (1 << v))) c++; if (c < bc) { bc = c; best = i; bm = u; if (c <= 1) break; } }
+      if (best < 0) { n++; return n >= lim; }
+      if (bc === 0) return false;
+      for (var v2 = 1; v2 <= 9; v2++) if (!(bm & (1 << v2))) { a[best] = v2; if (go()) return true; a[best] = 0; }
+      return false;
+    }
+    go(); return n;
+  }
+  function make(L) {
+    var r = G.rng('sudoku:' + L), sol = fill(r), puz = sol.slice();
+    var target = Math.round(44 - Math.min(1, (L - 1) / 700) * 20); // 44 clues at level 1 → 24 by level ~700
+    var order = G.shuffle(Array.from({ length: 81 }, function (_, i) { return i; }), r), clues = 81;
+    for (var k = 0; k < 81 && clues > target; k++) {
+      var i = order[k], j = 80 - i, a = puz[i], b = puz[j];
+      puz[i] = 0; if (j !== i) puz[j] = 0;
+      if (count(puz, 2) !== 1) { puz[i] = a; puz[j] = b; } else clues -= (j !== i && b ? 2 : 1);
+    }
+    return { puz: puz, sol: sol, clues: clues };
+  }
+
+  /* ---------- play ---------- */
+  var P, cur, notes, sel = -1, noteMode = false, mistakes = 0, hints = 0, level = 1, t0, won = false, hist = [];
+  function start(L, resume) {
+    level = L; won = false; sel = -1; noteMode = false; hist = [];
+    if (resume && resume.lv === L) { P = { puz: resume.puz, sol: resume.sol }; cur = resume.cur; notes = resume.notes; mistakes = resume.m; hints = resume.h; }
+    else { P = make(L); cur = P.puz.slice(); notes = new Array(81).fill(0); mistakes = 0; hints = 0; }
+    t0 = Date.now();
+    if (!gBack) gBack = G.pushBack(function () { gBack = null; menu(); });
+    pg.innerHTML = '<div class="stat"><span>Level ' + L + ' · ' + diff(L) + '</span><span id="mk"></span></div><div id="grid"></div><div class="tools"><button id="un"><b>↶</b>Undo</button><button id="er"><b>⌫</b>Erase</button><button id="nt"><b>✏️</b>Notes</button><button id="hn"><b>💡</b>Hint</button></div><div class="pad" id="pad"></div>';
+    var gr = G.$('#grid');
+    for (var i = 0; i < 81; i++) { var d = document.createElement('div'); d.className = 's'; d.dataset.i = i; gr.appendChild(d); }
+    gr.onclick = function (e) { var s = e.target.closest('.s'); if (!s) return; sel = +s.dataset.i; G.sfx('tap'); draw(); };
+    var pad = G.$('#pad');
+    for (var v = 1; v <= 9; v++) { var b = document.createElement('button'); b.dataset.v = v; b.innerHTML = v + '<small></small>'; pad.appendChild(b); }
+    pad.onclick = function (e) { var b = e.target.closest('button'); if (b) put(+b.dataset.v); };
+    G.$('#nt').onclick = function () { noteMode = !noteMode; this.classList.toggle('on', noteMode); G.sfx('tap'); };
+    G.$('#er').onclick = function () { if (sel < 0 || P.puz[sel]) return; push(); cur[sel] = 0; notes[sel] = 0; draw(); save(); };
+    G.$('#un').onclick = function () { var h = hist.pop(); if (!h) return G.sfx('bad'); cur = h[0]; notes = h[1]; draw(); save(); };
+    G.$('#hn').onclick = function () {
+      var i = sel >= 0 && !cur[sel] ? sel : cur.findIndex(function (v, k) { return !v; }); if (i < 0) return;
+      if (cur[i] && cur[i] !== P.sol[i]) i = i; push(); cur[i] = P.sol[i]; notes[i] = 0; hints++; sel = i; G.sfx('clue'); draw(i); save(); check();
+    };
+    draw(); save();
+  }
+  function diff(L) { return L <= 60 ? 'Easy' : L <= 250 ? 'Medium' : L <= 600 ? 'Hard' : 'Expert'; }
+  function push() { hist.push([cur.slice(), notes.slice()]); if (hist.length > 200) hist.shift(); }
+  function put(v) {
+    if (won || sel < 0 || P.puz[sel]) return G.sfx('bad');
+    push();
+    if (noteMode) { notes[sel] ^= (1 << v); cur[sel] = 0; G.sfx('tap'); draw(); save(); return; }
+    if (cur[sel] === v) { cur[sel] = 0; draw(); save(); return; }
+    cur[sel] = v; notes[sel] = 0;
+    if (v !== P.sol[sel]) { mistakes++; G.sfx('bad'); G.vib(30); draw(); var s = G.$('#grid').children[sel]; s.classList.add('bad'); save(); return; }
+    // clear this number from notes in the same row, column, box
+    peers(sel).forEach(function (k) { notes[k] &= ~(1 << v); });
+    G.sfx('good'); G.vib(8); draw(sel); save(); check();
+  }
+  function peers(i) { var R = Math.floor(i / 9), C = i % 9, br = R - R % 3, bc = C - C % 3, out = []; for (var k = 0; k < 9; k++) out.push(R * 9 + k, k * 9 + C, (br + Math.floor(k / 3)) * 9 + bc + k % 3); return out; }
+  function draw(popAt) {
+    var cells = G.$('#grid').children, pv = sel >= 0 ? peers(sel) : [], sv = sel >= 0 ? cur[sel] : 0, left = {};
+    for (var v = 1; v <= 9; v++) left[v] = 9;
+    for (var i = 0; i < 81; i++) {
+      var s = cells[i], val = cur[i];
+      if (val && val === P.sol[i]) left[val]--;
+      s.className = 's ' + (P.puz[i] ? 'given' : 'user') + (pv.indexOf(i) >= 0 ? ' peer' : '') + (sv && val === sv ? ' same' : '') + (i === sel ? ' sel' : '') + (val && val !== P.sol[i] ? ' bad' : '');
+      if (val) s.textContent = val;
+      else if (notes[i]) { var h = '<div class="nt">'; for (v = 1; v <= 9; v++) h += '<i>' + (notes[i] & (1 << v) ? v : '') + '</i>'; s.innerHTML = h + '</div>'; }
+      else s.textContent = '';
+    }
+    if (popAt != null) { var row = Math.floor(popAt / 9), col = popAt % 9; [].forEach.call(cells, function (c, k) { if (cur[k] && completeUnit(k, popAt)) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } }); }
+    G.$$('#pad button').forEach(function (b) { var v = +b.dataset.v; b.classList.toggle('gone', left[v] <= 0); b.querySelector('small').textContent = left[v] > 0 ? left[v] : ''; });
+    G.$('#mk').textContent = 'Mistakes ' + mistakes + ' · Hints ' + hints;
+  }
+  function unitDone(ids) { return ids.every(function (k) { return cur[k] === P.sol[k]; }); }
+  function completeUnit(k, at) {
+    var R = Math.floor(at / 9), C = at % 9, row = [], col = [], box = [], br = R - R % 3, bc = C - C % 3;
+    for (var j = 0; j < 9; j++) { row.push(R * 9 + j); col.push(j * 9 + C); box.push((br + Math.floor(j / 3)) * 9 + bc + j % 3); }
+    return (row.indexOf(k) >= 0 && unitDone(row)) || (col.indexOf(k) >= 0 && unitDone(col)) || (box.indexOf(k) >= 0 && unitDone(box));
+  }
+  function save() { G.save('sudoku_cur', { lv: level, puz: P.puz, sol: P.sol, cur: cur, notes: notes, m: mistakes, h: hints }); }
+  function check() {
+    if (!cur.every(function (v, i) { return v === P.sol[i]; })) return;
+    won = true; G.save('sudoku_cur', null);
+    var st = mistakes === 0 && hints === 0 ? 3 : mistakes + hints <= 3 ? 2 : 1, t = Math.round((Date.now() - t0) / 1000);
+    SAVE.stars[level] = Math.max(SAVE.stars[level] || 0, st); if (level === SAVE.lv && level < MAX) SAVE.lv++; G.save('sudoku', SAVE);
+    G.sfx('win'); G.confetti();
+    setTimeout(function () {
+      var m = G.modal('<div class="center"><div class="stars">' + [1, 2, 3].map(function (i) { return '<i class="' + (i <= st ? '' : 'no') + '" style="animation-delay:' + (i * .15) + 's">⭐</i>'; }).join('') + '</div><h2 style="margin:8px 0">Solved!</h2><p class="mut">' + Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2) + ' · ' + mistakes + ' mistakes</p><p style="font-size:17px">' + G.esc(TONE.line('win')) + '</p><button class="btn pink wide" id="nx">Next ▶</button><div class="gap"></div><button class="btn ghost wide" id="mn">Levels</button></div>', { sticky: true });
+      G.$('#nx', m).onclick = function () { m.close(); start(Math.min(MAX, level + 1)); };
+      G.$('#mn', m).onclick = function () { m.close(); if (gBack) { gBack(); gBack = null; } menu(); };
+    }, 900);
+  }
+  function menu() {
+    var cur0 = SAVE.lv, shown = Math.min(MAX, Math.max(60, Math.ceil(cur0 / 60) * 60));
+    function drawM() {
+      var h = '<p class="mut" style="margin-top:0">Fill every row, column and 3×3 box with 1–9. Levels get harder as you go: Easy → Medium → Hard → Expert.</p><button class="btn pink wide" id="go">▶ Level ' + cur0 + ' · ' + diff(cur0) + '</button><div class="gap"></div><div class="lvgrid">';
+      for (var i = 1; i <= shown; i++) { var st = SAVE.stars[i] || 0; h += '<button class="lv ' + (st ? 'done' : i === cur0 ? 'cur' : '') + '" data-i="' + i + '">' + i + (st ? '<small>' + '★'.repeat(st) + '</small>' : '') + '</button>'; }
+      h += '</div>' + (shown < MAX ? '<div class="gap"></div><button class="btn ghost wide" id="more">Show more</button>' : '');
+      pg.innerHTML = h;
+      G.$('#go').onclick = function () { start(cur0); };
+      G.$$('.lv', pg).forEach(function (b) { b.onclick = function () { var i = +b.dataset.i; start(i); }; });
+      var mo = G.$('#more'); if (mo) mo.onclick = function () { var y = pg.scrollTop; shown = Math.min(MAX, shown + 120); drawM(); pg.scrollTop = y; };
+    }
+    drawM();
+  }
+  var res = G.load('sudoku_cur', null);
+  if (res) start(res.lv, res); else menu();
+  window.__sudoku = { make: make, count: count };
+})();
+</script>
+<script>RB.attach('sudoku', null);</script>
+</body></html>

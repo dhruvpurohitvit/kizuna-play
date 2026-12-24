@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Stargazer</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css"><link rel="stylesheet" href="../css/made.css">
+<style>
+body.mf{background:#02030a!important}
+.mload{background:#02030a}.full{background:#02030a}
+.seg{display:flex;gap:4px;padding:4px;border-radius:24px;background:rgba(255,255,255,.09);margin-bottom:10px}
+.seg button{flex:1;min-width:0;min-height:42px;padding:0 8px;border-radius:20px;color:#fff;font:600 14.5px Figtree,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button.on{background:var(--paper);color:var(--ink)}
+.pl{align-self:flex-start;flex:none;width:92px;text-align:left;color:#fff}.pl i{display:block;height:62px;border-radius:14px;background:#0a0d1c center/cover;border:2px solid transparent}.pl.on i{border-color:var(--gold)}.pl span{display:block;font:600 12.5px/1.2 Figtree,sans-serif;margin-top:5px;padding:0 2px}
+.dock{background:linear-gradient(transparent,rgba(2,3,10,.88) 44%)}
+.pcard .f{font-size:15px;line-height:1.45;margin:9px 0 0}.pcard .s{font-size:12px;line-height:1.4;opacity:.72;margin:9px 0 0}
+.oname{bottom:calc(var(--sab) + 250px)}
+#way{position:fixed;z-index:6;top:calc(var(--sat) + 62px);left:0;right:0;text-align:center;font:600 13px Figtree,sans-serif;color:rgba(255,255,255,.8);pointer-events:none;text-shadow:0 1px 8px #000}
+</style>
+</head><body class="mf">
+<canvas class="full" id="cv" aria-label="Space in three dimensions. Pinch to fly closer."></canvas>
+<div id="way"></div>
+<div class="oname" id="on"></div>
+<div class="dock off" id="dock">
+  <div class="seg" id="seg"></div>
+  <div class="chs" id="places"></div>
+  <div class="tools"><button class="ch" id="b1"></button><button class="ch" id="b2"></button><button class="ch em" id="pic" aria-label="Save a picture"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3.5L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.600"/></svg></button><button class="ch em" id="all" aria-label="See everything"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button></div>
+</div>
+<div class="pcard" id="card"><div class="k" id="k"></div><div class="w" id="w"></div><div class="g" id="g"></div><p class="f" id="f"></p><p class="s" id="s"></p><button class="x" id="x" aria-label="Close">✕</button></div>
+<div class="mload" id="ld"><i></i><p id="lt">Waiting for your eyes to adjust…</p></div>
+<script src="../js/core.js"></script><script src="../js/tone.js"></script><script src="../js/look.js"></script><script src="../data/lw.js"></script><script src="../js/lovewords.js"></script><script src="../js/deepzoom.js"></script><script src="../js/namebg.js"></script><script src="../data/stars.js"></script>
+<script>document.write('<script src="../lib/' + (document.createElement('canvas').getContext('webgl2') ? 'three188/three188' : 'three') + '.min.js"><\/script>');</script>
+<script src="../js/stargazer.js"></script>
+</body></html>

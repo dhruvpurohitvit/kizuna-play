@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Name Puzzles</title>
+<link rel="stylesheet" href="common.css">
+<script src="../gift.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/rulebook.js"></script>
+<script src="../js/look.js"></script>
+<script src="kpbridge.js"></script>
+<script src="profile.js"></script>
+<style>
+  html,body{overflow:hidden}
+  body{background:radial-gradient(120% 70% at 50% 0%,var(--olive2),var(--olive4) 75%);color:var(--cream)}
+  .scr{position:fixed;inset:0;overflow:auto;display:none;padding:calc(var(--sat) + 66px) 14px calc(var(--sab) + 24px)}
+  .scr.on{display:block}
+  h1{margin:0;font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.05}
+  .lede{font-family:var(--hand);font-size:22px;color:var(--yellow);margin:2px 0 16px}
+  .card{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:18px 16px;border-radius:22px;margin-bottom:12px;background:rgba(var(--cream-rgb),.1);box-shadow:inset 0 0 0 1.5px rgba(var(--cream-rgb),.18)}
+  .card i{font-style:normal;font-size:42px}
+  .card b{display:block;font-family:var(--serif);font-weight:400;font-size:22px}
+  .card span{font-size:13px;opacity:.85}
+  /* word search */
+  #ws{display:grid;gap:3px;margin:8px auto;touch-action:none;max-width:420px}
+  #ws div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(13px,4.2vw,19px);border-radius:8px;background:rgba(var(--cream-rgb),.92);color:var(--ink);transition:background .15s,transform .15s}
+  #ws div.sel{background:var(--yellow);transform:scale(1.08)}
+  .words{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+  .words span{padding:5px 10px;border-radius:99px;background:rgba(var(--cream-rgb),.14);font-weight:800;font-size:13px;letter-spacing:.06em}
+  .words span.got{text-decoration:line-through;opacity:.5}
+  /* scramble */
+  .clue{font-family:var(--hand);font-size:28px;color:var(--yellow);text-align:center;margin:18px 0 10px;line-height:1.15}
+  .slots,.tiles{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+  .slots span{width:40px;height:48px;border-radius:10px;border:2px dashed rgba(var(--cream-rgb),.4);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px}
+  .slots span.f{border-style:solid;background:rgba(var(--cream-rgb),.15)}
+  .tiles button{width:44px;height:52px;border-radius:12px;background:var(--cream);color:var(--ink);font-weight:800;font-size:22px;box-shadow:0 3px 0 var(--gold-dark)}
+  .tiles button.used{opacity:.2;pointer-events:none}
+  .slots.ok span{background:#5ac87a;border-color:#5ac87a}
+  .slots.bad{animation:shake .4s}
+  @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  /* slider */
+  #sl{position:relative;margin:10px auto;width:min(92vw,420px);aspect-ratio:1;border-radius:16px;overflow:hidden;background:rgba(0,0,0,.25);touch-action:none}
+  #sl .t{position:absolute;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);transition:left .14s ease,top .14s ease}
+  .done{text-align:center;margin-top:14px}
+  .done .hand{font-size:26px;color:var(--yellow);line-height:1.15}
+  .meta{text-align:center;font-size:13px;opacity:.8;margin:4px 0 0}
+</style>
+</head>
+<body>
+<section class="scr on" id="hub"></section>
+<section class="scr" id="g1"></section>
+<section class="scr" id="g2"></section>
+<section class="scr" id="g3"></section>
+<script src="common.js"></script>
+<script>document.write('<script src="js/' + (KP.partner ? 'words_her' : 'words_fam') + '.js"><\/script>')</script>
+<script src="kpwords.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var P = S.P;
+  var D = S.load('mfh_puzzles', {}); D.solved = D.solved || 0; D.ws = D.ws || 0; D.sc = D.sc || 0; D.sl = D.sl || 0; function save() { S.save('mfh_puzzles', D); }
+  function up(w) { return String(w || '').toUpperCase().replace(/[^A-Z]/g, ''); }
+  var pack = P.pack || 'mom';
+  var CLUES = {
+    mom: [['HOME', 'Wherever you are, it\'s ___'], ['HUG', 'Fixes nearly everything'], ['CHAI', 'Always better when you make it'], ['HERO', 'No cape needed'], ['LULLABY', 'You sang me to sleep with one'], ['KITCHEN', 'Where the magic happens'], ['BLESSING', 'What you are to me'], ['SMILE', 'Lights up the whole house'], ['STRONG', 'The ___est person I know'], ['WISE', 'Always right, eventually'], ['PATIENCE', 'You had endless amounts of it with me'], ['QUEEN', 'Of the house, obviously']],
+    dad: [['HERO', 'The first one I ever had'], ['JOKES', 'Terrible ones, and I love them'], ['ROCK', 'What you are for me'], ['ADVICE', 'Free, constant, usually right'], ['TOOLS', 'You can fix anything with them'], ['DRIVES', 'Long ones, with your music on'], ['PROUD', 'How you make me feel'], ['STRONG', 'In every way that counts'], ['LAUGH', 'Your best sound'], ['HOME', 'Wherever you are, it\'s ___'], ['CHAMPION', 'Of terrible puns'], ['SHOULDERS', 'I saw the world from up there first']],
+    big: [['BACKUP', 'You always had mine'], ['ADVICE', 'You give the best'], ['SECRETS', 'You kept all of mine'], ['HERO', 'I copied everything you did'], ['TEAM', 'Us two, always'], ['JOKES', 'Only we get them'], ['PROTECT', 'What you always did for me'], ['ROLEMODEL', 'What you are to me (one word here)'], ['LAUGH', 'We do it too loudly'], ['BEST', 'The ___ {rel} there is'], ['TRUST', 'I give you all of it'], ['GUIDE', 'You went first, so I could follow']],
+    little: [['BUDDY', 'My forever ___'], ['GIGGLE', 'Your laugh, in its smallest size'], ['CHAOS', 'You bring it, and I love it'], ['SNACKS', 'You always steal mine'], ['TEAM', 'Us two, always'], ['BRAVE', 'Braver than you think'], ['SMART', 'Smarter than me (don\'t tell anyone)'], ['PRANKS', 'You planned them, I got blamed'], ['STAR', 'What you are'], ['PROUD', 'How you make me feel'], ['SUNSHINE', 'You, most days'], ['PARTNER', 'In crime, obviously']]
+  };
+  CLUES.partner = [['HEART', 'What you stole, fair and square'], ['FOREVER', 'How long I plan to stay'], ['SUNSHINE', 'What you are on a grey day'], ['CUDDLE', 'Best way to end a long day'], ['SMILE', 'My favourite thing to look at'], ['TOGETHER', 'Better than apart'], ['DATE', 'The next one is on me'], ['DREAM', 'You, but asleep'], ['STARS', 'Not as bright as you'], ['HOME', 'Wherever you are']];
+  CLUES.fun = [['GALAXY', 'A city of a billion stars'], ['PUZZLE', 'You are solving one right now'], ['RAINBOW', 'Seven colours after rain'], ['VOLCANO', 'A mountain with a temper'], ['PENGUIN', 'Wears a tuxedo all day'], ['COMPASS', 'Always knows north'], ['LANTERN', 'Light you can carry'], ['ORIGAMI', 'Art made by folding paper'], ['THUNDER', 'The sound after lightning'], ['OCTOPUS', 'Eight arms, three hearts'], ['COMET', 'A space snowball with a tail'], ['CACTUS', 'Never needs a drink']];
+  if (window.KP) pack = KP.partner ? 'partner' : KP.family ? pack : 'fun';
+  var LIST = CLUES[pack] || CLUES.mom;
+  var personal = [];
+  var nk = up(P.nick), hn = up((P.her || '').split(' ')[0]), fl = up(S.t('{flower}')), an = up(S.t('{animal}')), an2 = up(S.t('{animal2}')), gv = up((P.his || '').split(' ')[0]);
+  if (nk.length >= 2 && nk.length <= 9 && (!window.KP || KP.family || KP.partner)) personal.push([nk, 'What I call you']);
+  if (hn.length >= 3 && hn.length <= 9 && hn !== nk && (!window.KP || KP.named)) personal.push([hn, 'Your name, all mixed up']);
+  if (fl.length >= 3 && fl.length <= 9) personal.push([fl, 'Your favourite flower']);
+  if (an.length >= 3 && an.length <= 9) personal.push([an, 'Your favourite animal']);
+  if (gv.length >= 3 && gv.length <= 9 && (!window.KP || KP.named)) personal.push([gv, 'The one who made this for you']);
+  var ALLC = personal.concat(LIST);
+  var EXTRA = window.KP && !KP.partner && !KP.family ? ['HAPPY', 'KIND', 'BRAVE', 'SMART', 'FUN'] : ['LOVE', 'TOGETHER', 'THANKS', 'KIND', 'HAPPY'];
+
+  var backs = [];
+  function show(id) { document.querySelectorAll('.scr').forEach(function (s) { s.classList.toggle('on', s.id === id); }); }
+  function enter(id) { show(id); backs.push(S.pushBack(function () { backs.pop(); hub(); })); }
+  function solvedOne(kind) { D.solved++; D[kind]++; save(); S.chime(0, 7, 0.08); S.vibrate([20, 30, 20]); }
+  function doneLine() { return D.solved % 4 === 0 ? WORDS.ending() : WORDS.praise(); }
+
+  /* ---------- hub ---------- */
+  function hub() {
+    show('hub');
+    $('hub').innerHTML = '<h1>Name Puzzles</h1><p class="lede">' + S.te(window.KP && !KP.named ? 'word games, just for fun' : 'built from you, {nick}') + '</p>' +
+      '<button class="card" data-g="1"><i>🔍</i><div><b>Word search</b><span>Hidden words about you, and the things you love · ' + D.ws + ' solved</span></div></button>' +
+      '<button class="card" data-g="2"><i>🔤</i><div><b>Unscramble</b><span>' + S.te(window.KP && !KP.named ? 'Little clues to crack' : 'Little clues, from {his} to {nick}') + ' · ' + D.sc + ' solved</span></div></button>' +
+      '<button class="card" data-g="3"><i>🧩</i><div><b>Sliding picture</b><span>Slide the tiles back into place · ' + D.sl + ' solved</span></div></button>' +
+      '<p class="meta">' + D.solved + ' puzzles solved in all</p>';
+    $('hub').querySelectorAll('.card').forEach(function (b) { b.onclick = function () { S.pop(); var g = b.dataset.g; if (g === '1') wordSearch(); else if (g === '2') scramble(); else slider(); }; });
+  }
+
+  /* ---------- word search ---------- */
+  function wordSearch() {
+    if (!backs.length) enter('g1'); else show('g1');
+    var N = D.ws < 3 ? 8 : 10, pool = S.shuffle(ALLC.map(function (c) { return c[0]; }).concat(EXTRA)).filter(function (w, i, a) { return w.length <= N && a.indexOf(w) === i; });
+    var words = [];
+    personal.slice(0, 2).forEach(function (c) { if (c[0].length <= N && words.indexOf(c[0]) < 0) words.push(c[0]); });
+    pool.forEach(function (w) { if (words.length < (N === 8 ? 6 : 8) && words.indexOf(w) < 0) words.push(w); });
+    var G = [], placed = [], dirs = D.ws < 2 ? [[0, 1], [1, 0]] : [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [1, -1]];
+    for (var r = 0; r < N; r++) { G.push([]); for (var c = 0; c < N; c++) G[r].push(''); }
+    words.forEach(function (w) {
+      for (var t = 0; t < 300; t++) {
+        var d = dirs[(Math.random() * dirs.length) | 0], r0 = (Math.random() * N) | 0, c0 = (Math.random() * N) | 0, ok = true;
+        for (var k = 0; k < w.length; k++) { var rr = r0 + d[0] * k, cc = c0 + d[1] * k; if (rr < 0 || cc < 0 || rr >= N || cc >= N || (G[rr][cc] && G[rr][cc] !== w[k])) { ok = false; break; } }
+        if (!ok) continue;
+        for (k = 0; k < w.length; k++) G[r0 + d[0] * k][c0 + d[1] * k] = w[k];
+        placed.push({ w: w, r: r0, c: c0, d: d, got: false }); break;
+      }
+    });
+    var AB = 'ABCDEFGHIJKLMNOPRSTUVWY';
+    for (r = 0; r < N; r++) for (c = 0; c < N; c++) if (!G[r][c]) G[r][c] = AB[(Math.random() * AB.length) | 0];
+    var cols = ['#ff8aa8', '#8ad0ff', '#a8e88a', '#ffd06a', '#c8a0ff', '#ffa86a', '#6ae0d0', '#ff9ad8'];
+    $('g1').innerHTML = '<h1>Word search</h1><p class="lede">Drag across a word to circle it</p><div id="ws" style="grid-template-columns:repeat(' + N + ',1fr)"></div><div class="words" id="wl"></div><div id="wd"></div>';
+    var ws = $('ws'), cells = [];
+    for (r = 0; r < N; r++) for (c = 0; c < N; c++) { var e = document.createElement('div'); e.textContent = G[r][c]; e.dataset.r = r; e.dataset.c = c; ws.appendChild(e); cells.push(e); }
+    function wl() { $('wl').innerHTML = placed.map(function (p) { return '<span class="' + (p.got ? 'got' : '') + '">' + p.w + '</span>'; }).join(''); }
+    wl();
+    var start = null, path = [];
+    function cellAt(e) { var el = document.elementFromPoint(e.clientX, e.clientY); return el && el.parentNode === ws ? [+el.dataset.r, +el.dataset.c] : null; }
+    function line(a, b) { var dr = b[0] - a[0], dc = b[1] - a[1], n = Math.max(Math.abs(dr), Math.abs(dc)); if (dr && dc && Math.abs(dr) !== Math.abs(dc)) return [a]; var sr = Math.sign(dr), sc = Math.sign(dc), out = []; for (var i = 0; i <= n; i++) out.push([a[0] + sr * i, a[1] + sc * i]); return out; }
+    function paintSel() { cells.forEach(function (e) { e.classList.remove('sel'); }); path.forEach(function (p) { cells[p[0] * N + p[1]].classList.add('sel'); }); }
+    ws.onpointerdown = function (e) { var a = cellAt(e); if (!a) return; start = a; path = [a]; paintSel(); S.pop(); };
+    ws.onpointermove = function (e) { if (!start) return; var b = cellAt(e); if (!b) return; var p = line(start, b); if (p.length !== path.length) { path = p; paintSel(); S.tone(500 + path.length * 40, 0.04, 'sine', 0.08); } };
+    window.onpointerup = function () {
+      if (!start) return; var s = path.map(function (p) { return G[p[0]][p[1]]; }).join(''), rs = s.split('').reverse().join('');
+      var hit = placed.filter(function (p) { return !p.got && (p.w === s || p.w === rs) && path.length === p.w.length; })[0];
+      if (hit) { hit.got = true; var col = cols[placed.indexOf(hit) % cols.length]; path.forEach(function (p) { var el = cells[p[0] * N + p[1]]; el.style.background = col; }); S.chime(2, 4, 0.05); S.vibrate(15); wl();
+        if (placed.every(function (p) { return p.got; })) { solvedOne('ws'); $('wd').innerHTML = '<div class="done"><p class="hand">' + S.esc(doneLine()) + '</p><div class="row"><button class="btn" id="wn">Next puzzle</button></div></div>'; $('wn').onclick = function () { S.pop(); wordSearch(); }; } }
+      start = null; path = []; paintSel();
+    };
+  }
+
+  /* ---------- scramble ---------- */
+  var scOrder = null;
+  function scramble() {
+    if (!backs.length) enter('g2'); else show('g2');
+    if (!scOrder || !scOrder.length) scOrder = personal.slice().concat(S.shuffle(LIST.slice()));
+    var item = scOrder.shift(), w = item[0], letters;
+    do { letters = S.shuffle(w.split('')); } while (letters.join('') === w && w.length > 1);
+    var picked = [];
+    $('g2').innerHTML = '<h1>Unscramble</h1><p class="lede">' + S.te((window.KP && !KP.named ? 'a clue' : 'a clue from {his}')) + '</p><div class="clue">' + S.te(item[1]) + '</div><div class="slots" id="sl2"></div><div class="tiles" id="tl"></div><div class="row"><button class="btn ghost small" id="clr">Clear</button><button class="btn ghost small" id="hint">Hint</button><button class="btn ghost small" id="skip">Skip</button></div><div id="sd"></div>';
+    function draw() {
+      $('sl2').innerHTML = w.split('').map(function (ch, i) { return '<span class="' + (picked[i] != null ? 'f' : '') + '">' + (picked[i] != null ? letters[picked[i]] : '') + '</span>'; }).join('');
+      $('tl').innerHTML = letters.map(function (l, i) { return '<button data-i="' + i + '" class="' + (picked.indexOf(i) >= 0 ? 'used' : '') + '">' + l + '</button>'; }).join('');
+      $('tl').querySelectorAll('button').forEach(function (b) { b.onclick = function () { picked.push(+b.dataset.i); S.note(picked.length + 1, 0.15, 0.2); draw(); check(); }; });
+    }
+    function check() {
+      if (picked.length < w.length) return;
+      var guess = picked.map(function (i) { return letters[i]; }).join('');
+      if (guess === w) { $('sl2').classList.add('ok'); solvedOne('sc'); $('sd').innerHTML = '<div class="done"><p class="hand">' + S.esc(doneLine()) + '</p><div class="row"><button class="btn" id="sn">Next word</button></div></div>'; $('sn').onclick = function () { S.pop(); scramble(); }; S.say(S.t(item[1]).replace('___', w.toLowerCase()), 'him'); }
+      else { $('sl2').classList.remove('bad'); void $('sl2').offsetWidth; $('sl2').classList.add('bad'); S.thud(); setTimeout(function () { picked = []; draw(); }, 450); }
+    }
+    $('clr').onclick = function () { S.pop(); picked = []; draw(); };
+    $('hint').onclick = function () { S.pop(); var n = 0; while (n < picked.length && letters[picked[n]] === w[n]) n++; picked = picked.slice(0, n); for (var i = 0; i < letters.length; i++) if (picked.indexOf(i) < 0 && letters[i] === w[n]) { picked.push(i); break; } draw(); check(); };
+    $('skip').onclick = function () { S.pop(); scOrder.push(item); scramble(); };
+    draw();
+  }
+
+  /* ---------- sliding picture ---------- */
+  function art(size) {
+    var c = document.createElement('canvas'); c.width = c.height = size; var x = c.getContext('2d'), C = S.C || {};
+    var g = x.createLinearGradient(0, 0, size, size); g.addColorStop(0, C.pink || '#e0607e'); g.addColorStop(0.5, C.yellow || '#f6c1cb'); g.addColorStop(1, C.olive || '#5c7155'); x.fillStyle = g; x.fillRect(0, 0, size, size);
+    var seed = D.sl * 7 + 3; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    for (var i = 0; i < 26; i++) { var px = rnd() * size, py = rnd() * size, r = size * (0.03 + rnd() * 0.06); x.fillStyle = 'rgba(255,255,255,' + (0.15 + rnd() * 0.3) + ')'; for (var k = 0; k < 5; k++) { var a = k / 5 * 6.283; x.beginPath(); x.ellipse(px + Math.cos(a) * r, py + Math.sin(a) * r, r * 0.7, r * 0.45, a, 0, 7); x.fill(); } x.fillStyle = 'rgba(255,230,120,.8)'; x.beginPath(); x.arc(px, py, r * 0.35, 0, 7); x.fill(); }
+    x.fillStyle = 'rgba(0,0,0,.18)'; x.beginPath(); x.arc(size / 2, size / 2, size * 0.36, 0, 7); x.fill();
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
+    var name = P.nick || P.her || 'You'; x.font = '700 ' + Math.min(size * 0.24, size * 1.3 / Math.max(3, name.length)) + 'px Caveat, cursive'; x.fillText(name, size / 2, size * 0.45);
+    x.font = '800 ' + (size * 0.05) + 'px Figtree, sans-serif'; x.fillText(S.t('FROM {his}').toUpperCase(), size / 2, size * 0.62);
+    x.font = (size * 0.1) + 'px serif'; x.fillText(['💛', '🌸', '⭐', '☕', '🌙'][D.sl % 5], size / 2, size * 0.75);
+    return c.toDataURL();
+  }
+  function slider() {
+    if (!backs.length) enter('g3'); else show('g3');
+    var N = D.sl < 2 ? 3 : 4, moves = 0;
+    $('g3').innerHTML = '<h1>Sliding picture</h1><p class="lede">' + (N === 3 ? '3 × 3, a warm-up' : '4 × 4, the real thing') + '</p><div id="sl"></div><p class="meta" id="mv">0 moves</p><div class="row"><button class="btn ghost small" id="peek">Peek</button><button class="btn ghost small" id="re">Shuffle again</button></div><div id="ld"></div>';
+    var go = function () {
+      var url = art(600), box = $('sl'), pos = [], i, tiles = [];
+      for (i = 0; i < N * N; i++) pos.push(i);
+      var blank = N * N - 1, last = -1;
+      for (i = 0; i < N * N * 30; i++) { var b = pos.indexOf(blank), br = (b / N) | 0, bc = b % N, nb = []; if (br > 0) nb.push(b - N); if (br < N - 1) nb.push(b + N); if (bc > 0) nb.push(b - 1); if (bc < N - 1) nb.push(b + 1); nb = nb.filter(function (q) { return q !== last; }); var q = nb[(Math.random() * nb.length) | 0]; pos[b] = pos[q]; pos[q] = blank; last = b; }
+      if (pos.every(function (v, k) { return v === k; })) { var t0 = pos[0]; pos[0] = pos[1]; pos[1] = t0; var t1 = pos[N]; pos[N] = pos[N + 1]; pos[N + 1] = t1; }
+      box.innerHTML = '';
+      for (i = 0; i < N * N; i++) { if (i === blank) { tiles.push(null); continue; } var t = document.createElement('div'); t.className = 't'; t.style.width = t.style.height = (100 / N) + '%'; t.style.backgroundImage = 'url(' + url + ')'; t.style.backgroundSize = (N * 100) + '% ' + (N * 100) + '%'; t.style.backgroundPosition = ((i % N) / (N - 1) * 100) + '% ' + (((i / N) | 0) / (N - 1) * 100) + '%'; t.dataset.i = i; box.appendChild(t); tiles.push(t); }
+      function place() { pos.forEach(function (v, k) { var t = tiles[v]; if (!t) return; t.style.left = (k % N) * (100 / N) + '%'; t.style.top = ((k / N) | 0) * (100 / N) + '%'; }); }
+      place();
+      box.onpointerdown = function (e) {
+        var el = e.target.closest('.t'); if (!el) return; var v = +el.dataset.i, k = pos.indexOf(v), b = pos.indexOf(blank);
+        var kr = (k / N) | 0, kc = k % N, brr = (b / N) | 0, bcc = b % N;
+        if (kr === brr || kc === bcc) {
+          var step = kr === brr ? (kc < bcc ? -1 : 1) : (kr < brr ? -N : N), cur = b;
+          while (cur !== k) { var nx = cur + step; pos[cur] = pos[nx]; pos[nx] = blank; cur = nx; }
+          moves++; $('mv').textContent = moves + ' moves'; S.tone(380 + Math.random() * 60, 0.05, 'triangle', 0.12); place();
+          if (pos.every(function (vv, kk) { return vv === kk; })) {
+            var bt = document.createElement('div'); bt.className = 't'; bt.style.width = bt.style.height = (100 / N) + '%'; bt.style.backgroundImage = 'url(' + url + ')'; bt.style.backgroundSize = (N * 100) + '% ' + (N * 100) + '%'; bt.style.backgroundPosition = '100% 100%'; bt.style.left = bt.style.top = ((N - 1) * 100 / N) + '%'; box.appendChild(bt);
+            box.onpointerdown = null; solvedOne('sl');
+            $('ld').innerHTML = '<div class="done"><p class="hand">' + S.esc(doneLine()) + '</p><p class="meta">Solved in ' + moves + ' moves</p><div class="row"><button class="btn" id="ln">Next picture</button></div></div>'; $('ln').onclick = function () { S.pop(); slider(); };
+          }
+        } else S.thud();
+      };
+      $('peek').onclick = function () { S.pop(); var o = document.createElement('div'); o.style.cssText = 'position:absolute;inset:0;background:url(' + url + ') center/cover;z-index:3;transition:opacity .3s'; box.appendChild(o); setTimeout(function () { o.style.opacity = 0; setTimeout(function () { o.remove(); }, 320); }, 1400); };
+      $('re').onclick = function () { S.pop(); slider(); };
+    };
+    if (document.fonts && document.fonts.load) document.fonts.load('700 40px Caveat').then(go, go); else go();
+  }
+
+  S.homeButton().addEventListener('click', function () { if (backs.length) { window.kpBack(); return; } location.href = '../home.html'; });
+  S.onBackFallback = function () { location.href = '../home.html'; return true; };
+  hub();
+  window.__puz = { D: D, ALLC: ALLC };
+})();
+</script>
+<script>RB.attach('namepuz', null, {float:1,top:'calc(var(--sat,0px) + 66px)'});</script>
+</body>
+</html>

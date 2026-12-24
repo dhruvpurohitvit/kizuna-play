@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Solitaire Club</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css">
+<style>
+body{background:#0c1f2a}
+.felt{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 20%,#1f5a55 0%,#123a3c 45%,#0a1f26 100%)}
+.felt::after{content:'';position:absolute;inset:0;background:radial-gradient(transparent 55%,rgba(0,0,0,.45));pointer-events:none}
+#board{position:fixed;left:0;right:0;top:calc(var(--sat) + 60px);bottom:calc(var(--sab) + 64px);touch-action:none}
+.slot{position:absolute;border-radius:9%/6.5%;border:2px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.03)}
+.slot.f::after{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.18);font-size:150%;font-weight:800}
+.c{position:absolute;left:0;top:0;border-radius:9%/6.5%;background:#fffdf8;box-shadow:0 1px 2px rgba(0,0,0,.35),0 3px 8px -3px rgba(0,0,0,.4);
+  transition:transform .24s var(--ease),box-shadow .2s,filter .2s;will-change:transform;overflow:hidden;color:#1d1d2b;font-family:Figtree;contain:layout style}
+.c.red{color:#d8264f}
+.c .ix{position:absolute;left:5%;top:1%;font-weight:900;line-height:1;letter-spacing:-1.5px;white-space:nowrap;font-family:Fredoka,Figtree,sans-serif}
+.c .ix i{font-style:normal;font-weight:400;margin-left:1px;font-size:.8em;letter-spacing:0}
+.c .ctr{opacity:.92}
+#board.four .c.s2{color:#1f6fd8}#board.four .c.s3{color:#1b8a4b}#board.four .c.s2 .face{background:linear-gradient(160deg,#4fa3ff,#1f5fc8)!important}#board.four .c.s3 .face{background:linear-gradient(160deg,#3fcf7f,#167a42)!important}
+.c.tgt{outline:4px solid #ffd34d;outline-offset:1px;box-shadow:0 0 22px 8px rgba(255,211,77,.8)!important;filter:brightness(1.06)}.slot.tgt{border-color:#ffd34d;background:rgba(255,211,77,.18);box-shadow:0 0 18px 2px rgba(255,211,77,.5)}
+.c .ctr{position:absolute;left:0;right:0;bottom:6%;text-align:center;line-height:1}
+.c .face{position:absolute;left:14%;right:14%;bottom:7%;top:40%;border-radius:8%;display:grid;place-items:center;font-family:"Young Serif",serif;color:#fff}
+.c.back{background:linear-gradient(135deg,#6a4cff,#b14cff);}
+.c.back::before{content:'';position:absolute;inset:6%;border-radius:8%/6%;border:1.5px solid rgba(255,255,255,.45);
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 4px,transparent 4px 9px),repeating-linear-gradient(-45deg,rgba(255,255,255,.08) 0 4px,transparent 4px 9px)}
+.c.back>*{display:none}
+.c.drag{transition:none;z-index:500!important;box-shadow:0 14px 26px -6px rgba(0,0,0,.6);filter:brightness(1.03)}
+.c.hint{animation:hint .9s ease-in-out 2}
+@keyframes hint{50%{filter:brightness(1.25) drop-shadow(0 0 10px #ffd35c)}}
+.c.blocked{filter:brightness(.72)}
+.c.free{cursor:pointer}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(var(--sab) + 10px);display:flex;gap:8px;justify-content:center;z-index:30;background:linear-gradient(rgba(10,31,38,0),#0a1f26 40%)}
+.dock .btn{flex:1;max-width:120px;min-height:46px;font-size:14px;padding:0 8px}
+.info{position:fixed;z-index:25;right:12px;top:calc(var(--sat) + 62px);font-size:12px;font-weight:700;color:rgba(255,255,255,.6);pointer-events:none}
+.menu .tile{min-height:120px}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;padding:9px;border-radius:10px;font-weight:700;font-size:14px}
+.seg button.on{background:var(--a)}
+</style>
+</head><body>
+<div class="felt"></div>
+<div id="menu"></div>
+<div id="game" class="hidden"><div id="board"></div><div class="info" id="info"></div>
+<div class="dock"><button class="btn ghost" id="undo">↶ Undo</button><button class="btn ghost" id="hint">💡 Hint</button><button class="btn ghost" id="restart">↻ Restart</button></div></div>
+<script src="../js/core.js"></script>
+<script src="../js/rulebook.js"></script>
+<script src="../js/tone.js"></script>
+<script>
+(function () {
+  var SUITS = ['♠', '♥', '♦', '♣'], RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  var SAVE = G.load('cards', { lv: { klondike: 1, freecell: 1, spider: 1, summit: 1 }, stars: {}, draw: 1, spiderSuits: 1 });
+  var GAMES = {
+    klondike: { n: 'Klondike', d: 'The classic. Build down, alternate colours.', em: '🂡', cls: 'g1' },
+    freecell: { n: 'FreeCell', d: 'Every deal is solvable. Pure skill.', em: '🗃️', cls: 'g4' },
+    spider: { n: 'Spider', d: 'Build full suits from King to Ace.', em: '🕷️', cls: 'g6' },
+    summit: { n: 'Summit', d: 'Clear the peaks, one up or one down.', em: '⛰️', cls: 'g3' }
+  };
+  var MAXLV = 1000;
+  var bar = G.bar('Solitaire Club', { home: '../home.html' });
+
+  /* ================= menu ================= */
+  var menuBack = null;
+  function menu() {
+    G.$('#game').classList.add('hidden'); G.$('#menu').classList.remove('hidden');
+    bar.querySelector('h1').textContent = 'Solitaire Club';
+    var m = G.$('#menu');
+    m.innerHTML = '<main class="page menu"><p class="mut" style="margin-top:0">' + G.esc(TONE.line('hello', 2)) + '</p><div class="tiles">' +
+      Object.keys(GAMES).map(function (k) { var g = GAMES[k]; return '<button class="tile ' + g.cls + '" data-k="' + k + '"><span class="em">' + g.em + '</span><b>' + g.n + '</b><span>Level ' + SAVE.lv[k] + ' / ' + MAXLV + '</span></button>'; }).join('') +
+      '</div><div class="gap2"></div><div class="card small mut">' + Object.keys(GAMES).map(function (k) { return '<b>' + GAMES[k].n + '</b>: ' + GAMES[k].d; }).join('<br>') + '</div></main>';
+    G.$$('.tile', m).forEach(function (b) { b.onclick = function () { G.sfx('tap'); levels(b.dataset.k); }; });
+  }
+  function levels(k) {
+    var m = G.$('#menu'), cur = SAVE.lv[k], shown = Math.min(MAXLV, Math.max(50, Math.ceil(cur / 50) * 50));
+    bar.querySelector('h1').textContent = GAMES[k].n;
+    if (menuBack) menuBack(); menuBack = G.pushBack(function () { menuBack = null; menu(); });
+    function draw() {
+      var h = '<main class="page">';
+      if (k === 'klondike') h += '<div class="seg" id="dr"><button data-d="1" class="' + (SAVE.draw === 1 ? 'on' : '') + '">Draw 1</button><button data-d="3" class="' + (SAVE.draw === 3 ? 'on' : '') + '">Draw 3</button></div><div class="gap"></div>';
+      if (k === 'spider') h += '<div class="seg" id="ss"><button data-s="1" class="' + (SAVE.spiderSuits === 1 ? 'on' : '') + '">1 suit</button><button data-s="2" class="' + (SAVE.spiderSuits === 2 ? 'on' : '') + '">2 suits</button><button data-s="4" class="' + (SAVE.spiderSuits === 4 ? 'on' : '') + '">4 suits</button></div><div class="gap"></div>';
+      h += '<div class="seg" id="cs"><button data-f="0" class="' + (SAVE.four ? '' : 'on') + '">♠ ♥ Classic</button><button data-f="1" class="' + (SAVE.four ? 'on' : '') + '"><span style="color:#7cc0ff">♦</span> <span style="color:#5fe09a">♣</span> 4 colours</button></div><div class="gap"></div>';
+      h += '<button class="btn pink wide" id="cont">▶ Play level ' + cur + '</button><div class="gap"></div><div class="lvgrid">';
+      for (var i = 1; i <= shown; i++) {
+        var st = SAVE.stars[k + i] || 0;
+        h += '<button class="lv ' + (i < cur || st ? 'done' : i === cur ? 'cur' : '') + '" data-i="' + i + '">' + i + (st ? '<small>' + '★'.repeat(st) + '</small>' : '') + '</button>';
+      }
+      h += '</div>' + (shown < MAXLV ? '<div class="gap"></div><button class="btn ghost wide" id="more">Show more levels</button>' : '') + '</main>';
+      m.innerHTML = h;
+      G.$('#cont', m).onclick = function () { start(k, cur); };
+      G.$$('.lv', m).forEach(function (b) { b.onclick = function () { var i = +b.dataset.i; start(k, i); }; });
+      var mo = G.$('#more', m); if (mo) mo.onclick = function () { shown = Math.min(MAXLV, shown + 100); var y = m.firstChild.scrollTop; draw(); m.firstChild.scrollTop = y; };
+      G.$$('#dr button', m).forEach(function (b) { b.onclick = function () { SAVE.draw = +b.dataset.d; G.save('cards', SAVE); draw(); }; });
+      G.$$('#cs button', m).forEach(function (b) { b.onclick = function () { SAVE.four = b.dataset.f === '1'; G.save('cards', SAVE); draw(); }; });
+      G.$$('#ss button', m).forEach(function (b) { b.onclick = function () { SAVE.spiderSuits = +b.dataset.s; G.save('cards', SAVE); draw(); }; });
+    }
+    draw();
+  }
+
+  /* ================= engine ================= */
+  var board = G.$('#board'), piles = [], cards = [], game = null, level = 1, rules = null, undoStack = [], moves = 0, cw = 50, ch = 70, gBack = null, won = false, t0 = 0;
+  function mkCard(suit, rank, id) {
+    var red = suit === 1 || suit === 2, el = document.createElement('div');
+    el.className = 'c s' + suit + (red ? ' red' : '');
+    var face = rank >= 10 ? '<div class="face" style="background:' + (red ? 'linear-gradient(160deg,#ff6b8f,#c81d4b)' : 'linear-gradient(160deg,#5c6cff,#2a2f7a)') + '">' + ['J', 'Q', 'K'][rank - 10] + '<span style="position:absolute;top:6%;right:10%;font-size:.5em">' + ['⚔', '♛', '♚'][rank - 10] + '</span></div>' : '<div class="ctr">' + SUITS[suit] + '</div>';
+    el.innerHTML = '<div class="ix">' + RANKS[rank] + '<i>' + SUITS[suit] + '</i></div>' + face;
+    var c = { id: id, suit: suit, rank: rank, red: red, up: false, el: el, pile: null };
+    el._c = c; board.appendChild(el);
+    return c;
+  }
+  function deck(nDecks, suitSet) {
+    var out = [], id = 0;
+    for (var d = 0; d < nDecks; d++) for (var s = 0; s < 4; s++) for (var r = 0; r < 13; r++) out.push({ suit: suitSet ? suitSet[s % suitSet.length] : s, rank: r, id: id++ });
+    return out;
+  }
+  function pile(type, x, y, opt) {
+    var p = { type: type, x: x, y: y, cards: [], fan: (opt && opt.fan) || 0, i: piles.length, label: (opt && opt.label) || '' };
+    if (!(opt && opt.noslot)) { p.slot = G.h('<div class="slot ' + (type === 'found' ? 'f' : '') + '" data-l="' + p.label + '"></div>'); board.appendChild(p.slot); }
+    piles.push(p); return p;
+  }
+  function sizeSlots() {
+    piles.forEach(function (p) { if (p.slot) { p.slot.style.width = cw + 'px'; p.slot.style.height = ch + 'px'; p.slot.style.left = p.x + 'px'; p.slot.style.top = p.y + 'px'; p.slot.style.fontSize = (cw * 0.32) + 'px'; } });
+  }
+  function styleCard(c) {
+    var e = c.el; e.style.width = cw + 'px'; e.style.height = ch + 'px';
+    var ix = e.firstChild; ix.style.fontSize = (cw * (c.rank === 9 ? 0.44 : 0.52)) + 'px';
+    var ctr = e.querySelector('.ctr'); if (ctr) ctr.style.fontSize = (cw * 0.62) + 'px';
+    var f = e.querySelector('.face'); if (f) f.style.fontSize = (cw * 0.38) + 'px';
+  }
+  /* where each card sits; tall tableau columns squeeze to fit the screen */
+  function layout(skipAnim) {
+    var H = board.clientHeight;
+    piles.forEach(function (p) {
+      var downGap = ch * 0.13, upGap = p.fan ? ch * p.fan : 0, n = p.cards.length;
+      if (p.type === 'tab' && n > 1) {
+        var need = 0; for (var i = 0; i < n - 1; i++) need += p.cards[i].up ? upGap : downGap;
+        var room = H - p.y - ch - 4;
+        if (need > room && need > 0) { var k = room / need; downGap *= k; upGap *= k; }
+      }
+      var y = p.y, x = p.x;
+      p.cards.forEach(function (c, i) {
+        var dx = 0;
+        if (p.type === 'waste' && p.spread) { var vis = Math.min(p.spread, n); var j = i - (n - vis); if (j > 0) dx = j * cw * 0.32; }
+        c.x = x + dx; c.y = y; c.z = (p.type === 'found' ? 100 : p.type === 'waste' ? 150 : 200) + i + (p.zb || 0);
+        c.el.style.zIndex = c.z;
+        c.el.style.transform = 'translate(' + c.x + 'px,' + c.y + 'px)';
+        c.el.classList.toggle('back', !c.up);
+        if (p.type === 'tab') y += c.up ? upGap : downGap;
+      });
+    });
+    if (rules.after) rules.after();
+  }
+  function move(cs, to, noUndo) {
+    if (!noUndo) snap();
+    var from = cs[0].pile;
+    from.cards.splice(from.cards.indexOf(cs[0]), cs.length);
+    cs.forEach(function (c) { c.pile = to; to.cards.push(c); });
+    moves++;
+  }
+  function snap() { undoStack.push(piles.map(function (p) { return p.cards.map(function (c) { return [c.id, c.up]; }); })); if (undoStack.length > 400) undoStack.shift(); }
+  function undo() {
+    var s = undoStack.pop(); if (!s) return G.sfx('bad');
+    var byId = {}; cards.forEach(function (c) { byId[c.id] = c; });
+    piles.forEach(function (p, i) { p.cards = s[i].map(function (a) { var c = byId[a[0]]; c.up = a[1]; c.pile = p; return c; }); });
+    if (rules.onUndo) rules.onUndo();
+    G.sfx('card'); layout(); save();
+  }
+  function flipTops() {
+    piles.forEach(function (p) { if (p.type === 'tab' && p.cards.length) { var t = p.cards[p.cards.length - 1]; if (!t.up) { t.up = true; G.sfx('flip'); } } });
+  }
+  function top(p) { return p.cards[p.cards.length - 1]; }
+
+  /* ---- pointer: drag a run, or tap to send a card to its best place ---- */
+  var drag = null;
+  board.addEventListener('pointerdown', function (e) {
+    if (won) return;
+    var el = e.target.closest('.c'); if (!el) return;
+    var c = el._c, p = c.pile;
+    if (rules.tapOnly) { rules.tap(c); return; }
+    if (p.type === 'stock') { rules.stock(); return; }
+    if (!c.up) return;
+    var idx = p.cards.indexOf(c);
+    if (!rules.canPick(p, idx)) { G.sfx('bad'); el.animate([{ transform: el.style.transform + ' translateX(-3px)' }, { transform: el.style.transform + ' translateX(3px)' }, { transform: el.style.transform }], { duration: 160 }); return; }
+    var run = p.cards.slice(idx);
+    drag = { run: run, sx: e.clientX, sy: e.clientY, moved: false, id: e.pointerId };
+    board.setPointerCapture(e.pointerId);
+  });
+  board.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 8) return;
+    if (!drag.moved) { drag.moved = true; drag.run.forEach(function (c) { c.el.classList.add('drag'); }); G.vib(6); glow(drag.run); }
+    drag.run.forEach(function (c, i) { c.el.style.transform = 'translate(' + (c.x + dx) + 'px,' + (c.y + dy) + 'px) scale(1.04)'; c.el.style.zIndex = 600 + i; });
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    var d = drag; drag = null; glow(null);
+    d.run.forEach(function (c) { c.el.classList.remove('drag'); });
+    if (!d.moved) { autoMove(d.run); return; }
+    var c0 = d.run[0], cx = c0.x + (e.clientX - d.sx) + cw / 2, cy = c0.y + (e.clientY - d.sy) + ch / 2, best = null, bd = 1e9;
+    piles.forEach(function (p) {
+      if (p === c0.pile || !rules.canDrop(d.run, p)) return;
+      var t = top(p), px = (t ? t.x : p.x) + cw / 2, py = (t ? t.y : p.y) + ch / 2, dist = Math.hypot(px - cx, py - cy);
+      if (dist < bd && dist < cw * 1.6 + ch * 0.4) { bd = dist; best = p; }
+    });
+    if (best) { move(d.run, best); G.sfx('card'); G.vib(10); settle(); } else { layout(); }
+  }
+  function glow(run) {
+    G.$$('.tgt', board).forEach(function (e) { e.classList.remove('tgt'); });
+    if (!run) return;
+    piles.forEach(function (p) { if (p === run[0].pile) return; var ok = false; try { ok = rules.canDrop(run, p); } catch (er) { } if (!ok) return; var t = top(p); if (t) t.el.classList.add('tgt'); else if (p.slot) p.slot.classList.add('tgt'); });
+  }
+  board.addEventListener('pointerup', endDrag);
+  board.addEventListener('pointercancel', function (e) { if (drag) { drag.moved = true; endDrag(e); } });
+
+  function autoMove(run) {
+    var from = run[0].pile, order = piles.slice().sort(function (a, b) { return rank(a, run) - rank(b, run); });
+    for (var i = 0; i < order.length; i++) { var p = order[i]; if (p !== from && rules.canDrop(run, p)) { move(run, p); G.sfx('card'); G.vib(8); settle(); return; } }
+    G.sfx('bad');
+    run[0].el.animate([{ transform: run[0].el.style.transform + ' translateX(-4px)' }, { transform: run[0].el.style.transform + ' translateX(4px)' }, { transform: run[0].el.style.transform }], { duration: 160 });
+  }
+  function rank(p, run) { // where taps prefer to send cards
+    if (p.type === 'found') return 0;
+    if (p.type === 'tab') return p.cards.length ? 1 : (run[0].rank === 12 ? 2 : 4);
+    if (p.type === 'cell') return 5;
+    return 9;
+  }
+  function settle() {
+    flipTops(); if (rules.settle) rules.settle(); layout(); save();
+    if (rules.won()) return win();
+    if (rules.autoDone && rules.autoDone()) autoFinish();
+  }
+  function autoFinish() {
+    var step = function () {
+      for (var i = 0; i < piles.length; i++) {
+        var p = piles[i]; if (p.type === 'found' || !p.cards.length || p.type === 'stock') continue;
+        var t = top(p);
+        for (var j = 0; j < piles.length; j++) if (piles[j].type === 'found' && rules.canDrop([t], piles[j])) { move([t], piles[j], true); G.sfx('card'); layout(); return setTimeout(step, 90); }
+      }
+      if (rules.won()) win();
+    };
+    won = true; setTimeout(step, 200);
+  }
+  function hint() {
+    var h = rules.hint && rules.hint();
+    if (!h) { G.toast(rules.stockHint ? rules.stockHint() : 'No moves. Try Undo.'); return; }
+    h.el.classList.remove('hint'); void h.el.offsetWidth; h.el.classList.add('hint'); G.sfx('tap');
+  }
+  function save() { if (!won) G.save('cards_cur', { k: game, lv: level, state: piles.map(function (p) { return p.cards.map(function (c) { return [c.id, c.up]; }); }), extra: rules.extra ? rules.extra() : null, moves: moves }); }
+
+  function win() {
+    won = true; G.save('cards_cur', null);
+    var t = Math.round((Date.now() - t0) / 1000), st = rules.stars ? rules.stars() : (moves < 120 ? 3 : moves < 200 ? 2 : 1);
+    var key = game + level; SAVE.stars[key] = Math.max(SAVE.stars[key] || 0, st);
+    if (level === SAVE.lv[game] && level < MAXLV) SAVE.lv[game] = level + 1;
+    G.save('cards', SAVE);
+    // cascade
+    cards.forEach(function (c, i) { setTimeout(function () { c.up = true; c.el.classList.remove('back'); c.el.style.transition = 'transform 1.1s cubic-bezier(.3,.1,.5,1)'; c.el.style.transform = 'translate(' + (Math.random() * board.clientWidth - cw / 2) + 'px,' + (board.clientHeight + 200) + 'px) rotate(' + (Math.random() * 720 - 360) + 'deg)'; }, i * 18); });
+    G.sfx('win'); G.vib(40); G.confetti();
+    setTimeout(function () {
+      var m = G.modal('<div class="center"><div class="stars">' + [1, 2, 3].map(function (i) { return '<i class="' + (i <= st ? '' : 'no') + '" style="animation-delay:' + (i * 0.15) + 's">⭐</i>'; }).join('') + '</div>' +
+        '<h2 style="margin:8px 0">Level ' + level + ' cleared!</h2><p class="mut">' + moves + ' moves · ' + Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2) + '</p>' +
+        '<p style="font-size:17px">' + G.esc(TONE.line('win')) + '</p><div class="gap"></div>' +
+        (level < MAXLV ? '<button class="btn pink wide" id="nx">Next level ▶</button><div class="gap"></div>' : '') + '<button class="btn ghost wide" id="mn">Levels</button></div>', { sticky: true });
+      var nx = G.$('#nx', m); if (nx) nx.onclick = function () { m.close(); start(game, level + 1); };
+      G.$('#mn', m).onclick = function () { m.close(); exitGame(); levels(game); };
+    }, 1300);
+  }
+
+  function clear() { board.innerHTML = ''; piles = []; cards = []; undoStack = []; moves = 0; won = false; }
+  function exitGame() { if (gBack) { gBack(); gBack = null; } G.$('#game').classList.add('hidden'); G.$('#menu').classList.remove('hidden'); }
+
+  function start(k, lv, resume) {
+    game = k; window.__cardsGame = k; level = lv; clear(); t0 = Date.now();
+    G.$('#menu').classList.add('hidden'); G.$('#game').classList.remove('hidden');
+    bar.querySelector('h1').textContent = GAMES[k].n + ' · ' + lv;
+    if (!gBack) gBack = G.pushBack(function () { gBack = null; G.$('#game').classList.add('hidden'); G.$('#menu').classList.remove('hidden'); levels(game); });
+    var BW = board.clientWidth || innerWidth, BH = board.clientHeight || innerHeight, W = Math.min(BW, BH >= BW ? 760 : Math.max(620, BH * 1.7)), ox = (BW - W) / 2; board.classList.toggle('four', !!SAVE.four);
+    rules = SETUP[k](W, ox, G.rng(k + ':' + lv + (k === 'spider' ? ':' + SAVE.spiderSuits : '')), lv);
+    cards.forEach(styleCard); sizeSlots();
+    if (resume && resume.state) {
+      var byId = {}; cards.forEach(function (c) { byId[c.id] = c; });
+      piles.forEach(function (p, i) { p.cards = (resume.state[i] || []).map(function (a) { var c = byId[a[0]]; c.up = a[1]; c.pile = p; return c; }); });
+      moves = resume.moves || 0; if (rules.restore) rules.restore(resume.extra);
+    }
+    // deal animation: fly in from the stock corner
+    cards.forEach(function (c) { c.el.style.transition = 'none'; c.el.style.transform = 'translate(' + (ox + 4) + 'px,' + (-ch) + 'px)'; });
+    void board.offsetWidth;
+    cards.forEach(function (c, i) { c.el.style.transition = ''; c.el.style.transitionDelay = Math.min(i * 12, 600) + 'ms'; });
+    layout(); setTimeout(function () { cards.forEach(function (c) { c.el.style.transitionDelay = ''; }); }, 900);
+    G.sfx('card'); save();
+  }
+
+  G.$('#undo').onclick = function () { if (!won) undo(); };
+  G.$('#hint').onclick = function () { if (!won) hint(); };
+  G.$('#restart').onclick = function () { if (confirm('Restart this level?')) start(game, level); };
+
+  /* ================= the four games ================= */
+  var SETUP = {};
+  function alt(a, b) { return a.red !== b.red && a.rank === b.rank - 1; }
+  function foundOk(run, p) { if (run.length !== 1) return false; var c = run[0], t = top(p); return t ? (t.suit === c.suit && c.rank === t.rank + 1) : c.rank === 0; }
+  function seqAlt(cs) { for (var i = 1; i < cs.length; i++) if (!alt(cs[i], cs[i - 1])) return false; return true; }
+
+  SETUP.klondike = function (W, ox, r) {
+    var gap = W * 0.008; cw = (W - gap * 8) / 7; ch = cw * 1.42;
+    var X = function (i) { return ox + gap + i * (cw + gap); };
+    var stock = pile('stock', X(0), 4), waste = pile('waste', X(1), 4), found = [], tab = [];
+    waste.spread = SAVE.draw === 3 ? 3 : 1;
+    for (var i = 0; i < 4; i++) found.push(pile('found', X(3 + i), 4, { label: SUITS[i] }));
+    for (i = 0; i < 7; i++) tab.push(pile('tab', X(i), ch + 18, { fan: 0.38 }));
+    var d = G.shuffle(deck(1), r); d.forEach(function (o) { cards.push(mkCard(o.suit, o.rank, o.id)); });
+    var k = 0;
+    for (i = 0; i < 7; i++) for (var j = i; j < 7; j++) { var c = cards[k++]; c.pile = tab[j]; tab[j].cards.push(c); c.up = (i === j); }
+    for (; k < 52; k++) { cards[k].pile = stock; stock.cards.push(cards[k]); }
+    stock.slot.onclick = function () { R.stock(); };
+    var R = {
+      canPick: function (p, idx) { if (p.type === 'waste' || p.type === 'found') return idx === p.cards.length - 1; return p.type === 'tab' && seqAlt(p.cards.slice(idx)); },
+      canDrop: function (run, p) {
+        if (p.type === 'found') return foundOk(run, p);
+        if (p.type !== 'tab') return false; var t = top(p);
+        return t ? (t.up && alt(run[0], t)) : run[0].rank === 12;
+      },
+      stock: function () {
+        if (won) return; snap();
+        if (!stock.cards.length) { if (!waste.cards.length) return; waste.cards.reverse().forEach(function (c) { c.up = false; c.pile = stock; }); stock.cards = waste.cards; waste.cards = []; G.sfx('card'); }
+        else { for (var n = 0; n < SAVE.draw && stock.cards.length; n++) { var c = stock.cards.pop(); c.up = true; c.pile = waste; waste.cards.push(c); } G.sfx('flip'); }
+        moves++; layout(); save();
+      },
+      won: function () { return found.every(function (f) { return f.cards.length === 13; }); },
+      autoDone: function () { return !stock.cards.length && !waste.cards.length && tab.every(function (p) { return p.cards.every(function (c) { return c.up; }); }); },
+      hint: function () {
+        var srcs = tab.concat([waste]);
+        for (var a = 0; a < srcs.length; a++) {
+          var p = srcs[a]; if (!p.cards.length) continue;
+          var t = top(p); for (var f = 0; f < 4; f++) if (foundOk([t], found[f])) return t;
+          var first = p.type === 'waste' ? p.cards.length - 1 : p.cards.findIndex(function (c) { return c.up; });
+          if (first < 0) continue;
+          var run = p.cards.slice(first), c0 = run[0];
+          for (var b = 0; b < 7; b++) { if (tab[b] === p) continue; if (R.canDrop(run, tab[b]) && !(c0.rank === 12 && first === 0 && !tab[b].cards.length)) return c0; }
+        }
+        return stock.cards.length ? stock.cards[stock.cards.length - 1] : null;
+      },
+      stockHint: function () { return 'Tap the deck for a new card.'; }
+    };
+    return R;
+  };
+
+  /* FreeCell: level N is the classic numbered deal N (all of 1–1000 are solvable) */
+  SETUP.freecell = function (W, ox, r, lv) {
+    var gap = W * 0.006; cw = (W - gap * 9) / 8; ch = cw * 1.42;
+    var X = function (i) { return ox + gap + i * (cw + gap); };
+    var cells = [], found = [], tab = [];
+    for (var i = 0; i < 4; i++) cells.push(pile('cell', X(i), 4));
+    for (i = 0; i < 4; i++) found.push(pile('found', X(4 + i), 4, { label: SUITS[i] }));
+    for (i = 0; i < 8; i++) tab.push(pile('tab', X(i), ch + 16, { fan: 0.38 }));
+    var seed = lv, dk = [], ms = [3, 2, 1, 0]; // MS order: clubs, diamonds, hearts, spades -> our suits
+    for (i = 0; i < 52; i++) dk.push(i);
+    var left = 52, order = [];
+    for (i = 0; i < 52; i++) { seed = (seed * 214013 + 2531011) % 2147483648; var rr = (seed >> 16) & 0x7fff, j = rr % left; order.push(dk[j]); dk[j] = dk[--left]; }
+    order.forEach(function (v, n) { var c = mkCard(ms[v % 4], Math.floor(v / 4), n); c.up = true; cards.push(c); c.pile = tab[n % 8]; tab[n % 8].cards.push(c); });
+    function maxRun(toEmpty) { var fc = cells.filter(function (p) { return !p.cards.length; }).length, et = tab.filter(function (p) { return !p.cards.length; }).length - (toEmpty ? 1 : 0); return (fc + 1) * Math.pow(2, Math.max(0, et)); }
+    var R = {
+      canPick: function (p, idx) { if (p.type !== 'tab') return idx === p.cards.length - 1 && p.type === 'cell'; var run = p.cards.slice(idx); return seqAlt(run) && run.length <= maxRun(false); },
+      canDrop: function (run, p) {
+        if (p.type === 'found') return foundOk(run, p);
+        if (p.type === 'cell') return run.length === 1 && !p.cards.length;
+        if (p.type !== 'tab') return false; var t = top(p);
+        if (!t) return run.length <= maxRun(true);
+        return alt(run[0], t) && run.length <= maxRun(false);
+      },
+      won: function () { return found.every(function (f) { return f.cards.length === 13; }); },
+      autoDone: function () { return isSorted(); },
+      hint: function () {
+        var srcs = tab.concat(cells);
+        for (var a = 0; a < srcs.length; a++) { var t = top(srcs[a]); if (!t) continue; for (var f = 0; f < 4; f++) if (foundOk([t], found[f])) return t; }
+        for (a = 0; a < 8; a++) {
+          var p = tab[a]; if (!p.cards.length) continue;
+          for (var s = 0; s < p.cards.length; s++) {
+            var run = p.cards.slice(s); if (!seqAlt(run)) continue;
+            for (var b = 0; b < 8; b++) if (b !== a && tab[b].cards.length && R.canDrop(run, tab[b])) return run[0];
+          }
+        }
+        for (a = 0; a < 4; a++) { var c = top(cells[a]); if (c) for (b = 0; b < 8; b++) if (R.canDrop([c], tab[b])) return c; }
+        return null;
+      },
+      stars: function () { return moves <= 90 ? 3 : moves <= 140 ? 2 : 1; }
+    };
+    function isSorted() { return tab.every(function (p) { for (var i = 1; i < p.cards.length; i++) if (!alt(p.cards[i], p.cards[i - 1])) return false; return true; }); }
+    return R;
+  };
+
+  /* Spider: 104 cards, 10 columns. Full King-to-Ace runs of one suit fly home. */
+  SETUP.spider = function (W, ox, r, lv) {
+    var gap = W * 0.005; cw = (W - gap * 11) / 10; ch = cw * 1.42;
+    var X = function (i) { return ox + gap + i * (cw + gap); };
+    var tab = [], done = [];
+    for (var i = 0; i < 10; i++) tab.push(pile('tab', X(i), ch + 14, { fan: 0.41 }));
+    var stock = pile('stock', X(9), 2, { noslot: true });
+    for (i = 0; i < 8; i++) done.push(pile('found', X(i) * 0 + ox + gap + i * cw * 0.28, 2, { noslot: true }));
+    var ss = SAVE.spiderSuits, set = ss === 1 ? [0] : ss === 2 ? [0, 1] : [0, 1, 2, 3];
+    var d = G.shuffle(deck(2, set), r); d.forEach(function (o, n) { cards.push(mkCard(o.suit, o.rank, n)); });
+    var k = 0;
+    for (i = 0; i < 54; i++) { var c = cards[k++], p = tab[i % 10]; c.pile = p; p.cards.push(c); }
+    tab.forEach(function (p) { top(p).up = true; });
+    for (; k < 104; k++) { cards[k].pile = stock; stock.cards.push(cards[k]); }
+    function run(cs) { for (var i = 1; i < cs.length; i++) if (cs[i].suit !== cs[i - 1].suit || cs[i].rank !== cs[i - 1].rank - 1) return false; return true; }
+    var R = {
+      canPick: function (p, idx) { return p.type === 'tab' && run(p.cards.slice(idx)); },
+      canDrop: function (cs, p) { if (p.type !== 'tab') return false; var t = top(p); return !t || (t.up && t.rank === cs[0].rank + 1); },
+      stock: function () {
+        if (!stock.cards.length) return;
+        if (tab.some(function (p) { return !p.cards.length; })) { G.toast('Fill every column before dealing'); G.sfx('bad'); return; }
+        snap();
+        tab.forEach(function (p, i) { setTimeout(function () { }, i * 30); var c = stock.cards.pop(); c.up = true; c.pile = p; p.cards.push(c); });
+        moves++; G.sfx('flip'); settle();
+      },
+      settle: function () {
+        tab.forEach(function (p) {
+          var n = p.cards.length; if (n < 13) return;
+          var cs = p.cards.slice(n - 13); if (cs[0].rank === 12 && cs.every(function (c) { return c.up; }) && run(cs)) {
+            var dst = done.filter(function (d) { return !d.cards.length; })[0];
+            p.cards.splice(n - 13, 13); cs.forEach(function (c) { c.pile = dst; dst.cards.push(c); });
+            G.sfx('coin'); G.vib(20); flipTops();
+          }
+        });
+      },
+      after: function () {
+        var n = Math.ceil(stock.cards.length / 10);
+        stock.cards.forEach(function (c, i) { var g = Math.floor(i / 10); c.x = X(9) - g * cw * 0.22; c.y = 2; c.el.style.transform = 'translate(' + c.x + 'px,2px)'; c.el.style.zIndex = 50 + i; c.el.classList.add('back'); });
+        done.forEach(function (d, i) { d.cards.forEach(function (c, j) { c.x = ox + gap + i * cw * 0.3; c.y = 2; c.el.style.transform = 'translate(' + c.x + 'px,2px)'; c.el.style.zIndex = 40 + i * 13 + j; }); });
+      },
+      won: function () { return done.every(function (d) { return d.cards.length === 13; }); },
+      hint: function () {
+        var best = null, bs = -1;
+        tab.forEach(function (p, a) {
+          for (var s = 0; s < p.cards.length; s++) {
+            if (!p.cards[s].up) continue; var cs = p.cards.slice(s); if (!run(cs)) continue;
+            tab.forEach(function (q, b) {
+              if (a === b || !q.cards.length || !R.canDrop(cs, q)) return;
+              var sc = (top(q).suit === cs[0].suit ? 2 : 1) + (s > 0 && !p.cards[s - 1].up ? 2 : 0);
+              if (sc > bs) { bs = sc; best = cs[0]; }
+            });
+            break;
+          }
+        });
+        return best || (stock.cards.length ? stock.cards[stock.cards.length - 1] : null);
+      },
+      stars: function () { return moves <= 130 ? 3 : moves <= 220 ? 2 : 1; }
+    };
+    stock.cards.forEach(function () { });
+    return R;
+  };
+
+  /* Summit: peaks of cards; tap a free card one higher or lower than the open card. Levels grow harder. */
+  var LAYOUTS = [ // rows go down the screen; x in half-card steps (2 = one card apart)
+    [[3, 9, 15], [2, 4, 8, 10, 14, 16], [1, 3, 5, 7, 9, 11, 13, 15, 17], [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]],
+    [[9], [8, 10], [7, 9, 11], [6, 8, 10, 12], [5, 7, 9, 11, 13], [4, 6, 8, 10, 12, 14]],
+    [[5, 13], [4, 6, 12, 14], [3, 5, 7, 11, 13, 15], [2, 4, 6, 8, 10, 12, 14, 16], [1, 9, 17]],
+    [[9], [8, 10], [7, 9, 11], [6, 8, 10, 12], [5, 7, 9, 11, 13], [6, 8, 10, 12], [7, 9, 11], [8, 10]]
+  ];
+  SETUP.summit = function (W, ox, r, lv) {
+    var rows = LAYOUTS[lv < 5 ? 0 : (lv - 1) % 4];
+    cw = Math.min(W / 10.6, 64); ch = cw * 1.42;
+    var mn = 99, mx = -99; rows.forEach(function (r) { r.forEach(function (x) { mn = Math.min(mn, x); mx = Math.max(mx, x); }); });
+    var cx = ox + (W - ((mx - mn) / 2 + 1) * cw) / 2 - mn * cw / 2, rowGap = ch * 0.5;
+    var slots = [];
+    rows.forEach(function (row, ri) { row.forEach(function (x) { slots.push({ x: cx + x * cw / 2, y: 6 + ri * rowGap, row: ri }); }); });
+    var nT = slots.length, wildN = lv <= 20 ? 3 : lv <= 100 ? 2 : lv <= 300 ? 1 : 0, wrap = lv <= 600;
+    var d = G.shuffle(deck(1), r);
+    var tabP = [], waste, stock;
+    slots.forEach(function (s, i) { var p = pile('tab', s.x, s.y, { noslot: true }); p.slotInfo = s; tabP.push(p); });
+    var by = 6 + rows.length * rowGap + ch * 0.75;
+    stock = pile('stock', ox + W * 0.12, by, { noslot: true });
+    waste = pile('waste', ox + W * 0.62, by);
+    d.forEach(function (o, n) { cards.push(mkCard(o.suit, o.rank, n)); });
+    var k = 0;
+    tabP.forEach(function (p) { var c = cards[k++]; c.pile = p; p.cards.push(c); });
+    var first = cards[k++]; first.up = true; first.pile = waste; waste.cards.push(first);
+    for (; k < 52; k++) { cards[k].pile = stock; stock.cards.push(cards[k]); }
+    // wild cards: jokers that match anything, early levels only
+    var wild = []; for (var w = 0; w < wildN; w++) { var wc = mkCard(1, -1, 100 + w); wc.wild = true; wc.el.innerHTML = '<div class="ctr" style="bottom:22%">🃏</div><div class="ix" style="color:#7c5cff">★</div>'; wc.up = true; cards.push(wc); wild.push(wc); }
+    var wildPile = pile('cell', ox + W * 0.86, by, { noslot: true });
+    wild.forEach(function (c) { c.pile = wildPile; wildPile.cards.push(c); });
+    var streak = 0, score = 0;
+    function covered(i) {
+      var s = slots[i], p = tabP[i]; if (!p.cards.length) return false;
+      for (var j = 0; j < slots.length; j++) { var o = slots[j]; if (o.row === s.row + 1 && tabP[j].cards.length && Math.abs(o.x - s.x) < cw * 0.95) return true; }
+      return false;
+    }
+    function fits(c) {
+      var t = top(waste); if (!t || t.wild || c.wild) return true;
+      var dr = Math.abs(c.rank - t.rank); return dr === 1 || (wrap && dr === 12);
+    }
+    function refresh() {
+      tabP.forEach(function (p, i) { var c = p.cards[0]; if (!c) return; var free = !covered(i); c.up = free || c.up && false; c.up = free; c.el.classList.toggle('blocked', free && !fits(c)); });
+      wildPile.cards.forEach(function (c, i) { c.el.style.zIndex = 300 + i; });
+    }
+    var R = {
+      tapOnly: true,
+      tap: function (c) {
+        if (won) return;
+        if (c.pile === stock) {
+          if (!stock.cards.length) return; snap(); var s = stock.cards.pop(); s.up = true; s.pile = waste; waste.cards.push(s); streak = 0; moves++; G.sfx('flip'); refresh(); layout(); save(); check(); return;
+        }
+        if (c.pile === wildPile) { snap(); wildPile.cards.splice(wildPile.cards.indexOf(c), 1); c.pile = waste; waste.cards.push(c); moves++; G.sfx('coin'); refresh(); layout(); save(); return; }
+        var i = tabP.indexOf(c.pile); if (i < 0) return;
+        if (covered(i) || !fits(c)) { G.sfx('bad'); c.el.animate([{ transform: c.el.style.transform + ' translateX(-3px)' }, { transform: c.el.style.transform + ' translateX(3px)' }, { transform: c.el.style.transform }], { duration: 150 }); return; }
+        snap(); c.pile.cards = []; c.pile = waste; waste.cards.push(c); streak++; score += streak * 10; moves++;
+        G.sfx(streak > 3 ? 'coin' : 'card'); G.vib(8);
+        refresh(); layout(); save();
+        if (R.won()) win(); else check();
+      },
+      canPick: function () { return false; }, canDrop: function () { return false; },
+      stock: function () { },
+      won: function () { return tabP.every(function (p) { return !p.cards.length; }); },
+      after: function () {
+        stock.cards.forEach(function (c, i) { c.x = stock.x + i * 1.6; c.el.style.transform = 'translate(' + c.x + 'px,' + stock.y + 'px)'; c.el.style.zIndex = 60 + i; c.el.classList.add('back'); });
+        wildPile.cards.forEach(function (c, i) { c.x = wildPile.x - i * cw * 0.3; c.y = wildPile.y; c.el.style.transform = 'translate(' + c.x + 'px,' + c.y + 'px) rotate(-6deg)'; c.el.classList.remove('back'); });
+        G.$('#info').textContent = 'Deck ' + stock.cards.length + (wrap ? '' : ' · no K↔A wrap');
+      },
+      onUndo: function () { refresh(); },
+      hint: function () { for (var i = 0; i < tabP.length; i++) { var c = tabP[i].cards[0]; if (c && !covered(i) && fits(c)) return c; } return wildPile.cards[0] || stock.cards[stock.cards.length - 1] || null; },
+      stars: function () { var left = stock.cards.length; return left >= 8 ? 3 : left >= 3 ? 2 : 1; }
+    };
+    function check() {
+      if (stock.cards.length || wildPile.cards.length || R.won()) return;
+      for (var i = 0; i < tabP.length; i++) { var c = tabP[i].cards[0]; if (c && !covered(i) && fits(c)) return; }
+      setTimeout(function () {
+        G.sfx('lose');
+        var m = G.modal('<div class="center"><div style="font-size:46px">⛰️</div><h2>Out of cards</h2><p class="mut">So close. Every peak can be climbed.</p><button class="btn pink wide" id="ag">Try again</button><div class="gap"></div><button class="btn ghost wide" id="ud">Undo a few moves</button></div>', { sticky: true });
+        G.$('#ag', m).onclick = function () { m.close(); start('summit', level); };
+        G.$('#ud', m).onclick = function () { m.close(); for (var n = 0; n < 5; n++) undo(); };
+      }, 400);
+    }
+    stock.el = null;
+    board.addEventListener('click', function (e) { });
+    setTimeout(refresh, 0); refresh();
+    return R;
+  };
+
+  window.addEventListener('resize', function () { if (!G.$('#game').classList.contains('hidden') && game) { var cur = G.load('cards_cur', null); start(game, level, cur); } });
+  menu();
+  var cur = G.load('cards_cur', null);
+  if (cur && GAMES[cur.k]) { levels(cur.k); start(cur.k, cur.lv, cur); }
+})();
+</script>
+<script>RB.attach('cards', function(){return window.__cardsGame||'klondike';});</script>
+</body></html>

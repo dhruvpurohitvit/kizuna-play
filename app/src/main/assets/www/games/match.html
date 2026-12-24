@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Word Match</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css"><link rel="stylesheet" href="../css/made.css">
+<style>
+.wm{display:flex;flex-direction:column;position:fixed;inset:0;padding:calc(var(--sat) + 66px) 12px calc(var(--sab) + 14px);max-width:560px;margin:0 auto}
+.st{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px 10px;font:600 14.5px Figtree,sans-serif}.st button{color:var(--gold);font:600 14.5px Figtree,sans-serif;min-height:44px;padding:0 4px}
+#g{flex:1;min-height:0;display:grid;gap:8px;perspective:1100px}
+.k{position:relative;min-width:0;min-height:0;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.3,1.3,.5,1);padding:0;animation:deal .45s both cubic-bezier(.2,.9,.3,1)}
+.k.up{transform:rotateY(180deg)}.k i,.k b{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-content:center;overflow:hidden}
+.k i{background:linear-gradient(150deg,color-mix(in srgb,var(--popd,var(--main2)) 78%,#fff),var(--popd,var(--main2)) 50%,color-mix(in srgb,var(--popd,var(--main2)) 62%,#200));box-shadow:0 10px 18px -12px #000c,inset 0 0 0 1px rgba(255,255,255,.22),inset 0 0 0 5px transparent,inset 0 0 0 6px rgba(255,255,255,.2)}.k i svg{width:min(9vw,44px);height:auto;opacity:.9}
+.k b{transform:rotateY(180deg);background:linear-gradient(165deg,#fffaf2,var(--paper));color:var(--ink);padding:7px;text-align:center;font:400 16px/1.14 "Young Serif","Noto Sans Bengali","Noto Sans Oriya",serif;overflow-wrap:anywhere;box-shadow:0 10px 18px -12px #000c}.k b small{display:block;font:600 11px/1.2 Figtree,sans-serif;opacity:.68;margin-top:5px}
+.k.ok b{box-shadow:0 0 0 2.5px var(--gold),0 0 26px -4px var(--gold);background:linear-gradient(165deg,#fffdf6,#ffeec4)}.k.ok{animation:okk .5s}
+@keyframes deal{from{opacity:0;translate:0 60px;rotate:8deg}}@keyframes okk{40%{scale:1.09}}
+#say{min-height:64px;display:grid;place-content:center;text-align:center;font:600 24px/1.12 Caveat,cursive;color:var(--paper);padding-top:8px}#say small{display:block;font:500 13.5px Figtree,sans-serif;opacity:.85}
+</style>
+</head><body class="mf"><div class="wm"><div class="st"><span id="mv"></span><button id="lv"></button></div><div id="g"></div><div id="say"></div></div>
+<script src="../js/core.js"></script><script src="../js/tone.js"></script><script src="../js/look.js"></script><script src="../data/lw.js"></script><script src="../js/lovewords.js"></script>
+<script>
+(function () {
+  LOOK.apply(G.C); var $ = function (i) { return document.getElementById(i); }, X = LW.ctx(G.C), D = G.load('match', { best: {}, lv: 0, seen: [] }), LV = [['Easy', 6], ['Medium', 8], ['Hard', 12]], lv = D.lv | 0, open = [], mv, ok, lock, deck, n, t0, run = 0;
+  G.bar('Word Match', { right: '' });
+  var MD = LW.modes(X), all = []; if (X.kind !== 'name') MD.forEach(function (m) { (LW.phrases(X, m[0]) || []).forEach(function (r) { if (r[1].length <= 30 && r[0].indexOf('For ') !== 0 && !all.some(function (q) { return q[1] === r[1]; })) all.push([r[0], r[1], r[2], m[1]]); }); });
+  /* an unnamed or plain gift gets hello in many languages */
+  if (all.length < 14) all = [['English', 'Hello', 'en-GB'], ['French', 'Bonjour', 'fr-FR'], ['Spanish', 'Hola', 'es-ES'], ['Italian', 'Ciao', 'it-IT'], ['German', 'Hallo', 'de-DE'], ['Portuguese', 'Olá', 'pt-PT'], ['Japanese', 'こんにちは', 'ja-JP'], ['Korean', '안녕하세요', 'ko-KR'], ['Mandarin', '你好', 'zh-CN'], ['Hindi', 'नमस्ते', 'hi-IN'], ['Turkish', 'Merhaba', 'tr-TR'], ['Greek', 'Γεια σου', 'el-GR'], ['Swahili', 'Jambo', 'sw-KE'], ['Dutch', 'Hoi', 'nl-NL'], ['Polish', 'Cześć', 'pl-PL'], ['Russian', 'Привет', 'ru-RU']].map(function (r) { return r.concat('Hello'); });
+  var FL = '<svg viewBox="0 0 40 40">' + [0, 60, 120, 180, 240, 300].map(function (a) { return '<ellipse cx="20" cy="9.500" rx="5.200" ry="8.500" fill="#fff" fill-opacity=".85" transform="rotate(' + a + ' 20 20)"/>'; }).join('') + '<circle cx="20" cy="20" r="5" fill="var(--gold)"/></svg>';
+  function deal() {
+    run++; n = LV[lv][1]; var L = G.shuffle(all.slice()).sort(function (a, b) { return (D.seen.indexOf(a[1]) < 0 ? 0 : 1) - (D.seen.indexOf(b[1]) < 0 ? 0 : 1); }), used = {}, pick = []; L.forEach(function (r) { if (pick.length < n && !used[r[0]]) { used[r[0]] = 1; pick.push(r); } }); L.forEach(function (r) { if (pick.length < n && pick.indexOf(r) < 0) pick.push(r); });
+    deck = G.shuffle(pick.concat(pick)); mv = ok = 0; open = []; lock = false; t0 = Date.now(); var land = innerWidth > innerHeight, c = land ? (n > 8 ? 8 : n > 6 ? 8 : 6) : n > 8 ? 4 : n > 6 ? 4 : 3, rows = Math.ceil(n * 2 / c), g = $('g'); g.style.gridTemplateColumns = 'repeat(' + c + ',minmax(0,1fr))'; g.style.gridTemplateRows = 'repeat(' + rows + ',minmax(0,1fr))';
+    g.innerHTML = deck.map(function (r, i) { return '<button class="k" style="animation-delay:' + i * 28 + 'ms" aria-label="Card ' + (i + 1) + '"><i>' + FL + '</i><b><span>' + G.esc(r[1]) + '<small>' + G.esc(r[0]) + '</small></span></b></button>'; }).join('');
+    g.querySelectorAll('.k').forEach(function (b, i) { b.onclick = function () { flip(b, i); }; var s = b.querySelector('b'), z = r(deck[i][1], c); s.style.fontSize = z + 'px'; }); $('say').innerHTML = '<span>' + (X.kind === 'name' ? 'Find the pairs' : 'Find the pairs. Every card means something kind.') + '</span>'; stat(); G.sfx('whoosh');
+  }
+  function r(t, c) { var w = Math.max.apply(null, t.split(/\s+/).map(function (x) { return x.length; })), cw = (Math.min(innerWidth, 560) - 24) / c - 22; return Math.max(11, Math.min(c > 3 ? 17 : 21, cw / (w * 0.62), t.length > 18 ? 15 : 30)); }
+  function stat() { var b = D.best[lv]; $('mv').textContent = (mv === 1 ? '1 turn' : mv + ' turns') + (b ? ' · best ' + b : ''); $('lv').textContent = LV[lv][0] + ' ▾'; }
+  function flip(b, i) {
+    if (lock || b.classList.contains('up')) return; b.classList.add('up'); b.style.animation = 'none'; G.sfx('flip'); G.vib(8); open.push([b, i]); if (open.length < 2) return; mv++; stat(); var me = run, A = open[0], B = open[1], p = deck[A[1]]; open = [];
+    if (p === deck[B[1]]) { ok++; setTimeout(function () { if (me !== run) return; [A, B].forEach(function (q) { q[0].classList.add('ok'); q[0].style.animation = ''; }); G.sfx('good'); G.vib(20); $('say').innerHTML = '<span>' + G.esc(p[1]) + '<small>' + G.esc(p[0]) + (p[0] !== 'English' ? ' for “' + G.esc(p[3]) + '”' : '') + '</small></span>'; LW.speak(p[1], p[2]); D.seen = D.seen.filter(function (x) { return x !== p[1]; }).concat(p[1]).slice(-60); if (ok === n) setTimeout(function () { if (me === run) end(); }, 1500); }, 330); }
+    else { lock = true; setTimeout(function () { if (me !== run) return; [A, B].forEach(function (q) { q[0].classList.remove('up'); }); lock = false; }, 950); }
+  }
+  function end() {
+    var b = D.best[lv], nw = !b || mv < b; if (nw) D.best[lv] = mv; G.save('match', D); stat(); G.confetti(50); G.sfx('win'); var line = X.kind === 'name' ? '' : LW.message(X, MD[0][0], Math.floor(Math.random() * 22000));
+    var m = G.modal('<h2>' + (nw && b ? 'New best: ' + mv + ' turns' : 'All ' + n + ' pairs in ' + mv + ' turns') + '</h2>' + (line ? '<p style="font:600 25px/1.2 Caveat,cursive">' + G.esc(line) + '</p>' : '') + '<button class="btn" id="ag">Deal again</button>' + (lv < 2 ? '<button class="btn ghost" id="hd">Try ' + LV[lv + 1][0].toLowerCase() + '</button>' : '')); m.querySelector('#ag').onclick = function () { m.close(); deal(); }; if (m.querySelector('#hd')) m.querySelector('#hd').onclick = function () { m.close(); D.lv = ++lv; G.save('match', D); deal(); };
+  }
+  $('lv').onclick = function () { D.lv = lv = (lv + 1) % 3; G.save('match', D); G.sfx('tap'); deal(); };
+  window._WM = { deck: function () { return deck; }, all: all }; deal();
+})();
+</script></body></html>

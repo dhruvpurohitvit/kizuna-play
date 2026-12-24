@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Potion Sort</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css">
+<style>
+body{background:#0b1a24}
+.lab{position:fixed;inset:0;background:radial-gradient(110% 70% at 50% 15%,#1d4b5c 0%,#0f2a39 50%,#071219 100%)}
+#cv{position:fixed;left:0;top:0;width:100vw;height:100vh;touch-action:none}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(var(--sab) + 12px);display:flex;gap:8px;justify-content:center;z-index:5}
+.dock .btn{flex:1;max-width:120px;min-height:46px;font-size:14px;padding:0 8px}
+.lvl{position:fixed;z-index:6;left:0;right:0;top:calc(var(--sat) + 62px);text-align:center;font-family:Fredoka;font-size:15px;color:rgba(255,255,255,.7);pointer-events:none}
+</style>
+</head><body>
+<div class="lab"></div>
+<canvas id="cv"></canvas>
+<div class="lvl" id="lvl"></div>
+<div id="menu"></div>
+<div class="dock" id="dock"><button class="btn ghost" id="undo">↶ Undo</button><button class="btn ghost" id="tube">＋ Tube</button><button class="btn ghost" id="re">↻ Restart</button></div>
+<script src="../js/core.js"></script>
+<script src="../js/rulebook.js"></script>
+<script src="../js/tone.js"></script>
+<script>
+(function () {
+  var COLS = ['#ff4d6d', '#ffd23f', '#3ddc97', '#4cc9f0', '#9b5de5', '#ff8c42', '#f15bb5', '#7bd389', '#2541b2', '#b5651d', '#e0e0e0', '#00a6a6', '#c9184a', '#6a994e'];
+  var SAVE = G.load('water', { lv: 1, stars: {} }), MAX = 1000;
+  var cv = G.$('#cv'), x = cv.getContext('2d'), DPR = Math.min(devicePixelRatio || 1, 2.5), W, H;
+  var tubes = [], cap = 4, level = 1, sel = -1, hist = [], usedTube = false, anim = null, won = false, layoutT = [], gBack = null;
+  var bar = G.bar('Potion Sort', { home: '../home.html' });
+
+  function resize() { W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); place(); }
+  addEventListener('resize', resize);
+
+  /* ---------- levels: random but always solvable (checked by a small solver) ---------- */
+  function spec(L) {
+    var colors = Math.min(3 + Math.floor((L - 1) / 6), 12), empty = 2, c = 4;
+    if (L > 150) c = 4; if (L > 400 && L % 3 === 0) c = 5;
+    if (colors >= 12 && L > 250) colors = 12 + (L > 600 ? 1 : 0);
+    return { colors: Math.min(colors, COLS.length), empty: empty, cap: c };
+  }
+  function make(L) {
+    var s = spec(L), r = G.rng('water:' + L);
+    for (var tries = 0; tries < 40; tries++) {
+      var pool = []; for (var c = 0; c < s.colors; c++) for (var k = 0; k < s.cap; k++) pool.push(c);
+      G.shuffle(pool, r);
+      var t = []; for (c = 0; c < s.colors; c++) t.push(pool.slice(c * s.cap, (c + 1) * s.cap));
+      for (c = 0; c < s.empty; c++) t.push([]);
+      if (t.some(function (a) { return a.length === s.cap && a.every(function (v) { return v === a[0]; }); })) continue;
+      if (solvable(t, s.cap)) return { t: t, cap: s.cap };
+    }
+    return { t: t, cap: s.cap };
+  }
+  function canPour(t, a, b, cp) {
+    var A = t[a], B = t[b]; if (a === b || !A.length || B.length >= cp) return false;
+    return !B.length || B[B.length - 1] === A[A.length - 1];
+  }
+  function pour(t, a, b, cp) {
+    var A = t[a], B = t[b], c = A[A.length - 1], n = 0;
+    while (A.length && A[A.length - 1] === c && B.length < cp) { B.push(A.pop()); n++; }
+    return n;
+  }
+  function solvable(t0, cp) {
+    var seen = {}, nodes = 0;
+    function key(t) { return t.map(function (a) { return a.join(''); }).sort().join('|'); }
+    function done(t) { return t.every(function (a) { return !a.length || (a.length === cp && a.every(function (v) { return v === a[0]; })); }); }
+    function dfs(t) {
+      if (done(t)) return true;
+      if (++nodes > 25000) return false;
+      var k = key(t); if (seen[k]) return false; seen[k] = 1;
+      for (var a = 0; a < t.length; a++) for (var b = 0; b < t.length; b++) {
+        if (!canPour(t, a, b, cp)) continue;
+        var A = t[a]; if (!t[b].length && A.every(function (v) { return v === A[0]; })) continue; // pointless
+        var n2 = t.map(function (q) { return q.slice(); }); pour(n2, a, b, cp);
+        if (dfs(n2)) return true;
+      }
+      return false;
+    }
+    return dfs(t0.map(function (q) { return q.slice(); }));
+  }
+
+  /* ---------- drawing ---------- */
+  function place() {
+    var n = tubes.length; if (!n) return;
+    var perRow = n <= 6 ? n : Math.ceil(n / 2), rows = Math.ceil(n / perRow);
+    var tw = Math.min(56, (W - 24) / perRow - 12), seg = Math.min(tw * 1.05, (H * 0.5 / rows - 30) / cap), th = seg * cap + tw * 0.55;
+    var top0 = 120 + (H - 200 - rows * (th + 40)) / 2;
+    layoutT = [];
+    for (var i = 0; i < n; i++) {
+      var row = Math.floor(i / perRow), inRow = Math.min(perRow, n - row * perRow), col = i - row * perRow;
+      var gapx = (W - inRow * tw) / (inRow + 1);
+      layoutT.push({ x: gapx + col * (tw + gapx), y: top0 + row * (th + 40), w: tw, h: th, seg: seg });
+    }
+  }
+  function tubePath(p) {
+    var r = p.w / 2;
+    x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x, p.y + p.h - r); x.arc(p.x + r, p.y + p.h - r, r, Math.PI, 0, true); x.lineTo(p.x + p.w, p.y); x.closePath();
+  }
+  function drawTube(i, p, lift, tilt, override) {
+    var t = override || tubes[i];
+    x.save();
+    var cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+    x.translate(cx + (lift ? lift.dx : 0), cy + (lift ? lift.dy : 0)); x.rotate(tilt || 0); x.translate(-cx, -cy);
+    // liquid
+    x.save(); tubePath(p); x.clip();
+    var part = anim ? anim.k : 0, isFrom = !!override, isTo = anim && !override && anim.to === i, topY = null;
+    for (var k = 0; k < t.length; k++) {
+      var vis = 1;
+      if (anim && isFrom && k >= t.length - anim.n) vis = 1 - part;
+      if (isTo && k >= t.length - anim.n) vis = part;
+      if (vis <= 0.001) continue;
+      var yb = p.y + p.h - k * p.seg - 2, hv = p.seg * vis;
+      var g = x.createLinearGradient(p.x, 0, p.x + p.w, 0); g.addColorStop(0, shade(COLS[t[k]], -18)); g.addColorStop(.5, COLS[t[k]]); g.addColorStop(1, shade(COLS[t[k]], -28));
+      x.fillStyle = g; x.fillRect(p.x - 30, yb - hv - 0.5, p.w + 60, hv + 1 + (k === 0 ? 4 : 0));
+      topY = yb - hv;
+    }
+    if (topY != null) { x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(p.x - 30, topY, p.w + 60, 3); }
+    x.restore();
+    // glass
+    tubePath(p); x.lineWidth = 2.5; x.strokeStyle = sel === i ? '#ffd35c' : 'rgba(220,240,255,.55)'; x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.06)'; x.fill();
+    x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(p.x + p.w * 0.16, p.y + 8, p.w * 0.1, p.h - p.w * 0.8);
+    x.fillStyle = 'rgba(220,240,255,.5)'; x.fillRect(p.x - 4, p.y - 3, p.w + 8, 5);
+    var full = t.length === cap && t.every(function (v) { return v === t[0]; });
+    if (full) { x.font = (p.w * 0.45) + 'px serif'; x.textAlign = 'center'; x.fillText('✨', p.x + p.w / 2, p.y - 8); }
+    x.restore();
+  }
+  function shade(hex, a) { var n = parseInt(hex.slice(1), 16), r = Math.max(0, Math.min(255, (n >> 16) + a)), g = Math.max(0, Math.min(255, (n >> 8 & 255) + a)), b = Math.max(0, Math.min(255, (n & 255) + a)); return 'rgb(' + r + ',' + g + ',' + b + ')'; }
+  function frame(t) {
+    x.clearRect(0, 0, W, H);
+    if (!tubes.length) { requestAnimationFrame(frame); return; }
+    tubes.forEach(function (tb, i) {
+      var p = layoutT[i]; if (!p) return;
+      if (anim && anim.from === i) return;
+      var lift = sel === i ? { dx: 0, dy: -16 } : null;
+      drawTube(i, p, lift, 0);
+    });
+    if (anim) {
+      var e = Math.min(1, (t - anim.t0) / anim.dur), P = layoutT[anim.from], Q = layoutT[anim.to];
+      var mv = Math.min(1, e / 0.3), back = Math.max(0, (e - 0.75) / 0.25), pourK = Math.max(0, Math.min(1, (e - 0.3) / 0.45));
+      var side = Q.x > P.x ? -1 : 1;
+      var tx = (Q.x + Q.w / 2 + side * Q.w * 0.35) - (P.x + P.w / 2), ty = (Q.y - P.h * 0.45) - P.y;
+      var k = ease(mv) * (1 - ease(back));
+      anim.k = pourK;
+      drawTube(anim.from, P, { dx: tx * k, dy: ty * k }, -side * 1.15 * k, anim.fromT);
+      if (pourK > 0 && pourK < 1) { x.strokeStyle = COLS[anim.c]; x.lineWidth = Math.max(3, P.w * 0.12); x.beginPath(); var sx = Q.x + Q.w / 2; x.moveTo(sx + side * Q.w * 0.12, Q.y - 18); x.lineTo(sx, Q.y + Q.h - (tubes[anim.to].length - anim.n * (1 - pourK)) * Q.seg - 2); x.stroke(); }
+      if (e >= 1) { anim = null; afterPour(); }
+    }
+    requestAnimationFrame(frame);
+  }
+  function ease(v) { return v < .5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2; }
+
+  /* ---------- play ---------- */
+  function hitTube(px, py) { for (var i = 0; i < layoutT.length; i++) { var p = layoutT[i]; if (px > p.x - 10 && px < p.x + p.w + 10 && py > p.y - 40 && py < p.y + p.h + 14) return i; } return -1; }
+  cv.addEventListener('pointerdown', function (e) {
+    if (anim || won || !tubes.length) return;
+    var i = hitTube(e.clientX, e.clientY);
+    if (i < 0) { sel = -1; return; }
+    if (sel < 0) { if (tubes[i].length) { sel = i; G.sfx('tap'); G.vib(6); } return; }
+    if (sel === i) { sel = -1; return; }
+    if (canPour(tubes, sel, i, cap)) {
+      hist.push(tubes.map(function (q) { return q.slice(); }));
+      var c = tubes[sel][tubes[sel].length - 1], fromT = tubes[sel].slice(); var n = pour(tubes, sel, i, cap);
+      anim = { from: sel, to: i, n: n, c: c, t0: performance.now(), dur: 820, k: 0, fromT: fromT };
+      sel = -1; G.sfx('pour'); G.vib(10);
+    } else { G.sfx('bad'); sel = tubes[i].length ? i : -1; }
+  });
+  function afterPour() {
+    save();
+    var t = tubes[anim ? anim.to : 0];
+    if (tubes.some(function (a, i) { return a.length === cap && a.every(function (v) { return v === a[0]; }) && !a._done && (a._done = true); })) { G.sfx('coin'); G.vib(18); }
+    if (tubes.every(function (a) { return !a.length || (a.length === cap && a.every(function (v) { return v === a[0]; })); })) win();
+  }
+  function save() { G.save('water_cur', { lv: level, t: tubes, cap: cap, used: usedTube }); }
+  function start(L, resume) {
+    level = L; won = false; sel = -1; hist = []; anim = null;
+    var m = resume && resume.lv === L ? { t: resume.t, cap: resume.cap } : make(L);
+    tubes = m.t.map(function (a) { return a.slice(); }); cap = m.cap; usedTube = !!(resume && resume.used && resume.lv === L);
+    G.$('#lvl').textContent = 'Level ' + L + (cap === 5 ? ' · tall bottles' : '');
+    G.$('#menu').innerHTML = ''; G.$('#dock').classList.remove('hidden');
+    if (!gBack) gBack = G.pushBack(function () { gBack = null; menu(); });
+    place(); save();
+  }
+  function win() {
+    won = true; G.save('water_cur', null);
+    var st = usedTube ? 2 : 3; if (hist.length > (tubes.length * 3)) st = Math.min(st, 2);
+    SAVE.stars[level] = Math.max(SAVE.stars[level] || 0, st); if (level === SAVE.lv && level < MAX) SAVE.lv++; G.save('water', SAVE);
+    G.sfx('win'); G.confetti();
+    setTimeout(function () {
+      var m = G.modal('<div class="center"><div class="stars">' + [1, 2, 3].map(function (i) { return '<i class="' + (i <= st ? '' : 'no') + '" style="animation-delay:' + (i * .15) + 's">⭐</i>'; }).join('') + '</div><h2 style="margin:8px 0">Level ' + level + '</h2><p style="font-size:17px">' + G.esc(TONE.line('win')) + '</p><button class="btn pink wide" id="nx">Next ▶</button><div class="gap"></div><button class="btn ghost wide" id="mn">Levels</button></div>', { sticky: true });
+      G.$('#nx', m).onclick = function () { m.close(); start(Math.min(MAX, level + 1)); };
+      G.$('#mn', m).onclick = function () { m.close(); if (gBack) { gBack(); gBack = null; } menu(); };
+    }, 700);
+  }
+  G.$('#undo').onclick = function () { if (anim || won) return; var h = hist.pop(); if (!h) return G.sfx('bad'); tubes = h; tubes.forEach(function (a) { a._done = false; }); G.sfx('tap'); save(); };
+  G.$('#re').onclick = function () { if (anim) return; start(level); };
+  G.$('#tube').onclick = function () {
+    if (anim || won) return; if (usedTube) return G.toast('One extra bottle per level');
+    usedTube = true; hist.push(tubes.map(function (q) { return q.slice(); })); tubes.push([]); place(); G.sfx('pop'); save();
+  };
+
+  function menu() {
+    tubes = []; G.$('#lvl').textContent = ''; G.$('#dock').classList.add('hidden');
+    var cur = SAVE.lv, shown = Math.min(MAX, Math.max(60, Math.ceil(cur / 60) * 60));
+    function draw() {
+      var h = '<main class="page"><p class="mut" style="margin-top:0">Pour until every bottle holds one colour. You can only pour onto the same colour or into an empty bottle.</p><button class="btn pink wide" id="go">▶ Level ' + cur + '</button><div class="gap"></div><div class="lvgrid">';
+      for (var i = 1; i <= shown; i++) { var st = SAVE.stars[i] || 0; h += '<button class="lv ' + (st ? 'done' : i === cur ? 'cur' : '') + '" data-i="' + i + '">' + i + (st ? '<small>' + '★'.repeat(st) + '</small>' : '') + '</button>'; }
+      h += '</div>' + (shown < MAX ? '<div class="gap"></div><button class="btn ghost wide" id="more">Show more</button>' : '') + '</main>';
+      G.$('#menu').innerHTML = h;
+      G.$('#go').onclick = function () { start(cur); };
+      G.$$('#menu .lv').forEach(function (b) { b.onclick = function () { var i = +b.dataset.i; start(i); }; });
+      var mo = G.$('#more'); if (mo) mo.onclick = function () { var y = G.$('#menu .page').scrollTop; shown = Math.min(MAX, shown + 120); draw(); G.$('#menu .page').scrollTop = y; };
+    }
+    draw();
+  }
+  resize(); requestAnimationFrame(frame);
+  var cur = G.load('water_cur', null);
+  if (cur) start(cur.lv, cur); else menu();
+  window.__water = { make: make, spec: spec, solvable: solvable };
+})();
+</script>
+<script>RB.attach('water', null);</script>
+</body></html>

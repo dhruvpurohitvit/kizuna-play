@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Sugarlight</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css">
+<style>
+body{background:#2a1238;overflow:hidden}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;touch-action:none;display:block}
+.hud{position:fixed;left:0;right:0;top:0;z-index:5;padding:calc(var(--sat) + 8px) 12px 0;display:flex;gap:8px;align-items:stretch;pointer-events:none}
+.hud>*{pointer-events:auto}
+.hud .ib{width:44px;height:44px;border-radius:15px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.16);color:#fff;font-size:20px;backdrop-filter:blur(8px)}
+.mv{min-width:68px;border-radius:18px;background:linear-gradient(160deg,#ff7eb6,#b44cff);color:#fff;text-align:center;padding:4px 8px;box-shadow:0 6px 18px rgba(180,60,255,.45),inset 0 2px 0 rgba(255,255,255,.4)}
+.mv b{display:block;font:700 26px/1.05 Fredoka}.mv small{font:600 11px Fredoka;opacity:.85;letter-spacing:.5px}
+.gl{flex:1;display:flex;gap:6px;justify-content:center;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:18px;backdrop-filter:blur(8px);padding:4px 6px}
+.gi{display:flex;flex-direction:column;align-items:center;font:700 14px Fredoka;color:#fff;min-width:44px}
+.gi img{width:30px;height:30px}.gi .em{font-size:24px;line-height:30px}
+.gi.done{color:#7dffb2}
+.sc{position:fixed;left:14px;right:14px;top:calc(var(--sat) + 66px);z-index:5;height:12px;border-radius:8px;background:rgba(0,0,0,.25);overflow:visible}
+.sc i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#ffd36e,#ff7eb6,#b44cff);width:0;transition:width .4s}
+.sc span{position:absolute;top:-6px;font-size:16px;transform:translateX(-50%);filter:grayscale(1) opacity(.5)}
+.sc span.on{filter:none}
+.scn{position:fixed;right:16px;top:calc(var(--sat) + 82px);z-index:5;font:700 15px Fredoka;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.lvn2{position:fixed;left:16px;top:calc(var(--sat) + 82px);z-index:5;font:600 14px Fredoka;color:rgba(255,255,255,.8)}
+.tools{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:12px;padding:8px 12px calc(var(--sab) + 14px)}
+.tools button{width:62px;height:62px;border-radius:22px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.16);font-size:28px;position:relative;backdrop-filter:blur(8px)}
+.tools button.on{background:rgba(255,220,120,.45);box-shadow:0 0 0 3px #ffd36e}
+.tools button[disabled]{opacity:.35}
+.tools button small{position:absolute;right:-4px;top:-4px;background:#ff4f8b;color:#fff;font:700 12px Fredoka;border-radius:10px;padding:1px 6px}
+.pop{position:fixed;z-index:8;left:50%;top:42%;transform:translate(-50%,-50%);font:700 46px Fredoka;color:#fff;pointer-events:none;text-shadow:0 4px 0 #b44cff,0 8px 24px rgba(180,60,255,.7);animation:pp 1s ease-out forwards;white-space:nowrap}
+@keyframes pp{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}20%{transform:translate(-50%,-50%) scale(1.15);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+</style>
+</head><body>
+<canvas id="cv"></canvas>
+<div class="hud" id="hud" style="display:none"><button class="ib" id="bk">←</button><div class="gl" id="gl"></div><div class="mv"><b id="mv">0</b><small>MOVES</small></div></div>
+<div class="sc" id="scb" style="display:none"><i id="sci"></i><span id="s1">⭐</span><span id="s2">⭐</span><span id="s3">⭐</span></div>
+<div class="lvn2" id="lvl"></div><div class="scn" id="scn"></div>
+<div class="tools" id="tools" style="display:none"><button id="ham" title="Sugar hammer">🔨<small>1</small></button><button id="mus" title="Sound">🔊</button></div>
+<script src="../lib/three.min.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/rulebook.js"></script>
+<script src="../js/g3d.js"></script>
+<script src="../js/namebg.js"></script>
+<script src="../js/levels.js"></script>
+<script src="../js/m3core.js"></script>
+<script src="../js/m3moves.js"></script>
+<script>
+(function () {
+  G.pageHome = '../home.html';
+  var T = THREE;
+  var COL = [0xff3b5c, 0xff9a2e, 0xffd23f, 0x3ddc84, 0x3aa8ff, 0xa45cff];
+  var NAMES = ['cherry drops', 'orange cubes', 'lemon stars', 'mint drops', 'blue gems', 'grape rings'];
+  var WORLDS = [
+    ['Meringue Meadow', 'Where the first sugar-light fell and the hills turned soft.'],
+    ['Lemon Lantern Lane', 'Shopkeepers hang candied lemons that glow until dawn.'],
+    ['Gumdrop Harbour', 'Boats of wafer bob on a sea of strawberry syrup.'],
+    ['Caramel Cliffs', 'The cliffs remember every footstep, warmly.'],
+    ['Mint Fog Woods', 'A cool green mist. Listen: the trees hum.'],
+    ['The Sherbet Bridge', 'It fizzes underfoot. Nobody has ever fallen.'],
+    ['Cocoa Observatory', 'Astronomers here map the sweetest stars.'],
+    ['Honeycomb Hives', 'Golden halls, buzzing with gossip.'],
+    ['Ribbon Candy Rapids', 'The river ties itself in bows.'],
+    ['Marzipan Market', 'Everything is for sale, except the moon.'],
+    ['Rock Candy Caves', 'Crystals grow one sugar-grain a year.'],
+    ['Lavender Lagoon', 'The water tastes like a quiet evening.'],
+    ['Toffee Tower', 'Climb slowly. It is a little sticky.'],
+    ['Cotton Cloud Keep', 'A castle you can almost sleep on.'],
+    ['Pistachio Pass', 'The mountain road where the wind sings.'],
+    ['Licorice Lighthouse', 'It turns once a night and points home.'],
+    ['Peppermint Pier', 'Red and white boards, cold and bright.'],
+    ['Butterscotch Bay', 'Sunsets here last a little longer.'],
+    ['Nougat Nebula', 'Out past the sky, the sweets keep going.'],
+    ['The Sugarlight Throne', 'Where it all began. Where it all shines.']
+  ];
+  var PAL = [['#ff9ec7', '#8a4bd6', '#ff7eb6', '#b44cff'], ['#ffd88a', '#ff7a59', '#ffb347', '#ff5f6d'], ['#8ee6ff', '#4a5bd6', '#4cc9f0', '#7b5cff'], ['#ffc48a', '#8a3f2a', '#ff9a4d', '#c0582e'], ['#a8ffcf', '#1f7a6a', '#3ddc97', '#169e84'],
+    ['#ffb3e6', '#ff6a3d', '#ff79c6', '#ff6a3d'], ['#9a7bff', '#1a1446', '#7c5cff', '#3d2fa0'], ['#ffe27a', '#b8730a', '#ffcf3a', '#e8901a'], ['#9ee7ff', '#e25aa8', '#5bd0ff', '#e25aa8'], ['#ffd0a8', '#7a3e6a', '#ffab7a', '#a74d8a']];
+  var worlds = []; for (var i = 0; i < 50; i++) { var w = WORLDS[i % 20], p = PAL[i % PAL.length]; worlds.push({ n: w[0] + (i >= 20 ? (i >= 40 ? ' · Starlit' : ' · Twilight') : ''), lore: w[1], a: p[0], b: p[1], a2: p[2], b2: p[3], deco: ['🍬', '🧁', '🍭', '☁️', '✨', '🍩', '🍓'] }); }
+
+  /* ---------------- stage ---------------- */
+  var cv = G.$('#cv');
+  var st = G3.stage(cv, { env: 'candy', fov: 30, hemi: 0.45, sun: 1.0, sky: 0xffeef8, ground: 0x6a3a7a, exposure: 0.92, tone: 'none' });
+  var bgTex = G3.gradientBg(['#ff8cc6', '#b77cff', '#5a3cb0', '#26134f']); st.scene.background = bgTex;
+  var sparks = G3.sparks(st, 900); sparks.size(0.28);
+  /* floating sugar motes */
+  (function () {
+    var n = 70, g = new T.BufferGeometry(), p = new Float32Array(n * 3), sp = [];
+    for (var i = 0; i < n; i++) { p[i * 3] = (Math.random() - .5) * 16; p[i * 3 + 1] = (Math.random() - .5) * 22; p[i * 3 + 2] = -3 - Math.random() * 6; sp.push(0.2 + Math.random() * 0.4); }
+    g.setAttribute('position', new T.BufferAttribute(p, 3));
+    var m = new T.Points(g, new T.PointsMaterial({ size: 0.35, map: G3.dotTex(), color: 0xfff0ff, transparent: true, opacity: .55, depthWrite: false, blending: T.AdditiveBlending }));
+    st.scene.add(m);
+    st.loop(function (dt) { for (var i = 0; i < n; i++) { p[i * 3 + 1] += sp[i] * dt; if (p[i * 3 + 1] > 11) p[i * 3 + 1] = -11; } g.attributes.position.needsUpdate = true; });
+  })();
+
+  /* ---------------- sweets ---------------- */
+  var GEO = [];
+  (function () {
+    var s0 = new T.SphereGeometry(0.4, 32, 20); s0.scale(1, 0.92, 0.9); GEO[0] = s0;
+    GEO[1] = G3.roundBox(0.7, 0.7, 0.55, 0.16, 3);
+    var sh = new T.Shape(); for (var i = 0; i < 10; i++) { var a = i / 10 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.2 : 0.44; if (i) sh.lineTo(Math.cos(a) * r, Math.sin(a) * r); else sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+    var g2 = new T.ExtrudeGeometry(sh, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.07, bevelSegments: 4 }); g2.translate(0, 0, -0.09); g2.computeVertexNormals(); GEO[2] = g2;
+    var pts = []; for (var j = 0; j <= 20; j++) { var t = j / 20, y = -0.38 + t * 0.8, rr = Math.sin(Math.PI * Math.pow(t, 0.75)) * 0.36 * (1 - t * 0.35); pts.push(new T.Vector2(Math.max(0.001, rr), y)); }
+    GEO[3] = new T.LatheGeometry(pts, 32);
+    GEO[4] = new T.OctahedronGeometry(0.43, 0); GEO[4].scale(1, 1.1, 0.7);
+    GEO[5] = new T.TorusGeometry(0.26, 0.15, 20, 36);
+    GEO.seed = new T.SphereGeometry(0.33, 24, 16);
+    GEO.cap = new T.ConeGeometry(0.36, 0.28, 24); GEO.cap.translate(0, 0.32, 0);
+    GEO.bar = new T.BoxGeometry(0.9, 0.08, 0.08);
+    GEO.prism = new T.IcosahedronGeometry(0.42, 1);
+    (function () { var c = [], pos = GEO.prism.attributes.position, col = new T.Color(); for (var i = 0; i < pos.count; i++) { col.setHSL(((pos.getX(i) + pos.getY(i)) * 0.6 + 1) % 1, 0.9, 0.62); c.push(col.r, col.g, col.b); } GEO.prism.setAttribute('color', new T.Float32BufferAttribute(c, 3)); })();
+  })();
+  var MAT = COL.map(function (c, i) { return G3.glossy(c, { rough: i === 4 ? 0.1 : 0.25, flat: i === 4, env: 0.55, emissive: c, ei: 0.16 }); });
+  var M_SEED = G3.glossy(0xe9b44c, { rough: 0.35, metal: 0.4 }), M_CAP = G3.glossy(0x7a4a2a, { rough: 0.6, coat: 0.3 });
+  var M_BAR = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.9, roughness: .3 });
+  var M_PRISM = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.05, clearcoat: 1, flatShading: true, emissive: 0x332244, envMapIntensity: 1.6 });
+  var M_BOMB = new T.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.85 });
+
+  function makeTile(t) {
+    var g = new T.Group(), m;
+    if (t.k < 0) { m = new T.Mesh(GEO.seed, M_SEED); var cap = new T.Mesh(GEO.cap, M_CAP); g.add(cap); }
+    else if (t.sp === 'p') { m = new T.Mesh(GEO.prism, M_PRISM); }
+    else m = new T.Mesh(GEO[t.k], MAT[t.k]);
+    g.add(m); g.userData = { body: m, k: t.k, sp: t.sp, id: t.id, ph: Math.random() * 6 };
+    if (t.sp === 'h' || t.sp === 'v') { for (var i = -1; i <= 1; i += 2) { var b = new T.Mesh(GEO.bar, M_BAR); b.position.set(t.sp === 'h' ? 0 : i * 0.16, t.sp === 'h' ? i * 0.16 : 0, 0.32); if (t.sp === 'v') b.rotation.z = Math.PI / 2; g.add(b); } }
+    if (t.sp === 'b') { var cage = new T.Mesh(new T.IcosahedronGeometry(0.5, 1), M_BOMB); g.add(cage); g.userData.cage = cage; }
+    return g;
+  }
+
+  /* icons for the goal bar (rendered once from the real 3D sweets) */
+  var ICON = {};
+  function makeIcons() {
+    var c = document.createElement('canvas'); c.width = c.height = 96;
+    var r = new T.WebGLRenderer({ canvas: c, alpha: true, antialias: true, preserveDrawingBuffer: true }); r.toneMapping = T.ACESFilmicToneMapping;
+    var s = new T.Scene(); s.environment = G3.env(r, 'candy'); s.add(new T.HemisphereLight(0xffffff, 0x664477, 0.8)); var dl = new T.DirectionalLight(0xffffff, 1.1); dl.position.set(2, 3, 4); s.add(dl);
+    var cam = new T.PerspectiveCamera(30, 1, 0.1, 10); cam.position.set(0, 0, 2.2);
+    function snap(obj, key) { s.add(obj); obj.rotation.set(0.2, -0.3, 0); r.render(s, cam); ICON[key] = c.toDataURL(); s.remove(obj); }
+    for (var k = 0; k < 6; k++) snap(makeTile({ k: k, sp: '' }), 'k' + k);
+    snap(makeTile({ k: -1, sp: '' }), 'seed');
+    r.dispose();
+  }
+
+  /* ---------------- board view ---------------- */
+  var B, S, L = 1, view = new T.Group(), tileMesh = {}, cellMesh = [], frostMesh = {}, crateMesh = {}, lockMesh = {}, busy = false, hammer = 1, hammerOn = false, extra = false, lastAct = 0, hintT = null;
+  st.scene.add(view);
+  var M_CELL = [G3.glossy(0xffffff, { opacity: 0.32, rough: 0.15, coat: 1 }), G3.glossy(0xf4e6ff, { opacity: 0.22, rough: 0.15 })];
+  var M_TRAY = G3.glossy(0xffffff, { opacity: 0.18, rough: 0.05, coat: 1, env: 1.5 });
+  var M_FROST = [null, G3.glossy(0xd8f2ff, { opacity: 0.8, rough: 0.08, emissive: 0x8fd8ff, ei: 0.45 }), G3.glossy(0x7cc8ff, { opacity: 0.92, rough: 0.08, emissive: 0x3a9aff, ei: 0.5 })];
+  var crateTex = G3.canvasTex(128, 128, function (x, w, h) {
+    x.fillStyle = '#c98a4b'; x.fillRect(0, 0, w, h);
+    for (var i = 0; i < 4; i++) { x.fillStyle = i % 2 ? '#b97a3d' : '#d39a5c'; x.fillRect(0, i * 32, w, 30); x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(0, i * 32 + 30, w, 2); for (var k = 0; k < 6; k++) { x.fillStyle = 'rgba(90,50,20,.18)'; x.fillRect(Math.random() * w, i * 32 + Math.random() * 28, 30 + Math.random() * 40, 1.5); } }
+    x.strokeStyle = '#7a4a22'; x.lineWidth = 10; x.strokeRect(5, 5, w - 10, h - 10); x.beginPath(); x.moveTo(8, 8); x.lineTo(w - 8, h - 8); x.stroke();
+  });
+  var M_CRATE = [null, new T.MeshStandardMaterial({ map: crateTex, roughness: 0.75 }), new T.MeshStandardMaterial({ map: crateTex, roughness: 0.5, metalness: 0.3, color: 0xb8c4d8 })];
+  var GEO_CELL = G3.roundBox(0.94, 0.94, 0.1, 0.16, 2), GEO_FROST = G3.roundBox(0.96, 0.96, 0.16, 0.18, 2), GEO_CRATE = G3.roundBox(0.92, 0.92, 0.7, 0.1, 2);
+  var GEO_LOCK = new T.TorusGeometry(0.42, 0.06, 10, 40), M_LOCK = G3.glossy(0xffd36e, { metal: 0.9, rough: 0.25 });
+
+  function pos(x, y) { return new T.Vector3(x - (S.w - 1) / 2, (S.h - 1) / 2 - y, 0); }
+  function clearView() { while (view.children.length) view.remove(view.children[0]); tileMesh = {}; frostMesh = {}; crateMesh = {}; lockMesh = {}; }
+  function fit() {
+    if (!S) return;
+    var aspect = st.w / st.h, needW = S.w + 0.8, needH = S.h + 0.8, fov = st.cam.fov * Math.PI / 180;
+    var topPad = 1.9, botPad = 1.5; /* world units reserved for HUD */
+    var dH = (needH + topPad + botPad) / 2 / Math.tan(fov / 2), dW = needW / 2 / Math.tan(fov / 2) / aspect, d = Math.max(dH, dW);
+    st.cam.position.set(0, -0.15 + (botPad - topPad) / 2 * -1 * 0.5, d); st.cam.lookAt(0, (topPad - botPad) / 2 * 0.5 * 0 + 0.0, 0);
+    view.position.y = -(topPad - botPad) / 2;
+    view.rotation.x = -0.12;
+  }
+  st.onResize = fit;
+
+  function build() {
+    clearView();
+    var tray = new T.Mesh(G3.roundBox(S.w + 0.5, S.h + 0.5, 0.3, 0.4, 3), M_TRAY); tray.position.z = -0.32; view.add(tray);
+    for (var y = 0; y < S.h; y++) for (var x = 0; x < S.w; x++) {
+      var c = B.cells[y][x]; if (!c) continue;
+      var cm = new T.Mesh(GEO_CELL, M_CELL[(x + y) % 2]); cm.position.copy(pos(x, y)); cm.position.z = -0.12; view.add(cm);
+      if (c.frost) setFrost(x, y, c.frost);
+      if (c.crate) setCrate(x, y, c.crate);
+    }
+    M3.allTiles(B).forEach(function (t) { addTile(t, pos(t.x, t.y)); });
+    for (y = 0; y < S.h; y++) for (x = 0; x < S.w; x++) { var c2 = B.cells[y][x]; if (c2 && c2.t && c2.t.lock) setLock(c2.t.id, true); }
+    fit();
+  }
+  function addTile(t, p) { var m = makeTile(t); m.position.copy(p); view.add(m); tileMesh[t.id] = m; return m; }
+  function setFrost(x, y, n) {
+    var k = x + ',' + y, m = frostMesh[k];
+    if (m && !n) { G3.tween(m.scale, { x: 1.3, y: 1.3 }, 220, 'out'); G3.tween(m.material = m.material.clone(), { opacity: 0 }, 220, 'out', function () { view.remove(m); }); sparks.burst(view.localToWorld(pos(x, y)), 0xbfe8ff, 10, 2.5); delete frostMesh[k]; return; }
+    if (!n) return;
+    if (!m) { m = new T.Mesh(GEO_FROST, M_FROST[n]); m.position.copy(pos(x, y)); m.position.z = -0.05; view.add(m); frostMesh[k] = m; }
+    else { m.material = M_FROST[n]; sparks.burst(view.localToWorld(pos(x, y)), 0xbfe8ff, 8, 2); }
+  }
+  function setCrate(x, y, n) {
+    var k = x + ',' + y, m = crateMesh[k];
+    if (m && !n) { sparks.burst(view.localToWorld(pos(x, y)), 0xc98a4b, 16, 3.5); G3.tween(m.scale, { x: 0, y: 0, z: 0 }, 240, 'in', function () { view.remove(m); }); delete crateMesh[k]; return; }
+    if (!n) return;
+    if (!m) { m = new T.Mesh(GEO_CRATE, M_CRATE[n]); m.position.copy(pos(x, y)); m.position.z = 0.05; m.rotation.set(0.05, 0.05, 0); view.add(m); crateMesh[k] = m; }
+    else { m.material = M_CRATE[n]; G3.tween(m.rotation, { z: 0.2 }, 80, 'out', function () { G3.tween(m.rotation, { z: 0 }, 260, 'bounce'); }); sparks.burst(view.localToWorld(pos(x, y)), 0xc98a4b, 8, 2.5); }
+  }
+  function setLock(id, on) {
+    var tm = tileMesh[id]; if (!tm) return;
+    if (on) { var l = new T.Mesh(GEO_LOCK, M_LOCK); l.position.z = 0.25; tm.add(l); tm.userData.lock = l; }
+    else if (tm.userData.lock) { var l2 = tm.userData.lock; G3.tween(l2.scale, { x: 1.8, y: 1.8, z: 1.8 }, 220, 'out', function () { tm.remove(l2); }); tm.userData.lock = null; }
+  }
+
+  /* idle life: gentle bob, specials spin, seeds sway */
+  st.loop(function (dt, t) {
+    for (var id in tileMesh) {
+      var m = tileMesh[id], u = m.userData;
+      u.body.rotation.y = Math.sin(t * 1.3 + u.ph) * 0.25 + (u.sp === 'p' ? t * 1.5 : 0);
+      u.body.rotation.x = Math.sin(t * 0.9 + u.ph) * 0.12;
+      if (u.k === 2) u.body.rotation.z = Math.sin(t + u.ph) * 0.15;
+      if (u.cage) { u.cage.rotation.y = t * 1.2; u.cage.rotation.x = t * 0.7; var s = 1 + Math.sin(t * 5) * 0.05; u.cage.scale.set(s, s, s); }
+    }
+    if (!busy && B && Date.now() - lastAct > 9000 && !hintT && !over) showHint();
+  });
+
+  /* ---------------- HUD ---------------- */
+  function goalHTML() {
+    var g = S.goal, h = '';
+    if (g.t === 'score') h = '<div class="gi"><span class="em">🎯</span>' + fmt(Math.max(0, g.n - B.score)) + '</div>';
+    if (g.t === 'collect') g.k.forEach(function (p) { var left = Math.max(0, p[1] - (B.collected[p[0]] || 0)); h += '<div class="gi' + (left ? '' : ' done') + '"><img src="' + ICON['k' + p[0]] + '">' + (left || '✓') + '</div>'; });
+    if (g.t === 'frost') h = '<div class="gi' + (B.frostLeft ? '' : ' done') + '"><span class="em">❄️</span>' + (B.frostLeft || '✓') + '</div>';
+    if (g.t === 'crate') h = '<div class="gi' + (B.crateLeft ? '' : ' done') + '"><span class="em">📦</span>' + (B.crateLeft || '✓') + '</div>';
+    if (g.t === 'seed') { var l = Math.max(0, g.n - B.seedsOut); h = '<div class="gi' + (l ? '' : ' done') + '"><img src="' + ICON.seed + '">' + (l || '✓') + '</div>'; }
+    return h;
+  }
+  function fmt(n) { return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : String(n); }
+  var STAR = [0, 0, 0];
+  function hud() {
+    G.$('#gl').innerHTML = goalHTML(); G.$('#mv').textContent = B.moves;
+    var top = STAR[2] * 1.1, f = Math.min(1, B.score / top);
+    G.$('#sci').style.width = (f * 100) + '%';
+    for (var i = 0; i < 3; i++) { var e = G.$('#s' + (i + 1)); e.style.left = (STAR[i] / top * 100) + '%'; e.classList.toggle('on', B.score >= STAR[i] && M3.won(B) || B.score >= STAR[i] && i === 0 && false); }
+    G.$('#scn').textContent = B.score.toLocaleString();
+    var hb = G.$('#ham'); hb.disabled = hammer < 1; hb.querySelector('small').textContent = hammer;
+  }
+  function popText(s) { var e = G.h('<div class="pop">' + s + '</div>'); document.body.appendChild(e); setTimeout(function () { e.remove(); }, 1000); }
+
+  /* ---------------- playback ---------------- */
+  var WORDS = ['', '', 'Sweet!', 'Lovely!', 'Dazzling!', 'Delicious!', 'Sugarlight!'];
+  function play(steps) {
+    var p = Promise.resolve();
+    steps.forEach(function (s) { p = p.then(function () { return stepAnim(s); }); });
+    return p;
+  }
+  function stepAnim(s) {
+    if (s.t === 'swap') {
+      var ta = tileAt(s.a), tb = tileAt(s.b);
+      var pa = pos(s.a[0], s.a[1]), pb = pos(s.b[0], s.b[1]);
+      var ma = tileMesh[ta], mb = tileMesh[tb];
+      /* the logic already swapped them when ok; find meshes by position before swap */
+      return Promise.resolve();
+    }
+    if (s.t === 'clear') {
+      var cx = 0, cy = 0;
+      s.fx.forEach(function (f) { beam(f); });
+      s.removed.forEach(function (r) {
+        var m = tileMesh[r.id]; if (!m) return; delete tileMesh[r.id];
+        var wp = view.localToWorld(m.position.clone()); cx += wp.x; cy += wp.y;
+        sparks.burst(wp, r.k >= 0 ? COL[r.k] : 0xffd36e, 9, 3.2);
+        G3.tween(m.scale, { x: 1.25, y: 1.25, z: 1.25 }, 70, 'out', function () { G3.tween(m.scale, { x: 0.01, y: 0.01, z: 0.01 }, 150, 'in', function () { view.remove(m); }); });
+      });
+      s.frost.forEach(function (f) { setFrost(f[0], f[1], f[2]); });
+      s.crate.forEach(function (f) { setCrate(f[0], f[1], f[2]); });
+      s.locks.forEach(function (l) { setLock(l[2], false); });
+      s.made.forEach(function (t) { var m = addTile(t, pos(t.x, t.y)); m.scale.set(0.01, 0.01, 0.01); G3.tween(m.scale, { x: 1, y: 1, z: 1 }, 380, 'back', null, 140); sparks.burst(view.localToWorld(pos(t.x, t.y)), 0xffffff, 18, 4); });
+      if (s.combo >= 2) popText(WORDS[Math.min(6, s.combo)]);
+      G.sfx(s.combo >= 3 ? 'coin' : 'pop'); if (s.fx.length) { G.sfx('whoosh'); G.vib(25); }
+      hud();
+      return G3.wait(s.fx.length ? 330 : 240);
+    }
+    if (s.t === 'fall') {
+      var maxD = 0;
+      s.moves.forEach(function (mv) { var m = tileMesh[mv.id]; if (!m) return; var to = pos(mv.x, mv.y), d = m.position.distanceTo(to); maxD = Math.max(maxD, d); G3.tween(m.position, { x: to.x, y: to.y }, 140 + d * 70, 'bounce'); });
+      s.spawn.forEach(function (sp) {
+        var to = pos(sp.x, sp.y), m = addTile(sp, to.clone()); m.position.y = to.y + sp.from;
+        var d = m.position.y - to.y; maxD = Math.max(maxD, d);
+        G3.tween(m.position, { y: to.y }, 140 + d * 70, 'bounce');
+      });
+      G.sfx('drop');
+      return G3.wait(160 + maxD * 70);
+    }
+    if (s.t === 'seedOut') {
+      s.out.forEach(function (o) { var m = tileMesh[o.id]; if (!m) return; delete tileMesh[o.id]; sparks.burst(view.localToWorld(m.position.clone()), 0xffd36e, 30, 4); G3.tween(m.position, { y: m.position.y - 1.2 }, 400, 'in'); G3.tween(m.scale, { x: 0.01, y: 0.01, z: 0.01 }, 420, 'in', function () { view.remove(m); }); });
+      G.sfx('win'); hud(); return G3.wait(420);
+    }
+    if (s.t === 'shuffle') {
+      G.toast('No moves left, shuffling'); G.sfx('whoosh');
+      s.tiles.forEach(function (t) { var m = tileMesh[t.id]; if (!m) return; var to = pos(t.x, t.y); G3.tween(m.position, { x: to.x, y: to.y }, 500, 'inOut'); });
+      return G3.wait(560);
+    }
+    return Promise.resolve();
+  }
+  function tileAt(p) { var c = B.cells[p[1]][p[0]]; return c && c.t ? c.t.id : null; }
+  var M_BEAM = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false });
+  function beam(f) {
+    var p = pos(f.x, f.y);
+    function bar(horizontal) {
+      var m = new T.Mesh(new T.PlaneGeometry(horizontal ? S.w + 1 : 0.5, horizontal ? 0.5 : S.h + 1), M_BEAM.clone());
+      m.position.set(horizontal ? 0 : p.x, horizontal ? p.y : 0, 0.5); view.add(m);
+      G3.tween(m.scale, horizontal ? { y: 0.05 } : { x: 0.05 }, 380, 'in'); G3.tween(m.material, { opacity: 0 }, 400, 'in', function () { view.remove(m); });
+    }
+    function ring(r, col) {
+      var m = new T.Mesh(new T.RingGeometry(0.2, 0.45, 40), M_BEAM.clone()); m.material.color.set(col || 0xffffff); m.position.set(p.x, p.y, 0.5); view.add(m);
+      G3.tween(m.scale, { x: r, y: r }, 420, 'out'); G3.tween(m.material, { opacity: 0 }, 440, 'in', function () { view.remove(m); });
+    }
+    if (f.k === 'h') bar(true); else if (f.k === 'v') bar(false);
+    else if (f.k === 'b') ring(4); else if (f.k === 'bb') ring(8);
+    else if (f.k === 'hb') { for (var d = -1; d <= 1; d++) { var a = new T.Mesh(new T.PlaneGeometry(S.w + 1, 0.4), M_BEAM.clone()); a.position.set(0, p.y + d, 0.5); view.add(a); fade(a); var b = new T.Mesh(new T.PlaneGeometry(0.4, S.h + 1), M_BEAM.clone()); b.position.set(p.x + d, 0, 0.5); view.add(b); fade(b); } }
+    else if (f.k === 'p' || f.k === 'pp') { ring(10, f.col != null && f.col >= 0 ? COL[f.col] : 0xffffff); ring(6, 0xffffff); }
+    function fade(m) { G3.tween(m.material, { opacity: 0 }, 420, 'in', function () { view.remove(m); }); }
+  }
+
+  /* ---------------- input ---------------- */
+  var plane = new T.Plane(new T.Vector3(0, 0, 1), 0), down = null, sel = null, selRing = null, over = false;
+  function cellFrom(cx, cy) {
+    var p = st.toPlane(cx, cy, plane); if (!p) return null;
+    view.worldToLocal(p);
+    var x = Math.round(p.x + (S.w - 1) / 2), y = Math.round((S.h - 1) / 2 - p.y);
+    if (x < 0 || y < 0 || x >= S.w || y >= S.h || !B.cells[y][x]) return null;
+    return [x, y];
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    if (busy || over || !B) return;
+    var c = cellFrom(e.clientX, e.clientY); if (!c) return;
+    lastAct = Date.now(); clearHint();
+    if (hammerOn) { useHammer(c); return; }
+    down = { c: c, x: e.clientX, y: e.clientY };
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!down || busy) return;
+    var dx = e.clientX - down.x, dy = e.clientY - down.y, th = Math.max(18, st.w / S.w * 0.35);
+    if (Math.abs(dx) < th && Math.abs(dy) < th) return;
+    var to = Math.abs(dx) > Math.abs(dy) ? [down.c[0] + Math.sign(dx), down.c[1]] : [down.c[0], down.c[1] + Math.sign(dy)];
+    var a = down.c; down = null; setSel(null); tryMove(a, to);
+  });
+  cv.addEventListener('pointerup', function (e) {
+    if (!down) return; var c = down.c; down = null;
+    if (sel && Math.abs(sel[0] - c[0]) + Math.abs(sel[1] - c[1]) === 1) { var a = sel; setSel(null); tryMove(a, c); }
+    else if (sel && sel[0] === c[0] && sel[1] === c[1]) setSel(null);
+    else setSel(c);
+  });
+  function setSel(c) {
+    sel = c;
+    if (selRing) { view.remove(selRing); selRing = null; }
+    if (c) { selRing = new T.Mesh(new T.RingGeometry(0.44, 0.52, 40), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9 })); selRing.position.copy(pos(c[0], c[1])); selRing.position.z = 0.45; view.add(selRing); G.sfx('tap'); }
+  }
+  function tryMove(a, b) {
+    if (b[0] < 0 || b[1] < 0 || b[0] >= S.w || b[1] >= S.h || !B.cells[b[1]][b[0]]) return;
+    var ca = B.cells[a[1]][a[0]], cb = B.cells[b[1]][b[0]];
+    if (!ca.t || !cb.t || ca.t.lock || cb.t.lock) { G.sfx('bad'); if (ca.t && ca.t.lock || cb.t && cb.t.lock) G.toast('Locked: match it to free it'); return; }
+    var ida = ca.t.id, idb = cb.t.id, ma = tileMesh[ida], mb = tileMesh[idb], pa = pos(a[0], a[1]), pb = pos(b[0], b[1]);
+    busy = true;
+    var res = M3.move(B, a, b);
+    G.sfx('flip');
+    G3.tween(ma.position, { x: pb.x, y: pb.y, z: 0.3 }, 170, 'inOut'); G3.tween(mb.position, { x: pa.x, y: pa.y, z: -0.2 }, 170, 'inOut');
+    G3.wait(180).then(function () {
+      ma.position.z = 0; mb.position.z = 0;
+      if (!res.ok) {
+        G.sfx('bad'); G.vib(30);
+        G3.tween(ma.position, { x: pa.x, y: pa.y }, 170, 'inOut'); G3.tween(mb.position, { x: pb.x, y: pb.y }, 170, 'inOut');
+        return G3.wait(180).then(function () { busy = false; });
+      }
+      return play(res.steps.slice(1)).then(after);
+    });
+  }
+  function after() {
+    busy = false; hud(); lastAct = Date.now();
+    if (M3.won(B)) return finish(true);
+    if (B.moves <= 0) return finish(false);
+  }
+  function useHammer(c) {
+    var cell = B.cells[c[1]][c[0]]; if (!cell.t && !cell.crate) return;
+    if (cell.t && cell.t.k < 0) { G.toast('Seeds can’t be broken. Bring them down.'); return; }
+    hammer--; hammerOn = false; G.$('#ham').classList.remove('on'); busy = true;
+    var steps = M3.smash(B, c);
+    G.sfx('bad'); G.vib(40);
+    play(steps).then(after);
+  }
+  /* hammer support in the rules: clear one cell without spending a move */
+  M3.smash = function (B, c) {
+    var steps = [], hit = {}; hit[c[0] + ',' + c[1]] = c;
+    var C = B; /* reuse internals through a tiny local clear */
+    var cell = B.cells[c[1]][c[0]], removed = [], crate = [], frost = [], locks = [];
+    if (cell.crate) { cell.crate--; crate.push([c[0], c[1], cell.crate]); if (!cell.crate) B.crateLeft--; }
+    else if (cell.t) { if (cell.frost) { cell.frost--; B.frostLeft--; frost.push([c[0], c[1], cell.frost]); } removed.push({ id: cell.t.id, k: cell.t.k, x: c[0], y: c[1] }); B.collected[cell.t.k] = (B.collected[cell.t.k] || 0) + 1; cell.t = null; B.score += 60; }
+    steps.push({ t: 'clear', removed: removed, made: [], fx: [{ k: 'b', x: c[0], y: c[1] }], frost: frost, crate: crate, locks: locks, score: 60, combo: 1 });
+    /* fall + cascades through a zero-length swap-less move */
+    var r = M3.settle(B); return steps.concat(r);
+  };
+
+  /* ---------------- hints (only when idle for a while) ---------------- */
+  function showHint() {
+    var h = M3.hint(B); if (!h) return;
+    var ids = [tileAt(h[0]), tileAt(h[1])];
+    hintT = { ids: ids, base: ids.map(function (id) { return tileMesh[id] && tileMesh[id].position.clone(); }) };
+    var t0 = performance.now();
+    hintT.fn = function () {
+      if (!hintT) return;
+      var k = (performance.now() - t0) / 1000, d = [h[1][0] - h[0][0], h[0][1] - h[1][1]];
+      ids.forEach(function (id, i) { var m = tileMesh[id]; if (!m || !hintT.base[i]) return; var s = Math.sin(k * 8) * 0.08 * (i ? -1 : 1); m.position.x = hintT.base[i].x + d[0] * s; m.position.y = hintT.base[i].y + d[1] * s; });
+    };
+    st.loop(function () { hintT && hintT.fn && hintT.fn(); });
+  }
+  function clearHint() {
+    if (!hintT) return;
+    hintT.ids.forEach(function (id, i) { var m = tileMesh[id]; if (m && hintT.base[i]) m.position.copy(hintT.base[i]); });
+    hintT.fn = null; hintT = null;
+  }
+
+  /* ---------------- level flow ---------------- */
+  var map = LV.map({ id: 'sugar', title: 'Sugarlight', max: 1000, worlds: worlds, onPlay: start });
+  function goalText() {
+    var g = S.goal;
+    if (g.t === 'score') return 'Score ' + g.n.toLocaleString() + ' points.';
+    if (g.t === 'collect') return 'Collect ' + g.k.map(function (p) { return p[1] + ' ' + NAMES[p[0]]; }).join(' and ') + '.';
+    if (g.t === 'frost') return 'Melt all the frost. Match on top of it.';
+    if (g.t === 'crate') return 'Break every crate. Match right next to them.';
+    if (g.t === 'seed') return 'Bring ' + g.n + ' moon seeds down to the bottom.';
+  }
+  function tip() {
+    if (L === 1) return 'Swipe a sweet into its neighbour to line up 3 of the same.';
+    if (L === 2) return 'Line up 4 to make a Comet. It clears a whole line.';
+    if (L === 3) return 'An L or T shape makes a Burst. Line up 5 for a Prism.';
+    if (L === 4) return 'Swap two specials together for a bigger blast.';
+    if (S.goal.t === 'seed' && L < 30) return 'Seeds can’t be matched. Clear the sweets below them.';
+    if (S.locks.length && L < 60) return 'Golden rings lock a sweet. Match it to free it.';
+    if (S.goal.t === 'frost' && L < 14) return 'Frost melts when a match happens on top of it.';
+    return '';
+  }
+  function start(Lv) {
+    L = Lv; S = M3.spec(L, window.M3MOVES); B = M3.create(S, L * 31 + 7 + (G.load('sugar_try', 0)));
+    hammer = 1; hammerOn = false; extra = false; over = false; clearHint();
+    STAR = [0, 0, 0];
+    var base = S.goal.t === 'score' ? S.goal.n : 8000 + Math.min(1, L / 600) * 12000;
+    STAR = [base * 0.5, base * 1.0, base * 1.6];
+    build(); guardBack();
+    ['hud', 'scb', 'tools'].forEach(function (id) { G.$('#' + id).style.display = ''; });
+    G.$('#lvl').textContent = 'Level ' + L; hud();
+    var w = map.world(L), t = tip();
+    busy = true;
+    LV.sheet('<h3>Level ' + L + '</h3><p style="margin-bottom:4px">' + G.esc(w.n) + '</p><div class="goals"><div class="goal"><span>' + (S.goal.t === 'collect' ? S.goal.k.map(function (p) { return '<img src="' + ICON['k' + p[0]] + '" width="34">'; }).join('') : (S.goal.t === 'seed' ? '<img src="' + ICON.seed + '" width="34">' : { score: '🎯', frost: '❄️', crate: '📦' }[S.goal.t])) + '</span>' + G.esc(goalText()) + '</div><div class="goal"><span>👆</span>' + S.moves + ' moves</div></div>' + (t ? '<p>💡 ' + G.esc(t) + '</p>' : ''),
+      [{ t: 'Play', c: 'mint', f: function () { busy = false; lastAct = Date.now(); intro(); } }, { t: 'Map', f: toMap }], { onBack: toMap });
+  }
+  function intro() {
+    for (var id in tileMesh) { var m = tileMesh[id], y = m.position.y; m.position.y = y + 8 + Math.random() * 2; G3.tween(m.position, { y: y }, 500 + Math.random() * 300, 'bounce'); }
+    G.sfx('whoosh');
+  }
+  function toMap() { over = true; if (unBack) { unBack(); unBack = null; } ['hud', 'scb', 'tools'].forEach(function (id) { G.$('#' + id).style.display = 'none'; }); G.$('#lvl').textContent = ''; G.$('#scn').textContent = ''; clearView(); map.show(L); }
+  function finish(win) {
+    over = true; clearHint();
+    if (win) {
+      /* leftover moves become little bonus sparks */
+      var bonus = B.moves * 120; B.score += bonus;
+      var stars = extra ? 1 : (B.score >= STAR[2] ? 3 : (B.score >= STAR[1] ? 2 : 1));
+      stars = Math.max(stars, extra ? 1 : M3.starsFor(B));
+      LV.record('sugar', L, stars); G.save('sugar_try', 0);
+      G.sfx('win'); G.confetti(150);
+      setTimeout(function () {
+        LV.sheet('<h3>' + (stars === 3 ? 'Perfect!' : 'Level ' + L + ' clear!') + '</h3><div class="big">' + LV.starStr(stars) + '</div><p>Score ' + B.score.toLocaleString() + (bonus ? ' · +' + bonus + ' for moves left' : '') + '</p>' + (L % 20 === 0 ? '<div class="lore">' + G.esc(map.world(L + 1).n) + ' opens. ' + G.esc(map.world(L + 1).lore) + '</div>' : ''),
+          [{ t: L < 1000 ? 'Next level' : 'All 1000 done!', c: 'mint', f: function () { if (L < 1000) start(L + 1); else toMap(); } }, { t: 'Replay', f: function () { start(L); } }, { t: 'Map', f: toMap }], { onBack: toMap });
+      }, 700);
+    } else {
+      G.sfx('lose'); G.save('sugar_try', G.load('sugar_try', 0) + 1);
+      var near = describeLeft();
+      LV.sheet('<h3>Out of moves</h3><p>' + G.esc(near) + '</p>',
+        (extra ? [] : [{ t: '+5 moves (keeps 1 star max)', c: 'mint', f: function () { extra = true; B.moves += 5; over = false; hud(); } }])
+          .concat([{ t: 'Try again', c: extra ? 'mint' : 'ghost', f: function () { start(L); } }, { t: 'Map', f: toMap }]), { onBack: toMap });
+    }
+  }
+  function describeLeft() {
+    var g = S.goal;
+    if (g.t === 'score') return 'Only ' + (g.n - B.score).toLocaleString() + ' points to go.';
+    if (g.t === 'collect') return 'Still need ' + g.k.filter(function (p) { return (B.collected[p[0]] || 0) < p[1]; }).map(function (p) { return (p[1] - (B.collected[p[0]] || 0)) + ' ' + NAMES[p[0]]; }).join(' and ') + '.';
+    if (g.t === 'frost') return B.frostLeft + ' frost left. Specials near the bottom help a lot.';
+    if (g.t === 'crate') return B.crateLeft + ' crates left. Bursts break crates fast.';
+    return (g.n - B.seedsOut) + ' seeds still up top. Clear the columns under them.';
+  }
+
+  G.$('#bk').onclick = function () { G.sfx('tap'); if (busy) return; G.ask('Leave this level?', 'Your progress on this level will be lost.', [{ t: 'Keep playing' }, { t: 'Leave', f: toMap }]); };
+  var unBack = null;
+  function guardBack() { if (unBack) unBack(); unBack = G.pushBack(function () { unBack = null; if (over) return; guardBack(); G.$('#bk').onclick(); }); }
+  G.$('#ham').onclick = function () { if (hammer < 1 || busy) return; hammerOn = !hammerOn; this.classList.toggle('on', hammerOn); G.toast(hammerOn ? 'Tap any sweet or crate to smash it (free)' : 'Hammer put away'); };
+  var snd = G.load('sound', true);
+  G.$('#mus').onclick = function () { var s = G.settings ? G.settings() : null; G.toast('Sound settings are on the home screen'); };
+  G.$('#mus').style.display = 'none';
+
+  window.__sug = { hint: function () { return M3.hint(B); }, move: tryMove, busy: function () { return busy || G3.busy(); }, state: function () { return { moves: B.moves, score: B.score, won: M3.won(B), over: over }; } };
+  makeIcons();
+  st.start();
+  map.show();
+})();
+</script>
+<script>RB.attach('sugar', null, {float:1,top:'calc(var(--sat,0px) + 66px)'});</script>
+</body></html>

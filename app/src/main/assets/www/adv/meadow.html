@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Your favourite place</title>
+<link rel="stylesheet" href="common.css">
+<script src="../gift.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/look.js"></script>
+<script src="kpbridge.js"></script>
+<script src="profile.js"></script>
+<style>
+  body{background:var(--yellow-pale)}
+  #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+  .title{position:fixed;z-index:10;top:calc(var(--sat) + 12px);left:64px;right:64px;pointer-events:none}
+  .title h1{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(19px,5.6vw,24px);white-space:nowrap;line-height:1.05;color:var(--ink);text-shadow:0 1px 0 rgba(var(--cream-rgb),.8)}
+  .title p{margin:0;font-family:var(--hand);font-size:20px;color:var(--olive)}
+  #noteBtn{position:fixed;z-index:12;top:calc(var(--sat) + 10px);right:calc(var(--sar) + 10px);width:44px;height:44px;border-radius:50%;background:var(--cream);font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+  #hint{position:fixed;z-index:10;left:0;right:0;top:calc(var(--sat) + 80px);text-align:center;font-family:var(--hand);font-size:23px;color:var(--ink);pointer-events:none;text-shadow:0 1px 6px rgba(var(--cream-rgb),.9);opacity:0;padding:0 20px}
+  #hint.fade{animation:hint 4.5s ease forwards}
+  @keyframes hint{0%{opacity:0}10%{opacity:1}75%{opacity:1}100%{opacity:0}}
+  .chips{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:8px 10px calc(var(--sab) + 12px);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+         background:linear-gradient(rgba(var(--olive-rgb),0),rgba(var(--olive-rgb),.55))}
+  .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:64px;border-radius:18px;background:rgba(var(--cream-rgb),.94);color:var(--ink);
+        box-shadow:0 4px 0 var(--paper2),0 8px 16px rgba(0,0,0,.18);font-weight:700;font-size:11.5px;padding:4px 2px;transition:transform .12s}
+  .chip:active{transform:translateY(2px)}
+  .chip .e{font-size:22px;line-height:1}
+  .chip b{font-family:var(--serif);font-weight:400;font-size:15px}
+  .chip.done{background:var(--yellow)}
+  .chip.done b::after{content:" ✓"}
+  #msg{position:fixed;z-index:25;left:12px;right:12px;bottom:calc(var(--sab) + 92px);background:var(--cream);color:var(--ink);border-radius:20px;padding:14px 16px 12px;
+       box-shadow:0 12px 30px rgba(0,0,0,.3);transform:translateY(20px) scale(.96);opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.2,.9,.25,1.2)}
+  #msg.open{transform:none;opacity:1;pointer-events:auto}
+  #mTitle{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-right:40px}
+  #mText{font-family:var(--hand);font-size:27px;line-height:1.12;color:var(--deep);margin:4px 0 0}
+  #mClose{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:50%;font-size:18px;color:var(--olive)}
+  #note .paper{background:var(--paper-light) repeating-linear-gradient(transparent 0 31px,rgba(var(--olive-rgb),.12) 31px 32px);padding:26px 22px}
+  #note .letter{font-family:var(--hand);font-weight:600;font-size:24px;line-height:1.33;color:var(--olive4)}
+  #note .letter p{margin:0 0 14px}
+  #note .l-hi{font-size:30px;color:var(--olive)}
+  #note .l-sign{font-size:30px;color:var(--deep);text-align:right}
+  #note .end-line{font-style:italic;color:var(--deep)}
+  #note .seal{text-align:center;font-size:40px;margin-bottom:4px}
+  #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;z-index:60;background:var(--olive)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="title"><h1>Your favourite place</h1><p></p></div>
+<button id="noteBtn" aria-label="Read the secret note" style="display:none">💌</button>
+<div id="hint"></div>
+<div class="chips">
+  <button class="chip" data-c="sunflower"><span class="e">🌻</span>Petals<b>0/14</b></button>
+  <button class="chip" data-c="raccoons"><span class="e">🦝</span>Raccoons<b>0/5</b></button>
+  <button class="chip" data-c="capy"><span class="e">🍊</span>Oranges<b>0/5</b></button>
+  <button class="chip" data-c="penguin"><span class="e">🐧</span>Pebbles<b>0/5</b></button>
+</div>
+<div id="msg"><div id="mTitle"></div><p id="mText"></p><button id="mClose" aria-label="Close">✕</button></div>
+<div class="overlay" id="note"><div class="paper">
+  <div class="seal">🌻</div>
+  <article class="letter"></article>
+  <button class="btn" style="width:100%">Back to the meadow</button>
+</div></div>
+<div id="err"><p class="hand" style="font-size:26px;color:var(--yellow)">This phone couldn't start 3D. Please update Android System WebView and try again.</p></div>
+<script src="../lib/three.min.js"></script>
+<script src="common.js"></script>
+<script src="js/models.js"></script>
+<script>document.write('<script src="js/' + (KP.partner ? 'words_her' : 'words_fam') + '.js"><\/script>')</script>
+<script src="kpwords.js"></script>
+<script src="js/data.js"></script>
+<script src="../js/deepzoom.js"></script>
+<script src="js/meadow.js"></script>
+<script>kpFav();</script>
+</body>
+</html>

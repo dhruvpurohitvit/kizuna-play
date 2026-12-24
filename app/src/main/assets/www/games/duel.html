@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Duel Table</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css">
+<style>
+.who{display:flex;gap:10px;margin-bottom:14px}
+.pl{flex:1;padding:12px;border-radius:18px;background:var(--card);border:2px solid transparent;text-align:center;transition:all .25s var(--ease)}
+.pl b{display:block;font-family:Fredoka;font-size:17px}
+.pl .sc{font-size:26px;font-weight:800;font-family:Fredoka}
+.pl.on{border-color:currentColor;transform:scale(1.04)}
+.p1{color:#ff5c8a}.p2{color:#4cc3ff}
+#c4{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px;border-radius:22px;background:linear-gradient(160deg,#3b2bd1,#2a1f8a);box-shadow:0 18px 40px -16px rgba(60,40,200,.8);max-width:460px;margin:0 auto;position:relative}
+#c4 .h{aspect-ratio:1;border-radius:50%;background:#140f45;box-shadow:inset 0 4px 8px rgba(0,0,0,.5);position:relative;overflow:visible}
+#c4 .d{position:absolute;inset:6%;border-radius:50%;transition:transform .45s cubic-bezier(.3,1.4,.6,1)}
+.d.r{background:radial-gradient(circle at 35% 30%,#ff9ab4,#ff3d72 60%,#c81d4b)}
+.d.b{background:radial-gradient(circle at 35% 30%,#a8e6ff,#38b6ff 60%,#0a6fd6)}
+.d.win{animation:wn .8s ease-in-out infinite}
+@keyframes wn{50%{filter:brightness(1.5);transform:scale(1.08)}}
+#db{display:block;margin:0 auto;touch-action:none;max-width:100%}
+.split{position:fixed;inset:0;display:flex;flex-direction:column;z-index:10}
+.half{flex:1;display:grid;place-items:center;font-family:Fredoka;font-size:30px;font-weight:600;transition:background .15s;text-align:center;padding:20px}
+.half.top{transform:rotate(180deg)}
+.half small{display:block;font-size:16px;font-family:Figtree;opacity:.8;margin-top:6px}
+.mid{position:fixed;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:#fff;z-index:11;opacity:.6}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;padding:10px;border-radius:10px;font-weight:700;font-size:14px}
+.seg button.on{background:var(--a)}
+</style>
+</head><body>
+<main class="page" id="pg"></main>
+<script src="../js/core.js"></script>
+<script src="../js/rulebook.js"></script>
+<script src="../js/tone.js"></script>
+<script>
+(function () {
+  var pg = G.$('#pg'), bar = G.bar('Duel Table', { home: '../home.html' }), gBack = null;
+  var S = G.load('duel', { n1: G.name() || 'Player 1', n2: 'Player 2', cpu: false, wins: {} });
+  function save() { G.save('duel', S); }
+  function inGame(fn) { if (gBack) gBack(); gBack = G.pushBack(function () { gBack = null; if (window.__stopDuel) window.__stopDuel(); menu(); }); fn(); }
+
+  function menu() {
+    if (window.__stopDuel) window.__stopDuel();
+    bar.querySelector('h1').textContent = 'Duel Table';
+    pg.innerHTML = '<p class="mut" style="margin-top:0">Pass the phone, or play together on one screen.</p>' +
+      '<div class="seg"><button data-c="0" class="' + (!S.cpu ? 'on' : '') + '">👥 2 players</button><button data-c="1" class="' + (S.cpu ? 'on' : '') + '">🤖 vs Phone</button></div>' +
+      '<div class="row"><input class="in" id="n1" maxlength="14" value="' + G.esc(S.n1) + '"><input class="in" id="n2" maxlength="14" value="' + G.esc(S.cpu ? 'Phone' : S.n2) + '" ' + (S.cpu ? 'disabled' : '') + '></div><div class="gap"></div>' +
+      '<div class="tiles">' +
+      '<button class="tile g1 big" data-g="c4"><span class="em">🔴</span><b>Four in a Row</b><span>Drop discs. Line up four to win.</span></button>' +
+      '<button class="tile g3" data-g="dots"><span class="em">⬛</span><b>Dots & Boxes</b><span>Close a box, go again.</span></button>' +
+      '<button class="tile g2" data-g="tap"><span class="em">⚡</span><b>Quick Draw</b><span>Face to face. Fastest tap wins.</span></button>' +
+      '</div><div class="gap2"></div><div class="card small mut" id="rec"></div>';
+    G.$$('.seg button', pg).forEach(function (b) { b.onclick = function () { S.cpu = b.dataset.c === '1'; save(); menu(); }; });
+    G.$('#n1').onchange = function () { S.n1 = this.value.trim() || 'Player 1'; save(); };
+    G.$('#n2').onchange = function () { if (!S.cpu) { S.n2 = this.value.trim() || 'Player 2'; save(); } };
+    G.$$('.tile', pg).forEach(function (t) { t.onclick = function () { S.n1 = G.$('#n1').value.trim() || 'Player 1'; if (!S.cpu) S.n2 = G.$('#n2').value.trim() || 'Player 2'; save(); G.sfx('tap'); inGame(function () { ({ c4: c4, dots: dots, tap: tap })[t.dataset.g](); }); }; });
+    var w = S.wins, keys = Object.keys(w);
+    G.$('#rec').innerHTML = keys.length ? '<b>Scoreboard</b><br>' + keys.map(function (k) { return G.esc(k) + ': ' + w[k]; }).join(' · ') : 'Scoreboard is empty. Go make history.';
+  }
+  function names() { return [S.n1, S.cpu ? 'Phone' : S.n2]; }
+  function header(turn, sc) {
+    var n = names();
+    return '<div class="who"><div class="pl p1 ' + (turn === 0 ? 'on' : '') + '"><b>' + G.esc(n[0]) + '</b><span class="sc">' + (sc ? sc[0] : '🔴') + '</span></div><div class="pl p2 ' + (turn === 1 ? 'on' : '') + '"><b>' + G.esc(n[1]) + '</b><span class="sc">' + (sc ? sc[1] : '🔵') + '</span></div></div>';
+  }
+  function result(winner, again) {
+    var n = names(), txt = winner < 0 ? 'It’s a draw!' : n[winner] + ' wins!';
+    if (winner >= 0) { S.wins[n[winner]] = (S.wins[n[winner]] || 0) + 1; save(); }
+    G.sfx(winner < 0 ? 'good' : (S.cpu && winner === 1 ? 'lose' : 'win')); if (winner >= 0 && !(S.cpu && winner === 1)) G.confetti(90);
+    setTimeout(function () {
+      var m = G.modal('<div class="center"><div style="font-size:52px">' + (winner < 0 ? '🤝' : '🏆') + '</div><h2>' + G.esc(txt) + '</h2>' + (winner === 0 && G.C.tone >= 1 ? '<p class="mut">' + G.esc(TONE.line('win')) + '</p>' : '') + '<div class="gap"></div><button class="btn pink wide" id="ag">Rematch</button><div class="gap"></div><button class="btn ghost wide" id="mn">Games</button></div>', { sticky: true });
+      G.$('#ag', m).onclick = function () { m.close(); again(); };
+      G.$('#mn', m).onclick = function () { m.close(); if (gBack) { gBack(); gBack = null; } menu(); };
+    }, 700);
+  }
+
+  /* ================= Four in a Row ================= */
+  var c4first = 0;
+  function c4() {
+    bar.querySelector('h1').textContent = 'Four in a Row';
+    var B = [], turn = c4first, over = false, busy = false; c4first = 1 - c4first;
+    for (var i = 0; i < 42; i++) B.push(-1);
+    pg.innerHTML = '<div id="hd"></div><div id="c4"></div><p class="center mut small" style="margin-top:14px">Tap a column to drop a disc.</p>';
+    var el = G.$('#c4');
+    for (i = 0; i < 42; i++) el.appendChild(G.h('<div class="h" data-i="' + i + '"></div>'));
+    function hd() { G.$('#hd').innerHTML = header(turn); }
+    hd();
+    el.onclick = function (e) { var h = e.target.closest('.h'); if (!h || over || busy) return; if (S.cpu && turn === 1) return; drop(+h.dataset.i % 7); };
+    function rowFor(c, b) { for (var r = 5; r >= 0; r--) if (b[r * 7 + c] < 0) return r; return -1; }
+    function drop(c) {
+      var r = rowFor(c, B); if (r < 0) return G.sfx('bad');
+      B[r * 7 + c] = turn; busy = true;
+      var cell = el.children[r * 7 + c], d = G.h('<div class="d ' + (turn ? 'b' : 'r') + '"></div>');
+      d.style.transform = 'translateY(' + (-(r + 1) * 110) + '%)'; cell.appendChild(d); void d.offsetWidth; d.style.transform = 'none';
+      G.sfx('drop'); G.vib(12);
+      setTimeout(function () {
+        busy = false;
+        var w = line(B, r * 7 + c);
+        if (w) { over = true; w.forEach(function (k) { el.children[k].firstChild.classList.add('win'); }); return result(turn, c4); }
+        if (B.every(function (v) { return v >= 0; })) { over = true; return result(-1, c4); }
+        turn = 1 - turn; hd();
+        if (S.cpu && turn === 1) setTimeout(function () { drop(ai()); }, 450);
+      }, 430);
+    }
+    function line(b, k) {
+      var p = b[k], r0 = Math.floor(k / 7), c0 = k % 7, dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+      for (var d = 0; d < 4; d++) {
+        var cells = [k];
+        for (var s = -1; s <= 1; s += 2) for (var n = 1; n < 4; n++) { var r = r0 + dirs[d][0] * n * s, c = c0 + dirs[d][1] * n * s; if (r < 0 || r > 5 || c < 0 || c > 6 || b[r * 7 + c] !== p) break; cells.push(r * 7 + c); }
+        if (cells.length >= 4) return cells;
+      }
+      return null;
+    }
+    function score(b) {
+      var s = 0, W = [[0, 1], [1, 0], [1, 1], [1, -1]];
+      for (var r = 0; r < 6; r++) for (var c = 0; c < 7; c++) for (var d = 0; d < 4; d++) {
+        var me = 0, op = 0, ok = true;
+        for (var n = 0; n < 4; n++) { var rr = r + W[d][0] * n, cc = c + W[d][1] * n; if (rr < 0 || rr > 5 || cc < 0 || cc > 6) { ok = false; break; } var v = b[rr * 7 + cc]; if (v === 1) me++; else if (v === 0) op++; }
+        if (!ok || (me && op)) continue;
+        s += [0, 1, 5, 40, 10000][me] - [0, 1, 6, 60, 10000][op];
+      }
+      for (r = 0; r < 6; r++) if (b[r * 7 + 3] === 1) s += 3;
+      return s;
+    }
+    function mm(b, depth, me, a, be) {
+      var moves = [3, 2, 4, 1, 5, 0, 6].filter(function (c) { return rowFor(c, b) >= 0; });
+      if (!depth || !moves.length) return { s: score(b) };
+      var best = { s: me ? -1e9 : 1e9, c: moves[0] };
+      for (var i = 0; i < moves.length; i++) {
+        var c = moves[i], r = rowFor(c, b), k = r * 7 + c; b[k] = me ? 1 : 0;
+        var v = line(b, k) ? (me ? 1e6 + depth : -1e6 - depth) : mm(b, depth - 1, !me, a, be).s;
+        b[k] = -1;
+        if (me ? v > best.s : v < best.s) best = { s: v, c: c };
+        if (me) a = Math.max(a, v); else be = Math.min(be, v);
+        if (be <= a) break;
+      }
+      return best;
+    }
+    function ai() { return mm(B.slice(), 5, true, -1e9, 1e9).c; }
+    if (S.cpu && turn === 1) setTimeout(function () { drop(ai()); }, 600);
+  }
+
+  /* ================= Dots & Boxes ================= */
+  function dots() {
+    bar.querySelector('h1').textContent = 'Dots & Boxes';
+    var N = 5, boxes = (N - 1) * (N - 1), H = {}, V = {}, owner = [], turn = 0, sc = [0, 0], over = false;
+    pg.innerHTML = '<div id="hd"></div><canvas id="db"></canvas><p class="center mut small" style="margin-top:12px">Tap between two dots to draw a line. Close a box and you go again.</p>';
+    var cv = G.$('#db'), x = cv.getContext('2d'), D = Math.min(innerWidth - 40, 420), DPR = Math.min(devicePixelRatio || 1, 2.5), pad = 26, step = (D - pad * 2) / (N - 1);
+    cv.width = D * DPR; cv.height = D * DPR; cv.style.width = D + 'px'; cv.style.height = D + 'px'; x.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var cols = ['#ff5c8a', '#4cc3ff'], last = null;
+    function hd() { G.$('#hd').innerHTML = header(turn, sc); }
+    function draw() {
+      x.clearRect(0, 0, D, D);
+      for (var b = 0; b < boxes; b++) if (owner[b] != null) { var r = Math.floor(b / (N - 1)), c = b % (N - 1); x.fillStyle = owner[b] ? 'rgba(76,195,255,.35)' : 'rgba(255,92,138,.35)'; x.fillRect(pad + c * step + 3, pad + r * step + 3, step - 6, step - 6); x.font = (step * .4) + 'px Fredoka'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = cols[owner[b]]; x.fillText(names()[owner[b]].slice(0, 1).toUpperCase(), pad + c * step + step / 2, pad + r * step + step / 2); }
+      x.lineCap = 'round'; x.lineWidth = 6;
+      Object.keys(H).forEach(function (k) { var p = k.split(','), r = +p[0], c = +p[1]; x.strokeStyle = cols[H[k]]; x.globalAlpha = last === 'h' + k ? 1 : .85; x.beginPath(); x.moveTo(pad + c * step, pad + r * step); x.lineTo(pad + (c + 1) * step, pad + r * step); x.stroke(); });
+      Object.keys(V).forEach(function (k) { var p = k.split(','), r = +p[0], c = +p[1]; x.strokeStyle = cols[V[k]]; x.globalAlpha = last === 'v' + k ? 1 : .85; x.beginPath(); x.moveTo(pad + c * step, pad + r * step); x.lineTo(pad + c * step, pad + (r + 1) * step); x.stroke(); });
+      x.globalAlpha = 1;
+      for (var r2 = 0; r2 < N; r2++) for (var c2 = 0; c2 < N; c2++) { x.fillStyle = '#fff'; x.beginPath(); x.arc(pad + c2 * step, pad + r2 * step, 5.5, 0, 6.29); x.fill(); }
+    }
+    function sides(b, h, v) { var r = Math.floor(b / (N - 1)), c = b % (N - 1); return (h[r + ',' + c] != null) + (h[(r + 1) + ',' + c] != null) + (v[r + ',' + c] != null) + (v[r + ',' + (c + 1)] != null); }
+    function adj(kind, r, c) { var out = []; if (kind === 'h') { if (r > 0) out.push((r - 1) * (N - 1) + c); if (r < N - 1) out.push(r * (N - 1) + c); } else { if (c > 0) out.push(r * (N - 1) + c - 1); if (c < N - 1) out.push(r * (N - 1) + c); } return out; }
+    function play(kind, r, c) {
+      var M = kind === 'h' ? H : V, k = r + ',' + c; if (M[k] != null || over) return false;
+      M[k] = turn; last = kind + k; var got = 0;
+      adj(kind, r, c).forEach(function (b) { if (owner[b] == null && sides(b, H, V) === 4) { owner[b] = turn; sc[turn]++; got++; } });
+      G.sfx(got ? 'coin' : 'tap'); G.vib(got ? 20 : 8);
+      if (!got) turn = 1 - turn;
+      draw(); hd();
+      if (sc[0] + sc[1] === boxes) { over = true; result(sc[0] === sc[1] ? -1 : sc[0] > sc[1] ? 0 : 1, dots); return true; }
+      if (S.cpu && turn === 1) setTimeout(ai, 420);
+      return true;
+    }
+    function allMoves() { var out = []; for (var r = 0; r < N; r++) for (var c = 0; c < N - 1; c++) if (H[r + ',' + c] == null) out.push(['h', r, c]); for (r = 0; r < N - 1; r++) for (c = 0; c < N; c++) if (V[r + ',' + c] == null) out.push(['v', r, c]); return out; }
+    function ai() {
+      if (over) return;
+      var ms = G.shuffle(allMoves()), take = null, safe = [];
+      ms.forEach(function (m) {
+        var bs = adj(m[0], m[1], m[2]), M = m[0] === 'h' ? H : V, k = m[1] + ',' + m[2];
+        M[k] = 1; var closes = bs.some(function (b) { return sides(b, H, V) === 4; }), gives = bs.some(function (b) { return sides(b, H, V) === 3; }); delete M[k];
+        if (closes && !take) take = m; else if (!gives) safe.push(m);
+      });
+      var m = take || safe[0] || ms[0]; if (m) play(m[0], m[1], m[2]);
+    }
+    cv.onclick = function (e) {
+      if (S.cpu && turn === 1) return;
+      var rc = cv.getBoundingClientRect(), px = e.clientX - rc.left - pad, py = e.clientY - rc.top - pad;
+      var c = px / step, r = py / step, fr = r - Math.round(r), fc = c - Math.round(c);
+      if (Math.abs(fr) < Math.abs(fc)) { var rr = Math.round(r), cc = Math.floor(c); if (rr >= 0 && rr < N && cc >= 0 && cc < N - 1) play('h', rr, cc); }
+      else { var cc2 = Math.round(c), rr2 = Math.floor(r); if (cc2 >= 0 && cc2 < N && rr2 >= 0 && rr2 < N - 1) play('v', rr2, cc2); }
+    };
+    draw(); hd();
+  }
+
+  /* ================= Quick Draw: face to face reflexes ================= */
+  function tap() {
+    var n = names();
+    if (S.cpu) { n = [S.n1, 'Phone']; }
+    var sc = [0, 0], state = 'wait', timer = null, goAt = 0;
+    var wrap = G.h('<div class="split"><div class="half top" id="t1"></div><div class="half" id="t0"></div></div>'), mid = G.h('<div class="mid"></div>');
+    document.body.appendChild(wrap); document.body.appendChild(mid);
+    window.__stopDuel = function () { clearTimeout(timer); wrap.remove(); mid.remove(); window.__stopDuel = null; };
+    var h0 = G.$('#t0', wrap), h1 = G.$('#t1', wrap);
+    function paint(bg, a, b) { h0.style.background = h1.style.background = bg; h0.innerHTML = a; h1.innerHTML = b; }
+    function round() {
+      state = 'wait'; paint('#2a1f6b', 'Wait for green…<small>' + G.esc(n[0]) + ' ' + sc[0] + ' : ' + sc[1] + ' ' + G.esc(n[1]) + '</small>', 'Wait for green…<small>' + G.esc(n[1]) + ' ' + sc[1] + ' : ' + sc[0] + ' ' + G.esc(n[0]) + '</small>');
+      timer = setTimeout(function () {
+        state = 'go'; goAt = performance.now(); paint('#13a86b', 'TAP!', 'TAP!'); G.sfx('pop'); G.vib(30);
+        if (S.cpu) timer = setTimeout(function () { hit(1); }, 260 + Math.random() * 260);
+      }, 1500 + Math.random() * 2600);
+    }
+    function hit(p) {
+      if (state === 'wait') { clearTimeout(timer); state = 'end'; sc[1 - p]++; G.sfx('bad'); msg(1 - p, n[p] + ' tapped too early!'); return; }
+      if (state !== 'go') return;
+      state = 'end'; clearTimeout(timer); sc[p]++; G.sfx('good'); G.vib(20);
+      msg(p, n[p] + ' wins the round · ' + Math.round(performance.now() - goAt) + ' ms');
+    }
+    function msg(w, t) {
+      h0.style.background = w === 0 ? '#c2285a' : '#1d1846'; h1.style.background = w === 1 ? '#1576c9' : '#1d1846';
+      h0.innerHTML = G.esc(t) + '<small>' + sc[0] + ' : ' + sc[1] + '</small>'; h1.innerHTML = G.esc(t) + '<small>' + sc[1] + ' : ' + sc[0] + '</small>';
+      if (sc[0] >= 5 || sc[1] >= 5) { setTimeout(function () { window.__stopDuel(); var w2 = sc[0] >= 5 ? 0 : 1; result(w2, function () { inGame(tap); }); }, 1200); return; }
+      timer = setTimeout(round, 1600);
+    }
+    h0.addEventListener('pointerdown', function () { hit(0); });
+    h1.addEventListener('pointerdown', function () { if (!S.cpu) hit(1); });
+    paint('#2a1f6b', 'First to 5<small>Bottom: ' + G.esc(n[0]) + '</small>', 'First to 5<small>Top: ' + G.esc(n[1]) + '</small>');
+    timer = setTimeout(round, 1400);
+  }
+  menu();
+})();
+</script>
+<script>RB.attach('duel', null);</script>
+</body></html>

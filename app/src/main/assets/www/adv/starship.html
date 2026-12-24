@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Starship Lantern</title>
+<link rel="stylesheet" href="common.css">
+<script src="../gift.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/look.js"></script>
+<script src="kpbridge.js"></script>
+<script src="profile.js"></script>
+<style>
+  body{background:#03040c;color:#e8f0ff}
+  #view{position:fixed;left:0;right:0;top:0;height:52%;touch-action:none}
+  #view canvas{width:100%;height:100%;display:block}
+  #frame{position:fixed;left:0;right:0;top:0;height:52%;pointer-events:none;box-shadow:inset 0 0 0 3px rgba(255,180,80,.25),inset 0 -30px 40px -20px #03040c}
+  #hudT{position:fixed;top:calc(var(--sat) + 14px);right:14px;z-index:4;font:800 11px/1.3 var(--font);letter-spacing:.14em;text-transform:uppercase;color:#ffc46a;text-align:right;pointer-events:none}
+  #hudT b{display:block;font-family:var(--serif);font-weight:400;letter-spacing:0;text-transform:none;font-size:20px;color:#fff}
+  #panel{position:fixed;left:0;right:0;bottom:0;top:52%;padding:12px 14px calc(var(--sab) + 12px);display:flex;flex-direction:column;background:linear-gradient(#0a1022,#05070f)}
+  .who{display:flex;align-items:center;gap:10px;min-height:46px}
+  .av{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
+  .who b{font-size:15px}.who small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.6;font-weight:800}
+  #txt{flex:1;overflow:auto;font-size:17px;line-height:1.5;margin:8px 0;color:#eef3ff}
+  #txt.log{font-family:var(--serif);color:#ffd9a0;font-size:16px}
+  #txt.log::before{content:'CAPTAIN\'S LOG';display:block;font:800 11px var(--font);letter-spacing:.16em;color:#ffa94a;margin-bottom:4px}
+  #txt.log.fo::before{content:'FIRST OFFICER\'S LOG'}
+  #ch{display:flex;flex-direction:column;gap:8px}
+  #ch button{text-align:left;padding:12px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(255,170,70,.18),rgba(255,170,70,.06));box-shadow:inset 0 0 0 1.5px rgba(255,180,90,.45);font-size:15px;font-weight:600;color:#fff}
+  #ch button:active{background:rgba(255,170,70,.35)}
+  .tap{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.5;text-align:right;font-weight:800}
+  /* mission list */
+  #list{position:fixed;inset:0;z-index:20;overflow:auto;background:radial-gradient(120% 60% at 50% 0%,#1a1446,#03040c 70%);padding:calc(var(--sat) + 66px) 14px calc(var(--sab) + 20px)}
+  #list h1{margin:0;font-family:var(--serif);font-weight:400;font-size:34px}
+  #list .sub{color:#ffc46a;font-family:var(--hand);font-size:22px;margin:2px 0 14px}
+  .ep{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px;border-radius:18px;margin-bottom:10px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.1)}
+  .ep .n{width:44px;height:44px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-weight:800;background:linear-gradient(135deg,#ffb84a,#ff6a3a);color:#1a0a00}
+  .ep.lock{opacity:.45}.ep.lock .n{background:#334}
+  .ep b{display:block;font-size:17px}.ep span{font-size:13px;opacity:.7}
+  .crew{display:flex;gap:8px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px}
+  .crew div{flex:0 0 auto;width:92px;padding:10px 6px;border-radius:14px;background:rgba(255,255,255,.06);text-align:center;font-size:11px;line-height:1.25}
+  .crew div i{display:block;font-style:normal;font-size:28px}
+  /* mini-game */
+  #mg{position:fixed;inset:0;z-index:30;display:none;background:#03040c}
+  #mg.on{display:block}
+  #mg canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+  #mgT{position:absolute;left:0;right:0;top:calc(var(--sat) + 16px);text-align:center;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:12px;color:#ffc46a;pointer-events:none}
+  #mgS{position:absolute;left:0;right:0;top:calc(var(--sat) + 36px);text-align:center;font-family:var(--serif);font-size:20px;pointer-events:none;padding:0 20px}
+  #mgU{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 18px);padding:0 18px;display:flex;flex-direction:column;gap:12px}
+  #mgU label{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9fd8ff}
+  #mgU input[type=range]{width:100%;accent-color:#ffb84a;height:28px}
+  .glyphs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+  .glyphs button{width:52px;height:62px;border-radius:12px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(159,216,255,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:24px;color:#9fd8ff}
+  .glyphs button b{font-size:15px;color:#fff;min-height:18px}
+  .glyphs button.sel{box-shadow:inset 0 0 0 2.5px #ffb84a}
+  .glyphs button.ok b{color:#6aff9a}
+  .letters{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+  .letters button{padding:8px 0;border-radius:8px;background:rgba(255,255,255,.1);font-weight:800}
+</style>
+</head>
+<body>
+<div id="view"><canvas id="cv"></canvas></div><div id="frame"></div>
+<div id="hudT"><span id="hudE">Mission 1</span><b id="hudN"></b></div>
+<div id="panel">
+  <div class="who"><div class="av" id="av"></div><div><small id="role"></small><b id="nm"></b></div></div>
+  <div id="txt"></div>
+  <div id="ch"></div>
+  <div class="tap" id="tap">Tap to continue ▸</div>
+</div>
+<div id="list"></div>
+<div id="mg"><canvas id="mgc"></canvas><div id="mgT"></div><div id="mgS"></div><div id="mgU"></div></div>
+<script src="common.js"></script>
+<script>document.write('<script src="js/' + (KP.partner ? 'words_her' : 'words_fam') + '.js"><\/script>')</script>
+<script src="kpwords.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var P = S.P, R = S.R || { g: 'f' };
+  var D = S.load('mfh_ship', {}); D.ep = D.ep || 0; D.F = D.F || {}; function save() { S.save('mfh_ship', D); }
+  var F = D.F;
+  var CAP = R.g === 'm' ? '👨‍✈️' : '👩‍✈️', FO = P.me === 'girl' ? '👩‍🚀' : '👨‍🚀';
+  var CREW = {
+    cap: { n: 'Captain {her}', r: 'Commanding', e: CAP, c: '#ffb84a', v: 'her' },
+    fo: { n: '{his}', r: 'First Officer', e: FO, c: '#7ac8ff', v: 'him' },
+    ilo: { n: 'Ilo Varr', r: 'Science · from Qeth', e: '🧝', c: '#9a7aff', v: 'woman' },
+    mags: { n: 'Mags Okonkwo', r: 'Chief Engineer', e: '👩🏾‍🔧', c: '#ff7a5a', v: 'woman' },
+    teo: { n: 'Teo Park', r: 'Helm', e: '🧑‍🚀', c: '#6affc0', v: 'man' },
+    ama: { n: 'Dr. Ama Reyes', r: 'Ship\'s Doctor', e: '👩🏽‍⚕️', c: '#ff9ad0', v: 'woman' },
+    wren: { n: 'WREN', r: 'Ship\'s mind', e: '🔷', c: '#5af0ff', v: 'cute' },
+    alien: { n: '???', r: 'Unknown', e: '✨', c: '#ffffff', v: 'whisper' },
+    kid: { n: 'Pip', r: 'Stowaway', e: '🧒', c: '#ffe066', v: 'child' },
+    pir: { n: 'Captain Raskin', r: 'Free trader', e: '🏴‍☠️', c: '#c0c0c0', v: 'villain' },
+    adm: { n: 'Admiral Sena Holt', r: 'Concord Fleet', e: '🎖️', c: '#e8e8ff', v: 'old' }
+  };
+
+  /* ---------- the eight missions ---------- */
+  var EPS = [
+    { t: 'First Light', d: 'A shakedown cruise, an asteroid field and a cry for help.', bg: 'rocks', s: [
+      { log: 'Stardate one. The Concord starship Lantern leaves dock for the first time, with a crew of ninety-one and a captain who has never once been late. First stop: the Kessa belt.' },
+      ['wren', 'Good morning, Captain. All decks report ready. The coffee machine on deck four reports "unready". I have logged a complaint.'],
+      ['fo', 'Captain, the shortest route to Kessa runs straight through the asteroid belt. Teo is very keen.'],
+      ['teo', 'I\'ve flown the simulator four hundred times, Captain. I can thread it. Probably.'],
+      { ch: [['Take us through, Mr. Park. Carefully.', 'route', 'belt'], ['Go around. We have time.', 'route', 'around']] },
+      { if: 'route', is: 'around', y: [
+        ['wren', 'Going around. Estimated delay, six hours. Oh. Captain, there is a distress beacon inside the belt. Very faint. We will have to go in after all.'],
+        ['fo', 'The universe has opinions about our schedule.']
+      ], n: [['teo', 'Yes! I mean: aye, Captain. Hold on to something, everyone.']] },
+      { game: 'nav', t: 'Helm', s: 'Drag to steer the Lantern through the belt', k: 'nav1' },
+      { if: 'nav1', is: 'good', y: [['mags', 'Not a scratch on her. Teo, you may live.']], n: [['mags', 'A few dents on the hull. I\'ll buff them out, and then I\'ll buff out Teo.']] },
+      ['ilo', 'The beacon is coming from that small object. It is not a ship, Captain. It is… a kite. A solar kite, with a message stitched into the sail.'],
+      ['wren', 'Translating. It says: "If you find this, I am Tamsi, I am seven, and this is my best kite. Please send it back to Orra."'],
+      ['fo', 'A child\'s kite, sailing on starlight, all the way out here. The Science division would love to study it.'],
+      { ch: [['We send it home. Set course for Orra.', 'kite', 'home'], ['Study it first, then send it on.', 'kite', 'study']] },
+      { if: 'kite', is: 'home', y: [['cap', 'A promise is a promise. Even one we didn\'t make. Especially one we didn\'t make.'], ['ilo', 'I have attached a small note from all of us. It says: "Lovely kite. Ninety-one people say so."']], n: [['ilo', 'Scans complete. The sail weave is remarkable. Sending it on to Orra now, with our thanks.'], ['fo', 'And with a small patch where Mags fixed a tear. We return things better than we found them.']] },
+      { log: 'First mission complete. The kite is on its way home. The coffee machine on deck four has still not apologised.' }
+    ] },
+    { t: 'The Singing Nebula', d: 'A cloud that sings. Is it talking to us?', bg: 'nebula', s: [
+      { log: 'We have arrived at the Velan nebula, which nobody has been able to chart. Every probe sent inside has come back with its recordings full of music.' },
+      ['ilo', 'Captain, the nebula is singing. Not a metaphor. Patterns, repeated, varied. That is a language.'],
+      ['teo', 'Or it\'s a really big wind chime.'],
+      ['ama', 'Half the crew have been humming it since this morning. I would like it on record that it is extremely catchy.'],
+      ['fo', 'Ilo thinks she can map its notes to symbols. If we can read one word, we can answer.'],
+      { game: 'cipher', t: 'Science station', s: 'Decode the nebula\'s first word', word: 'HELLO', k: 'ci1' },
+      ['ilo', 'H-E-L-L-O. It is greeting us, Captain. It learned the word from our probes. It has been waiting for someone to answer.'],
+      ['alien', 'hello… hello… small bright ship… you are… loud… inside…'],
+      { ch: [['Answer it. "We are the Lantern. We come as friends."', 'neb', 'talk'], ['Listen first. Let it tell us what it is.', 'neb', 'listen']] },
+      { if: 'neb', is: 'talk', y: [['alien', 'friends… we have not had… friends… for a long… song…'], ['cap', 'Then you have ninety-one of them now.']], n: [['alien', 'we are… many… we are one… we sing so that the stars… do not feel alone…'], ['fo', 'That might be the nicest thing anyone has ever said in a nebula.']] },
+      ['alien', 'take a song… with you… captain who listens…'],
+      ['wren', 'Captain, the nebula has sent us a melody. It is now the ship\'s official greeting. I have also made it your ringtone.'],
+      { log: 'First contact with the Velan Choir. They are not a people; they are a chorus. I have asked the crew to keep humming.' }
+    ] },
+    { t: 'Storm Front', d: 'An ion storm. A ship that doesn\'t deserve rescuing. Or does it?', bg: 'storm', s: [
+      { log: 'An ion storm, the largest on record, is crossing the Pell corridor. We are here to warn shipping. Not all ships want to be warned.' },
+      ['wren', 'Incoming distress call. Ship: the Magpie. Registered as a free trader. Also registered as wanted, in eleven systems, for "creative cargo".'],
+      ['pir', 'Concord ship! My engines are dead and this storm is eating my shields. I know what you think of me. Help anyway?'],
+      ['fo', 'Captain, if we go in, our shields take the storm too. Raskin has robbed Concord freighters before.'],
+      { ch: [['Nobody is left in a storm. Shields up, we go in.', 'pir', 'save'], ['Send a tug drone. We hold position.', 'pir', 'drone']] },
+      { if: 'pir', is: 'save', y: [['mags', 'Shields will need constant tuning in there. Captain, the storm changes frequency every few seconds. Match it or we glow.']], n: [['mags', 'The drone won\'t make it alone. The storm\'s pushing us in anyway. Shields, Captain! Match the storm\'s wave.']] },
+      { game: 'wave', t: 'Shield control', s: 'Match the storm\'s wave, and hold it', k: 'wave1' },
+      ['teo', 'We\'re through! And we\'ve got the Magpie on a tractor line. She\'s in one piece. Mostly.'],
+      ['pir', 'Well. I owe a Concord captain a favour. I hate that. I\'ll pay it back, you have my word, for whatever my word is worth.'],
+      ['fo', 'For the record, Captain, I think that word just went up in value.'],
+      { log: 'The storm passed. Everyone is alive, including people I would not invite to dinner. That is how it should be.' }
+    ] },
+    { t: 'The Stowaway', d: 'Someone small is hiding in cargo bay two.', bg: 'planet', s: [
+      { log: 'Routine supply stop at Vey mining colony. Routine, until WREN noticed that the ship weighs thirty-one kilos more than it should.' },
+      ['wren', 'Captain, I have found the extra thirty-one kilos. It is in cargo bay two. It is eating our emergency biscuits.'],
+      ['kid', 'Don\'t send me back! Please! I\'m Pip, I\'m twelve, and I\'ve lived in a mine my whole life. I just want to see one star up close. One.'],
+      ['ama', 'She\'s healthy. Hungry. Very good at hiding. Her parents have been told, and they are… on the way. Loudly.'],
+      ['fo', 'Captain, we are due to escort a convoy. Nothing dangerous. She could stay one mission, as a cadet, if her parents agree.'],
+      { ch: [['One mission. Cadet Pip, report to the bridge.', 'pip', 'stay'], ['Home, Pip. But you can see a star first.', 'pip', 'home']] },
+      { if: 'pip', is: 'stay', y: [['kid', 'Cadet Pip! I am CADET PIP!'], ['mags', 'Cadet Pip, here\'s your first task: hold this. Don\'t press that. Ever.'], ['teo', 'She\'s better on the simulator than me. I\'m fine. I\'m fine.']], n: [['cap', 'Teo, take us close to the Vey sun. Just for a minute.'], ['kid', 'It\'s… it\'s so big. It\'s so bright. Thank you. I\'m going to be a captain. Like you.']] },
+      ['wren', 'Her parents have arrived. They are less angry than predicted. Her mother is crying. Her father has asked for the biscuit recipe.'],
+      { game: 'memory', t: 'Teaching Pip the console', s: 'Repeat the light pattern', k: 'mem1' },
+      ['kid', 'I\'ll remember. All of it. Every light.'],
+      { log: 'One small stowaway returned home with a cadet badge Mags made out of a washer. I suspect we will hear from Pip again.' }
+    ] },
+    { t: 'The Quiet Rule', d: 'A world that cannot know we exist, and a comet heading for it.', bg: 'comet', s: [
+      { log: 'The Concord\'s oldest law is the Quiet Rule: we do not interfere with worlds that have not yet reached the stars. It is a good rule. Today it is a hard one.' },
+      ['ilo', 'Captain, the planet below is called Aun by its people. They have sailing ships and libraries and one very large problem. A comet. It will strike their largest ocean in nineteen hours.'],
+      ['ama', 'The waves would reach every coastal city. Millions of people.'],
+      ['fo', 'The Quiet Rule is clear. We cannot be seen. We cannot be known.'],
+      ['mags', 'Nothing in the rule says a comet can\'t have a bit of bad luck. If we nudge it from far enough away, with a tractor beam, they\'d see a shooting star and nothing else.'],
+      { ch: [['Nudge it. Quietly. Nobody will ever know.', 'aun', 'nudge'], ['Ask Ilo: is there another way?', 'aun', 'ask']] },
+      { if: 'aun', is: 'ask', y: [['ilo', 'There is no other way, Captain. But thank you for asking. It is the asking that keeps rules honest.']], n: [['fo', 'Quietly it is. Teo, bring us behind their moon.']] },
+      { game: 'tractor', t: 'Tractor beam', s: 'Tap when the beam lines up', k: 'tr1' },
+      ['ilo', 'The comet has moved. It will pass by, harmlessly. The people of Aun will see the most beautiful shooting star in their history tonight.'],
+      ['wren', 'Their astronomers are already naming it. The rough translation is "The Lantern". I promise I did not do anything.'],
+      ['fo', 'Nobody will ever know, Captain. That\'s the best kind of kindness.'],
+      { log: 'Millions of people will go to sleep tonight under a beautiful sky and never know why they get to wake up. That is enough. That is everything.' }
+    ] },
+    { t: 'Five Minutes, Again', d: 'The same five minutes keep repeating. Only one person notices.', bg: 'loop', s: [
+      { log: 'A routine survey of the Hollow, a region where clocks misbehave. Nothing unusual to report.' },
+      ['teo', 'Captain, the clocks are misbehaving.'],
+      ['fo', 'Captain, I\'ve heard Teo say that exact sentence before. Four times. I think we\'re in a loop.'],
+      ['wren', 'My records show no loop. But my records would not, if we were in one. That is an alarming thought. I am now alarmed.'],
+      ['ilo', 'If it is a loop, something resets it. A pattern of energy, triggered by our engines. If we can break the pattern, in the right order, we break the loop.'],
+      ['fo', 'I remember the sequence from the last time around. Captain, I\'ll call it out. You trust me?'],
+      { ch: [['Always. Call it.', 'loop', 'trust'], ['With my life. And the ship\'s.', 'loop', 'trust2']] },
+      { game: 'memory', t: 'Break the loop', s: 'Repeat the reset pattern', k: 'mem2', hard: 1 },
+      ['teo', 'Captain, the clocks are… fine? The clocks are fine!'],
+      ['wren', 'Time is moving forward again. I have never been so happy to be four minutes older.'],
+      ['ama', 'How many loops did we do?'],
+      ['fo', 'Thirty-one. Every one of them, the captain said "Always" when I asked if {they} trusted me. I knew we\'d get out.'],
+      { log: 'Thirty-one loops, and I remember none of them. My first officer remembers all of them. I will take {his}\'s word for it. I always do.' }
+    ] },
+    { t: 'The Dying Star', d: 'A star is about to explode. There are still people on its last moon.', bg: 'nova', s: [
+      { log: 'Emergency orders. The star Calder is collapsing, years ahead of every prediction. The colony on its outer moon has hours. The nearest ships are days away. We are hours away.' },
+      ['ilo', 'The star will go nova in about two hours. Radiation, debris, all of it. The colony has eight hundred people and three working shuttles.'],
+      ['mags', 'I can squeeze the Lantern to carry everyone. It\'ll be cosy. Very cosy. Like a family wedding.'],
+      { if: 'pir', is: 'save', y: [['wren', 'Captain, the Magpie has arrived. Captain Raskin says, and I quote, "Told you I pay my favours back."'], ['pir', 'I\'ve got room for two hundred. Where do you want me?'], ['fo', 'Look at that. A word, kept.']], n: [['wren', 'No other ships will reach Calder in time. It is us, or no one.']] },
+      ['teo', 'Debris is already falling from the star. I need a clear path to the moon and back.'],
+      { game: 'nav', t: 'Helm', s: 'Fly through the debris to the colony', k: 'nav2', hard: 1 },
+      ['ama', 'Everyone is aboard. Eight hundred and four people. Four babies were born this year. All four are asleep in sickbay.'],
+      ['ilo', 'Ten minutes to nova, Captain.'],
+      ['fo', 'There\'s one more signal. A weather station on the far side. One person, refusing to leave her instruments.'],
+      { ch: [['Turn around. We don\'t leave anyone.', 'nova', 'back'], ['Beam her aboard, instruments and all.', 'nova', 'beam']] },
+      { if: 'nova', is: 'back', y: [['teo', 'Turning around. If anyone wants to say something nice to me, now\'s the time.'], ['mags', 'You\'re a good pilot, Teo. Now FLY.']], n: [['mags', 'Beaming at this range? With a star about to blow? Fine. FINE. Got her! And her barometer.']] },
+      ['ilo', 'Calder has gone nova. We are clear. Eight hundred and five people are watching it through the windows. Some are crying. Some are singing the Velan song.'],
+      { log: 'A star died today, and everybody near it lived. I have never been prouder of a crew. I have also never been this tired.' }
+    ] },
+    { t: 'Home Port', d: 'The Lantern comes home. Everyone she helped comes too.', bg: 'home', s: [
+      { log: 'Our first long voyage is over. The Lantern returns to Concord Station, where the admiral has asked to see me. Everyone on board is pretending not to be nervous on my behalf.' },
+      ['adm', 'Captain {her}. Do you know how many reports I have received about your ship?'],
+      ['cap', 'Is that… good or bad, Admiral?'],
+      ['adm', 'Let me read some. From Orra, a drawing of a kite, signed "Tamsi, age eight now".'],
+      { if: 'kite', is: 'home', y: [['adm', 'She says you sent it home with a note from ninety-one people. She wants to be a Concord officer. She has applied. She is eight.']], n: [['adm', 'She says you even fixed the tear in it. She has framed the patch.']] },
+      ['adm', 'From the Velan Choir, a song. The station\'s whole communications array has been humming it for a week.'],
+      { if: 'pir', is: 'save', y: [['adm', 'From a Captain Raskin, a full confession to eleven crimes, and a request to join the Concord rescue service. Signed: "Ask the Lantern about me."']] },
+      { if: 'pip', is: 'stay', y: [['adm', 'From Vey colony, a cadet application. Name: Pip. Under "previous experience", she has written "one mission on the Lantern, held the thing, did not press the other thing".']], n: [['adm', 'From Vey colony, a letter. A girl called Pip wants you to know she has started saving for flight school. She has eleven credits so far.']] },
+      ['adm', 'And from Aun, nothing at all. Because they will never know. Which is exactly right.'],
+      ['adm', 'Captain, the Lantern is to be the flagship of the exploration fleet. If you\'ll keep her.'],
+      { ch: [['I\'ll keep her. And her crew.', 'end', 'keep'], ['Only if my first officer comes too.', 'end', 'fo']] },
+      ['fo', 'As if I\'d go anywhere else.'],
+      { fo: 1 },
+      { log: 'Stardate, last. Another voyage starts tomorrow. Same ship. Same crew. Same captain, who still has never once been late. Lantern out.' }
+    ] }
+  ];
+
+  /* ---------- view: stars, ship, backdrops ---------- */
+  var cv = $('cv'), x = cv.getContext('2d'), VW, VH, dpr, stars = [], bg = 'rocks', warp = 0, time = 0;
+  function vlayout() { var r = $('view').getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); VW = r.width; VH = r.height; cv.width = VW * dpr; cv.height = VH * dpr; }
+  for (var i = 0; i < 260; i++) stars.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() });
+  function drawShip(c, cx, cy, s, glow) {
+    c.save(); c.translate(cx, cy);
+    var g = c.createRadialGradient(0, -s * 0.1, 1, 0, 0, s); g.addColorStop(0, 'rgba(255,190,90,' + (0.35 * glow) + ')'); g.addColorStop(1, 'rgba(255,150,50,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, s, 0, 7); c.fill();
+    // fins
+    c.fillStyle = '#5a6a8a'; [-1, 1].forEach(function (d) { c.beginPath(); c.moveTo(d * s * 0.2, -s * 0.05); c.lineTo(d * s * 0.62, s * 0.22); c.lineTo(d * s * 0.56, s * 0.32); c.lineTo(d * s * 0.18, s * 0.2); c.fill(); c.fillStyle = '#7ad8ff'; c.fillRect(d * s * 0.58 - s * 0.04, s * 0.22, s * 0.08, s * 0.1); c.fillStyle = '#5a6a8a'; });
+    c.beginPath(); c.moveTo(0, s * 0.05); c.lineTo(s * 0.05, s * 0.42); c.lineTo(-s * 0.05, s * 0.42); c.fill();
+    // hull (lantern body)
+    var h = c.createLinearGradient(-s * 0.3, 0, s * 0.3, 0); h.addColorStop(0, '#8a98b8'); h.addColorStop(0.5, '#e6ecf8'); h.addColorStop(1, '#6a7898'); c.fillStyle = h;
+    c.beginPath(); c.moveTo(0, -s * 0.45); c.bezierCurveTo(s * 0.32, -s * 0.3, s * 0.3, s * 0.2, 0, s * 0.3); c.bezierCurveTo(-s * 0.3, s * 0.2, -s * 0.32, -s * 0.3, 0, -s * 0.45); c.fill();
+    // core
+    var cg = c.createRadialGradient(0, -s * 0.02, 1, 0, -s * 0.02, s * 0.14); cg.addColorStop(0, '#fff6d8'); cg.addColorStop(0.5, '#ffb84a'); cg.addColorStop(1, 'rgba(255,120,40,.2)'); c.fillStyle = cg; c.beginPath(); c.arc(0, -s * 0.02, s * 0.13 * (0.95 + Math.sin(time * 3) * 0.05), 0, 7); c.fill();
+    c.strokeStyle = 'rgba(40,50,80,.5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-s * 0.22, -s * 0.2); c.lineTo(s * 0.22, -s * 0.2); c.moveTo(-s * 0.22, s * 0.14); c.lineTo(s * 0.22, s * 0.14); c.stroke();
+    c.restore();
+  }
+  function planet(cx, cy, r, c1, c2, ring) {
+    var g = x.createRadialGradient(cx - r * 0.4, cy - r * 0.4, r * 0.1, cx, cy, r); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+    var a = x.createRadialGradient(cx, cy, r * 0.9, cx, cy, r * 1.25); a.addColorStop(0, 'rgba(150,200,255,.25)'); a.addColorStop(1, 'rgba(150,200,255,0)'); x.fillStyle = a; x.beginPath(); x.arc(cx, cy, r * 1.25, 0, 7); x.fill();
+    if (ring) { x.strokeStyle = 'rgba(255,230,200,.4)'; x.lineWidth = r * 0.08; x.beginPath(); x.ellipse(cx, cy, r * 1.7, r * 0.35, -0.3, 0, 7); x.stroke(); }
+  }
+  function drawView(dt) {
+    time += dt; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var g = x.createLinearGradient(0, 0, 0, VH); g.addColorStop(0, '#02030a'); g.addColorStop(1, '#0a0a24'); x.fillStyle = g; x.fillRect(0, 0, VW, VH);
+    if (bg === 'nebula' || bg === 'loop') { for (var i = 0; i < 6; i++) { var nx = VW * (0.2 + 0.6 * ((i * 0.37) % 1)), ny = VH * (0.3 + 0.4 * ((i * 0.61) % 1)), nr = VW * (0.25 + 0.1 * Math.sin(time * 0.3 + i)); var ng = x.createRadialGradient(nx, ny, 1, nx, ny, nr); var col = bg === 'loop' ? (i % 2 ? '90,255,220' : '120,140,255') : (i % 2 ? '255,90,200' : '120,90,255'); ng.addColorStop(0, 'rgba(' + col + ',.28)'); ng.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = ng; x.fillRect(0, 0, VW, VH); } }
+    if (bg === 'storm') { for (i = 0; i < 4; i++) { var sg = x.createRadialGradient(VW * (i / 3), VH * 0.4, 1, VW * (i / 3), VH * 0.4, VW * 0.5); sg.addColorStop(0, 'rgba(120,180,255,.22)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = sg; x.fillRect(0, 0, VW, VH); } if (Math.random() < 0.03) { x.strokeStyle = 'rgba(200,230,255,.8)'; x.lineWidth = 2; x.beginPath(); var lx = Math.random() * VW, ly = 0; x.moveTo(lx, ly); while (ly < VH) { lx += (Math.random() - 0.5) * 40; ly += 20; x.lineTo(lx, ly); } x.stroke(); } }
+    var sp = 0.02 + warp * 1.4;
+    stars.forEach(function (s) { s.z -= sp * dt; if (s.z <= 0.02) { s.z = 1; s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; } var px = VW / 2 + s.x / s.z * VW * 0.3, py = VH * 0.45 + s.y / s.z * VH * 0.3, a = Math.min(1, (1 - s.z) * 1.4); if (warp > 0.1) { var px2 = VW / 2 + s.x / (s.z + sp * 0.08) * VW * 0.3, py2 = VH * 0.45 + s.y / (s.z + sp * 0.08) * VH * 0.3; x.strokeStyle = 'rgba(200,220,255,' + a + ')'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(px, py); x.lineTo(px2, py2); x.stroke(); } else { x.fillStyle = 'rgba(255,255,255,' + a + ')'; x.fillRect(px, py, 1.4, 1.4); } });
+    if (bg === 'planet') planet(VW * 0.75, VH * 0.35, VH * 0.28, '#d8b080', '#5a3a20', true);
+    if (bg === 'comet') { planet(VW * 0.3, VH * 0.75, VH * 0.42, '#7ac0ff', '#14386a'); var cx = VW * 0.78 + Math.sin(time * 0.2) * 4, cy = VH * 0.22; var tg = x.createLinearGradient(cx, cy, cx + VW * 0.3, cy - VH * 0.2); tg.addColorStop(0, 'rgba(220,240,255,.8)'); tg.addColorStop(1, 'rgba(220,240,255,0)'); x.fillStyle = tg; x.beginPath(); x.moveTo(cx, cy - 4); x.lineTo(cx + VW * 0.32, cy - VH * 0.24); x.lineTo(cx + VW * 0.3, cy - VH * 0.12); x.lineTo(cx, cy + 4); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, cy, 5, 0, 7); x.fill(); }
+    if (bg === 'nova') { var pr = VH * (0.28 + Math.sin(time * 2) * 0.02); var sg2 = x.createRadialGradient(VW * 0.7, VH * 0.35, 1, VW * 0.7, VH * 0.35, pr * 2.2); sg2.addColorStop(0, '#fff'); sg2.addColorStop(0.2, '#ffd27a'); sg2.addColorStop(0.5, 'rgba(255,90,40,.5)'); sg2.addColorStop(1, 'rgba(255,40,40,0)'); x.fillStyle = sg2; x.fillRect(0, 0, VW, VH); }
+    if (bg === 'home') { x.fillStyle = '#c8d0e8'; var hx = VW * 0.72, hy = VH * 0.38; x.beginPath(); x.ellipse(hx, hy, VW * 0.16, VH * 0.06, 0, 0, 7); x.fill(); x.fillRect(hx - 6, hy - VH * 0.2, 12, VH * 0.4); x.beginPath(); x.ellipse(hx, hy - VH * 0.2, VW * 0.06, VH * 0.03, 0, 0, 7); x.fill(); for (i = 0; i < 12; i++) { x.fillStyle = Math.sin(time * 3 + i) > 0 ? '#ffd27a' : '#6a7aa8'; x.fillRect(hx - VW * 0.14 + i * VW * 0.024, hy - 2, 4, 4); } planet(VW * 0.2, VH * 0.9, VH * 0.5, '#6ac8a0', '#103a4a'); }
+    if (bg === 'rocks') { for (i = 0; i < 9; i++) { var rx = (VW * ((i * 0.23 + time * 0.01 * (i % 3 + 1)) % 1.2)) - VW * 0.1, ry = VH * (0.15 + (i * 0.17) % 0.7), rr = 6 + (i * 7) % 18; x.fillStyle = '#4a4038'; x.beginPath(); x.ellipse(rx, ry, rr, rr * 0.8, i, 0, 7); x.fill(); x.fillStyle = 'rgba(255,220,180,.15)'; x.beginPath(); x.ellipse(rx - rr * 0.3, ry - rr * 0.3, rr * 0.4, rr * 0.3, i, 0, 7); x.fill(); } }
+    drawShip(x, VW / 2, VH * 0.68 + Math.sin(time * 1.2) * 3, Math.min(VW, VH) * 0.28, 1);
+  }
+  var lastT = 0;
+  function loop(t) { requestAnimationFrame(loop); var dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0.016; lastT = t; if (mg) mg.frame(dt); else drawView(dt); warp = Math.max(0, warp - dt * 0.4); }
+
+  /* ---------- story runner ---------- */
+  var stack = [], ep = 0, waiting = null, typing = null;
+  function who(k) { var c = CREW[k]; $('av').textContent = c.e; $('av').style.background = c.c + '33'; $('av').style.boxShadow = 'inset 0 0 0 2px ' + c.c; $('nm').textContent = S.t(c.n); $('role').textContent = c.r; }
+  function type(t, cls) {
+    var el = $('txt'); el.className = cls || ''; var full = S.t(t), k = 0; el.textContent = ''; clearInterval(typing);
+    typing = setInterval(function () { k += 2; el.textContent = full.slice(0, k); if (k >= full.length) { clearInterval(typing); typing = null; } }, 18);
+    return full;
+  }
+  function next() {
+    $('ch').innerHTML = ''; $('tap').style.visibility = 'hidden';
+    while (stack.length && stack[stack.length - 1].i >= stack[stack.length - 1].l.length) stack.pop();
+    if (!stack.length) { endEp(); return; }
+    var top = stack[stack.length - 1], n = top.l[top.i++];
+    if (Array.isArray(n)) {
+      who(n[0]); var full = type(n[1]); S.say(full, CREW[n[0]].v); $('tap').style.visibility = 'visible'; waiting = next; return;
+    }
+    if (n.log) { who('cap'); $('nm').textContent = 'Log'; var f2 = type(n.log, 'log'); S.say(f2, 'narrator'); $('tap').style.visibility = 'visible'; waiting = next; warp = n === EPS[ep].s[0] ? 1.2 : warp; return; }
+    if (n.ch) {
+      who('cap'); $('txt').className = ''; $('txt').textContent = 'Your orders, Captain?'; waiting = null;
+      n.ch.forEach(function (c) { var b = document.createElement('button'); b.textContent = S.t(c[0]); b.onclick = function () { S.pop(); F[c[1]] = c[2]; save(); S.say(S.t(c[0]), 'her'); next(); }; $('ch').appendChild(b); });
+      return;
+    }
+    if (n.if) {
+      var list = F[n.if] === n.is ? n.y : n.n;
+      if (list && list.length) stack.push({ l: list, i: 0 }); next(); return;
+    }
+    if (n.game) { waiting = null; startGame(n); return; }
+    if (n.fo) { who('fo'); var line = WORDS.ending(); var f3 = type(line, 'log fo'); S.say(f3, 'him'); $('tap').style.visibility = 'visible'; waiting = next; return; }
+    next();
+  }
+  $('panel').addEventListener('click', function (e) {
+    if (e.target.closest('#ch button')) return;
+    if (typing) { clearInterval(typing); typing = null; var el = $('txt'); var top = stack[stack.length - 1]; var n = top && top.l[top.i - 1]; el.textContent = Array.isArray(n) ? S.t(n[1]) : n && n.log ? S.t(n.log) : el.textContent; return; }
+    if (waiting) { var w = waiting; waiting = null; S.hush(); w(); }
+  });
+  var epBack = null;
+  function play(i) {
+    ep = i; stack = [{ l: EPS[i].s, i: 0 }]; bg = EPS[i].bg; $('list').style.display = 'none';
+    $('hudE').textContent = 'Mission ' + (i + 1) + ' of 8'; $('hudN').textContent = EPS[i].t;
+    S.music(i === 5 ? 'eerie' : 'dream', 0.04); warp = 1.4;
+    epBack = S.pushBack(function () { epBack = null; menu(); });
+    next();
+  }
+  function endEp() {
+    if (epBack) { epBack(); epBack = null; }
+    if (ep + 1 > D.ep) D.ep = ep + 1; save(); S.chime(0, 6, 0.08);
+    who('wren'); $('txt').className = ''; $('txt').textContent = ep === 7 ? 'All eight missions complete. Thank you for flying the Lantern, Captain.' : 'Mission complete. ' + (S.esc(WORDS.praise()));
+    $('ch').innerHTML = ''; $('tap').style.visibility = 'hidden';
+    var b = document.createElement('button'); b.textContent = ep < 7 ? '▶ Next mission: ' + EPS[ep + 1].t : '★ Back to the mission log'; b.onclick = function () { S.pop(); if (ep < 7) play(ep + 1); else menu(); }; $('ch').appendChild(b);
+    var m = document.createElement('button'); m.textContent = 'Mission log'; m.onclick = function () { S.pop(); menu(); }; $('ch').appendChild(m);
+  }
+  function menu() {
+    S.hush(); S.music(null); if (epBack) { epBack(); epBack = null; } stack = [];
+    var h = '<h1>Starship Lantern</h1><div class="sub">' + S.te('Captain {her} · First Officer {his}') + '</div><div class="crew">';
+    ['cap', 'fo', 'ilo', 'mags', 'teo', 'ama', 'wren'].forEach(function (k) { var c = CREW[k]; h += '<div><i>' + c.e + '</i><b>' + S.te(c.n) + '</b><br>' + S.esc(c.r) + '</div>'; });
+    h += '</div>';
+    EPS.forEach(function (e, i) { var lock = i > D.ep; h += '<button class="ep' + (lock ? ' lock' : '') + '" data-i="' + i + '"><span class="n">' + (lock ? '🔒' : i < D.ep ? '✓' : i + 1) + '</span><div><b>' + S.esc(e.t) + '</b><span>' + S.esc(e.d) + '</span></div></button>'; });
+    var l = $('list'); l.innerHTML = h; l.style.display = '';
+    l.querySelectorAll('.ep').forEach(function (b) { b.onclick = function () { var i = +b.dataset.i; if (i > D.ep) { S.thud(); S.toast('Complete mission ' + (D.ep + 1) + ' first'); return; } S.pop(); play(i); }; });
+  }
+
+  /* ---------- mini-games ---------- */
+  var mg = null, mc = $('mgc'), mx = mc.getContext('2d'), MW, MH;
+  function mgSize() { MW = innerWidth; MH = innerHeight; mc.width = MW * dpr; mc.height = MH * dpr; mx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function startGame(n) {
+    $('mg').classList.add('on'); mgSize(); $('mgT').textContent = n.t; $('mgS').textContent = n.s; $('mgU').innerHTML = '';
+    var done = function (good) { F[n.k] = good ? 'good' : 'ok'; save(); mg = null; $('mg').classList.remove('on'); S.chime(good ? 2 : 0, good ? 6 : 3, 0.08); S.toast(good ? 'Perfect, Captain!' : 'We made it!'); next(); };
+    mg = GAMES[n.game](n, done);
+  }
+  function starsBg(dt, st, speed) { mx.fillStyle = '#03040c'; mx.fillRect(0, 0, MW, MH); st.forEach(function (s) { s.y += s.v * speed * dt; if (s.y > MH) { s.y = 0; s.x = Math.random() * MW; } mx.fillStyle = 'rgba(255,255,255,' + s.a + ')'; mx.fillRect(s.x, s.y, 1.5, s.v > 120 ? 4 : 1.5); }); }
+  function mkStars() { var a = []; for (var i = 0; i < 120; i++) a.push({ x: Math.random() * MW, y: Math.random() * MH, v: 40 + Math.random() * 160, a: Math.random() }); return a; }
+  var GAMES = {
+    nav: function (n, done) {
+      var st = mkStars(), shipX = MW / 2, tx = MW / 2, rocks = [], t = 0, dur = n.hard ? 28 : 22, hits = 0, inv = 0, spawn = 0, over = false;
+      function mv(e) { tx = e.clientX; }
+      mc.onpointerdown = mv; mc.onpointermove = function (e) { if (e.buttons || e.pointerType === 'touch') mv(e); };
+      return { frame: function (dt) {
+        if (over) return; t += dt; inv = Math.max(0, inv - dt);
+        shipX += (tx - shipX) * Math.min(1, dt * 8); starsBg(dt, st, 2);
+        spawn -= dt; if (spawn <= 0) { spawn = (n.hard ? 0.32 : 0.45) * (0.6 + Math.random() * 0.8); var r = 14 + Math.random() * 26; rocks.push({ x: Math.random() * MW, y: -40, r: r, v: (n.hard ? 260 : 200) + Math.random() * 120, a: Math.random() * 7, va: (Math.random() - 0.5) * 3, hot: n.hard && Math.random() < 0.5 }); }
+        var sy = MH * 0.78;
+        for (var i = rocks.length - 1; i >= 0; i--) {
+          var k = rocks[i]; k.y += k.v * dt; k.a += k.va * dt; if (k.y > MH + 50) { rocks.splice(i, 1); continue; }
+          mx.save(); mx.translate(k.x, k.y); mx.rotate(k.a); mx.fillStyle = k.hot ? '#ff7a3a' : '#5a5048'; mx.beginPath(); for (var j = 0; j < 8; j++) { var aa = j / 8 * 6.283, rr = k.r * (0.8 + ((j * 7) % 3) * 0.12); mx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } mx.fill(); mx.fillStyle = k.hot ? 'rgba(255,240,180,.4)' : 'rgba(255,255,255,.12)'; mx.beginPath(); mx.arc(-k.r * 0.3, -k.r * 0.3, k.r * 0.3, 0, 7); mx.fill(); mx.restore();
+          if (!inv && Math.hypot(k.x - shipX, k.y - sy) < k.r + 22) { hits++; inv = 1.2; S.thud(); S.vibrate(60); rocks.splice(i, 1); }
+        }
+        if (!inv || Math.floor(inv * 10) % 2) drawShip(mx, shipX, sy, 70, 1);
+        mx.fillStyle = 'rgba(255,255,255,.15)'; mx.fillRect(20, MH - 30 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab')) || 0), MW - 40, 6); mx.fillStyle = '#ffb84a'; mx.fillRect(20, MH - 30, (MW - 40) * Math.min(1, t / dur), 6);
+        mx.fillStyle = '#fff'; mx.font = '800 14px Figtree'; mx.textAlign = 'left'; mx.fillText('Hull ' + '■'.repeat(Math.max(0, 4 - hits)) + '□'.repeat(Math.min(4, hits)), 20, MH - 42);
+        if (t >= dur) { over = true; mc.onpointerdown = mc.onpointermove = null; done(hits <= 1); }
+      } };
+    },
+    wave: function (n, done) {
+      var ta = 0.6, tf = 3, a = 0.3, f = 1.5, hold = 0, t = 0, shift = 6, good = 0;
+      $('mgU').innerHTML = '<label>Amplitude</label><input type="range" id="ra" min="10" max="100" value="30"><label>Frequency</label><input type="range" id="rf" min="10" max="60" value="15">';
+      $('ra').oninput = function () { a = this.value / 100; }; $('rf').oninput = function () { f = this.value / 10; };
+      var hits = 0;
+      return { frame: function (dt) {
+        t += dt; shift -= dt; if (shift <= 0) { shift = 7; ta = 0.25 + Math.random() * 0.7; tf = 1.2 + Math.random() * 4.4; hold = 0; S.tone(200, 0.3, 'sawtooth', 0.08); }
+        mx.fillStyle = '#04081a'; mx.fillRect(0, 0, MW, MH);
+        var cy = MH * 0.42, amp = MH * 0.15, close = Math.abs(a - ta) < 0.08 && Math.abs(f - tf) < 0.35;
+        mx.lineWidth = 3; mx.strokeStyle = 'rgba(255,90,90,.8)'; mx.beginPath(); for (var i = 0; i <= MW; i += 4) mx.lineTo(i, cy + Math.sin(i / MW * f * 6.283 + t * 3) * a * amp); mx.stroke();
+        mx.strokeStyle = 'rgba(255,240,200,.5)'; mx.setLineDash([6, 6]); mx.beginPath(); for (i = 0; i <= MW; i += 4) mx.lineTo(i, cy + Math.sin(i / MW * tf * 6.283 + t * 3) * ta * amp); mx.stroke(); mx.setLineDash([]);
+        if (close) { hold += dt; mx.fillStyle = 'rgba(90,255,160,' + (0.1 + hold * 0.1) + ')'; mx.fillRect(0, cy - amp, MW, amp * 2); } else hold = Math.max(0, hold - dt * 2);
+        mx.fillStyle = '#9fd8ff'; mx.font = '800 15px Figtree'; mx.textAlign = 'center'; mx.fillText(close ? 'HOLD IT… ' + Math.round(hold / 1.5 * 100) + '%' : 'Your shield (red) vs the storm (dashed)', MW / 2, cy + amp + 34);
+        mx.fillText('Storm waves matched: ' + good + ' / 3', MW / 2, cy - amp - 16);
+        if (hold >= 1.5) { good++; hold = 0; shift = 0.01; S.chime(3, 3, 0.06); S.vibrate(20); }
+        if (good >= 3) { mg = null; done(t < 45); }
+        if (t > 70) { done(false); }
+      } };
+    },
+    cipher: function (n, done) {
+      var word = n.word, uniq = [], sym = ['⟁', '⌬', '⍜', '⏃', '⎔', '⟟', '⌖', '⍙'], map = {}, guess = {}, sel = null;
+      word.split('').forEach(function (c) { if (uniq.indexOf(c) < 0) uniq.push(c); }); uniq.forEach(function (c, i) { map[c] = sym[i]; });
+      guess[uniq[uniq.length - 1]] = uniq[uniq.length - 1];
+      function ui() {
+        var h = '<div style="text-align:center;color:#ffc46a;font-size:13px">Ilo: "The nebula repeats this five-note phrase. The last symbol is ' + uniq[uniq.length - 1] + ', I\'m sure. It\'s a greeting."</div><div class="glyphs">';
+        word.split('').forEach(function (c, i) { var g = guess[c]; h += '<button data-c="' + c + '" class="' + (sel === c ? 'sel ' : '') + (g === c ? 'ok' : '') + '">' + map[c] + '<b>' + (g || '') + '</b></button>'; });
+        h += '</div><div class="letters">' + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function (l) { return '<button data-l="' + l + '">' + l + '</button>'; }).join('') + '</div>';
+        $('mgU').innerHTML = h;
+        $('mgU').querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { sel = b.dataset.c; S.pop(); ui(); }; });
+        $('mgU').querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () { if (!sel) { S.toast('Tap a symbol first'); return; } guess[sel] = b.dataset.l; S.note(b.dataset.l.charCodeAt(0) % 10, 0.2, 0.2); sel = null; ui(); if (uniq.every(function (c) { return guess[c] === c; })) { setTimeout(function () { done(true); }, 500); } else if (uniq.every(function (c) { return guess[c]; })) S.toast('Not quite. Ilo: "Two of the same symbol means two of the same letter."'); }; });
+      }
+      ui();
+      var t = 0;
+      return { frame: function (dt) { t += dt; mx.fillStyle = '#0a0620'; mx.fillRect(0, 0, MW, MH); for (var i = 0; i < 5; i++) { var g = mx.createRadialGradient(MW * (0.2 + i * 0.15), MH * 0.3, 1, MW * (0.2 + i * 0.15), MH * 0.3, MW * 0.4); g.addColorStop(0, 'rgba(' + (i % 2 ? '255,90,200' : '120,90,255') + ',.18)'); g.addColorStop(1, 'rgba(0,0,0,0)'); mx.fillStyle = g; mx.fillRect(0, 0, MW, MH); } mx.font = '44px serif'; mx.textAlign = 'center'; mx.fillStyle = '#e8d8ff'; word.split('').forEach(function (c, i) { mx.fillText(map[c], MW / 2 + (i - (word.length - 1) / 2) * 52, MH * 0.25 + Math.sin(t * 2 + i) * 6); }); } };
+    },
+    tractor: function (n, done) {
+      var ang = 0, sp = 2.2, zone = Math.random() * 6.28, hits = 0, t = 0, flash = 0, miss = 0;
+      mc.onpointerdown = function () {
+        var d = Math.abs(((ang - zone) % 6.283 + 9.425) % 6.283 - 3.1416);
+        if (d < 0.32) { hits++; flash = 1; S.chime(2 + hits, 3, 0.05); S.vibrate(20); zone = Math.random() * 6.28; sp *= 1.15; if (hits >= 3) { mc.onpointerdown = null; setTimeout(function () { done(miss < 3); }, 400); } }
+        else { miss++; S.thud(); }
+      };
+      return { frame: function (dt) {
+        t += dt; ang += sp * dt; flash = Math.max(0, flash - dt * 2);
+        mx.fillStyle = '#03040c'; mx.fillRect(0, 0, MW, MH);
+        var cx = MW / 2, cy = MH * 0.5, R = Math.min(MW, MH) * 0.32;
+        mx.fillStyle = '#cfe4ff'; mx.beginPath(); mx.arc(cx + R * 1.2, cy - R * 1.1, 6, 0, 7); mx.fill();
+        mx.lineWidth = 16; mx.strokeStyle = 'rgba(255,255,255,.08)'; mx.beginPath(); mx.arc(cx, cy, R, 0, 7); mx.stroke();
+        mx.strokeStyle = 'rgba(90,255,160,.85)'; mx.beginPath(); mx.arc(cx, cy, R, zone - 0.32, zone + 0.32); mx.stroke();
+        mx.strokeStyle = '#ffb84a'; mx.lineWidth = 6; mx.beginPath(); mx.moveTo(cx, cy); mx.lineTo(cx + Math.cos(ang) * R * 1.08, cy + Math.sin(ang) * R * 1.08); mx.stroke();
+        if (flash) { mx.fillStyle = 'rgba(120,200,255,' + flash * 0.5 + ')'; mx.beginPath(); mx.arc(cx, cy, R * 1.3, 0, 7); mx.fill(); }
+        drawShip(mx, cx, cy, 60, 1);
+        mx.fillStyle = '#fff'; mx.font = '800 16px Figtree'; mx.textAlign = 'center'; mx.fillText('Locks: ' + hits + ' / 3', cx, cy + R + 50);
+      } };
+    },
+    memory: function (n, done) {
+      var cols = ['#ff6a5a', '#ffd23a', '#5ad8ff', '#8aff7a'], seq = [], inp = 0, show = 0, showT = 0, lit = -1, litT = 0, len = 3, goal = n.hard ? 6 : 5, phase = 'show';
+      function grow() { seq = []; for (var i = 0; i < len; i++) seq.push((Math.random() * 4) | 0); inp = 0; show = 0; showT = 0.6; phase = 'show'; }
+      grow();
+      function pad(i) { var s = Math.min(MW, MH * 0.7) * 0.38, cx = MW / 2 + (i % 2 ? 1 : -1) * s * 0.56, cy = MH * 0.5 + (i > 1 ? 1 : -1) * s * 0.56; return [cx, cy, s * 0.5]; }
+      mc.onpointerdown = function (e) {
+        if (phase !== 'input') return;
+        for (var i = 0; i < 4; i++) { var p = pad(i); if (Math.abs(e.clientX - p[0]) < p[2] && Math.abs(e.clientY - p[1]) < p[2]) {
+          lit = i; litT = 0.25; S.note(i * 2 + 2, 0.25, 0.25);
+          if (seq[inp] === i) { inp++; if (inp >= seq.length) { if (len >= goal) { phase = 'done'; mc.onpointerdown = null; setTimeout(function () { done(true); }, 500); } else { len++; phase = 'wait'; setTimeout(grow, 700); } } }
+          else { S.thud(); S.vibrate(60); phase = 'wait'; setTimeout(grow, 900); }
+        } }
+      };
+      return { frame: function (dt) {
+        mx.fillStyle = '#05070f'; mx.fillRect(0, 0, MW, MH);
+        if (phase === 'show') { showT -= dt; if (showT <= 0) { if (show < seq.length) { lit = seq[show]; litT = 0.4; S.note(lit * 2 + 2, 0.3, 0.25); show++; showT = 0.6; } else phase = 'input'; } }
+        litT = Math.max(0, litT - dt); if (!litT) lit = -1;
+        for (var i = 0; i < 4; i++) { var p = pad(i); mx.fillStyle = cols[i]; mx.globalAlpha = lit === i ? 1 : 0.25; mx.beginPath(); mx.roundRect ? mx.roundRect(p[0] - p[2], p[1] - p[2], p[2] * 2, p[2] * 2, 18) : mx.rect(p[0] - p[2], p[1] - p[2], p[2] * 2, p[2] * 2); mx.fill(); mx.globalAlpha = 1; }
+        mx.fillStyle = '#fff'; mx.font = '800 15px Figtree'; mx.textAlign = 'center'; mx.fillText(phase === 'show' ? 'Watch…' : phase === 'input' ? 'Your turn (' + inp + '/' + seq.length + ')' : '', MW / 2, MH * 0.86); mx.fillText('Length ' + len + ' of ' + goal, MW / 2, MH * 0.9);
+      } };
+    }
+  };
+
+  vlayout(); window.addEventListener('resize', function () { vlayout(); if (mg) mgSize(); });
+  requestAnimationFrame(loop);
+  S.homeButton().addEventListener('click', function () { if ($('list').style.display === 'none') { if (mg) return; menu(); return; } location.href = '../home.html'; });
+  S.onBackFallback = function () { location.href = '../home.html'; return true; };
+  menu();
+  window.__ship = { play: play, next: function () { if (waiting) { var w = waiting; waiting = null; w(); } }, get mg() { return mg; }, finish: function (g) { if (mg) { /* test hook */ } }, D: D, EPS: EPS };
+})();
+</script>
+</body>
+</html>

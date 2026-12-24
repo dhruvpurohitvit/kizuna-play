@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Petal Gallery</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css">
+<style>
+body{background:#07060f}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;touch-action:none}
+.cap{position:fixed;left:0;right:0;bottom:0;padding:60px 16px calc(var(--sab) + 18px);text-align:center;z-index:5;pointer-events:none;background:linear-gradient(rgba(7,6,15,0),rgba(7,6,15,.85) 55%)}
+.cap b{font-family:"Playfair Display",serif;font-style:italic;font-size:22px;font-weight:500;display:block}
+.cap span{font-size:13px;color:var(--mut)}
+.nav{position:fixed;z-index:7;left:0;right:0;bottom:calc(var(--sab) + 84px);display:flex;justify-content:center;gap:10px}
+.nav button{padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:700;font-size:13px}
+.nav button.on{background:var(--a)}
+</style>
+</head><body>
+<canvas id="cv"></canvas>
+<div class="nav" id="nav"></div>
+<div class="cap"><b id="ti"></b><span id="su"></span></div>
+<script src="../js/core.js"></script>
+<script src="../js/tone.js"></script>
+<script>
+(function () {
+  G.bar('Petal Gallery', { home: '../home.html' });
+  document.querySelector('.sky') && document.querySelector('.sky').remove();
+  var cv = G.$('#cv'), x = cv.getContext('2d'), DPR = Math.min(devicePixelRatio || 1, 2), W, H, words = (G.C.tone | 0) >= 2 ? TONE.words() : TONE.WORDS[2], name = G.name() || 'you';
+  var PIECES = [
+    { id: 'petal', t: 'Petal Portrait', s: 'A flower made of ' + 'kind words. Tap to make it bloom again.' },
+    { id: 'starry', t: 'Starry Words', s: 'After Van Gogh’s Starry Night (1889), drawn in words.' },
+    { id: 'lilies', t: 'Word Lilies', s: 'After Monet’s Water Lilies (1906), in soft dabs.' },
+    { id: 'wave', t: 'The Word Wave', s: 'After Hokusai’s Great Wave (c. 1831).' }
+  ];
+  var cur = 0, raf = 0, t0 = 0, parts = [];
+  function resize() { W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); start(cur); }
+  addEventListener('resize', resize);
+  G.$('#nav').innerHTML = PIECES.map(function (p, i) { return '<button data-i="' + i + '">' + ['🌸 Petal', '🌌 Starry', '🪷 Lilies', '🌊 Wave'][i] + '</button>'; }).join('');
+  G.$$('#nav button').forEach(function (b) { b.onclick = function () { G.sfx('tap'); start(+b.dataset.i); }; });
+  cv.addEventListener('pointerdown', function () { start(cur); G.sfx('pop'); });
+
+  function start(i) {
+    cur = i; cancelAnimationFrame(raf); t0 = performance.now(); parts = [];
+    G.$$('#nav button').forEach(function (b, k) { b.classList.toggle('on', k === i); });
+    G.$('#ti').textContent = PIECES[i].t; G.$('#su').textContent = PIECES[i].s;
+    x.fillStyle = '#07060f'; x.fillRect(0, 0, W, H);
+    ({ petal: petal, starry: starry, lilies: lilies, wave: wave })[PIECES[i].id]();
+  }
+  function word(r) { return words[Math.floor(r() * words.length)]; }
+
+  /* ---- Petal Portrait: thousands of tiny words placed along petal curves ---- */
+  function petal() {
+    var r = G.rng('petal:' + name + ':' + Math.random()), cx = W / 2, cy = H * 0.44, R = Math.min(W * 0.48, H * 0.36), N = 3400, k = 5 + Math.floor(r() * 4);
+    var hue = 330 + r() * 40;
+    for (var i = 0; i < N; i++) {
+      var a = r() * Math.PI * 2, rr = Math.pow(r(), 0.6), rose = Math.abs(Math.cos(k / 2 * a));
+      var d = R * (0.18 + 0.82 * rose) * rr;
+      parts.push({ x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, a: a + Math.PI / 2, s: 5 + (1 - rr) * 6 + r() * 3, w: word(r), c: 'hsl(' + (hue + rr * 40 - 20) + ',' + (70 + r() * 20) + '%,' + (60 + rr * 22) + '%)', t: rr * 1600 + r() * 500 });
+    }
+    parts.sort(function (p, q) { return p.t - q.t; });
+    var di = 0;
+    (function f(now) {
+      var el = now - t0;
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      while (di < parts.length && parts[di].t <= el) {
+        var p = parts[di++]; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.font = '600 ' + p.s + 'px Figtree'; x.fillStyle = p.c; x.globalAlpha = .85; x.fillText(p.w, 0, 0); x.restore();
+      }
+      if (di >= parts.length) {
+        x.globalAlpha = 1; x.font = '500 ' + Math.min(44, W * 0.1) + 'px "Playfair Display"'; x.fillStyle = '#fff';
+        x.shadowColor = 'rgba(255,92,138,.9)'; x.shadowBlur = 24; x.fillText(name, cx, cy); x.shadowBlur = 0;
+        return;
+      }
+      raf = requestAnimationFrame(f);
+    })(t0);
+  }
+
+  /* ---- Starry Words: a flow field of swirling strokes, every stroke a word ---- */
+  function starry() {
+    var r = G.rng('starry:' + Math.random());
+    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1d4a'); g.addColorStop(.7, '#16357a'); g.addColorStop(1, '#0a1530'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    var swirls = [{ x: W * .35, y: H * .3, s: 1 }, { x: W * .7, y: H * .22, s: -1 }, { x: W * .55, y: H * .45, s: 1 }], moon = { x: W * .82, y: H * .14 }, stars = [];
+    for (var i = 0; i < 9; i++) stars.push({ x: r() * W, y: r() * H * .55 });
+    function field(px, py) {
+      var a = Math.sin(px * .006) + Math.cos(py * .007) * .8;
+      swirls.forEach(function (s) { var dx = px - s.x, dy = py - s.y, d = Math.hypot(dx, dy) + 1; a += s.s * Math.exp(-d / 120) * (Math.atan2(dy, dx) + Math.PI / 2) * 1.2; });
+      return a;
+    }
+    var walkers = [];
+    for (i = 0; i < 900; i++) walkers.push({ x: r() * W, y: r() * H * .78, w: word(r), life: 0, c: r() < .22 ? '#ffd35c' : r() < .4 ? '#a8d0ff' : r() < .6 ? '#3f6fe0' : '#cfe2ff' });
+    // village silhouette and cypress
+    function ground() {
+      x.fillStyle = '#081024'; x.beginPath(); x.moveTo(0, H * .8); for (var k = 0; k <= 12; k++) x.lineTo(k * W / 12, H * .78 + Math.sin(k * 1.7) * 14); x.lineTo(W, H); x.lineTo(0, H); x.fill();
+      x.fillStyle = '#04070f'; x.beginPath(); x.moveTo(W * .06, H); x.bezierCurveTo(W * .02, H * .7, W * .12, H * .45, W * .15, H * .3); x.bezierCurveTo(W * .22, H * .48, W * .32, H * .72, W * .27, H); x.fill();
+      x.fillStyle = '#ffd35c'; for (var k2 = 0; k2 < 14; k2++) { x.globalAlpha = .7; x.fillRect(W * (.35 + (k2 % 7) * .08), H * (.84 + Math.floor(k2 / 7) * .04), 4, 4); } x.globalAlpha = 1;
+    }
+    var steps = 0;
+    (function f() {
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      for (var n = 0; n < 160; n++) {
+        var w = walkers[(steps * 160 + n) % walkers.length], a = field(w.x, w.y);
+        w.x += Math.cos(a) * 9; w.y += Math.sin(a) * 9;
+        if (w.x < -20 || w.x > W + 20 || w.y < -20 || w.y > H * .8 || ++w.life > 18) { w.x = r() * W; w.y = r() * H * .78; w.life = 0; }
+        x.save(); x.translate(w.x, w.y); x.rotate(a); x.globalAlpha = .55; x.font = '700 ' + (6 + r() * 4) + 'px Figtree'; x.fillStyle = w.c; x.fillText(w.w, 0, 0); x.restore();
+      }
+      stars.concat([moon]).forEach(function (s, i) { var rg = x.createRadialGradient(s.x, s.y, 0, s.x, s.y, s === moon ? 34 : 16); rg.addColorStop(0, 'rgba(255,240,160,.9)'); rg.addColorStop(1, 'rgba(255,220,90,0)'); x.globalAlpha = .12; x.fillStyle = rg; x.beginPath(); x.arc(s.x, s.y, s === moon ? 34 : 16, 0, 7); x.fill(); });
+      x.globalAlpha = 1; ground();
+      if (++steps < 260) raf = requestAnimationFrame(f);
+    })();
+  }
+
+  /* ---- Word Lilies: soft horizontal dabs of colour, lily pads made of words ---- */
+  function lilies() {
+    var r = G.rng('lily:' + Math.random()), pal = ['#5b7fa8', '#7fa3c4', '#8fbf9f', '#4f7a5f', '#c9a7d8', '#a6c8e0', '#e5d3b3', '#6c8fb0'];
+    x.fillStyle = '#6f93b5'; x.fillRect(0, 0, W, H);
+    var dabs = [];
+    for (var i = 0; i < 5200; i++) dabs.push({ x: r() * W, y: r() * H, c: pal[Math.floor(r() * pal.length)], l: 6 + r() * 16, a: (r() - .5) * .5 });
+    var pads = []; for (i = 0; i < 9; i++) pads.push({ x: r() * W, y: H * .2 + r() * H * .65, R: 26 + r() * 36, f: r() < .6 });
+    var k = 0;
+    (function f() {
+      for (var n = 0; n < 260 && k < dabs.length; n++, k++) { var d = dabs[k]; x.save(); x.translate(d.x, d.y); x.rotate(d.a); x.globalAlpha = .45; x.fillStyle = d.c; x.fillRect(-d.l / 2, -1.6, d.l, 3.2); x.restore(); }
+      if (k >= dabs.length) {
+        x.textAlign = 'center'; x.textBaseline = 'middle';
+        pads.forEach(function (p) {
+          for (var j = 0; j < 70; j++) { var a = r() * 6.28, rr = Math.sqrt(r()) * p.R; if (Math.abs(((a + 6.28) % 6.28) - 0.4) < .25) continue; x.save(); x.translate(p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr * .45); x.rotate(a); x.globalAlpha = .8; x.fillStyle = j % 3 ? '#3f6b46' : '#6fa06a'; x.font = '700 7px Figtree'; x.fillText(word(r), 0, 0); x.restore(); }
+          if (p.f) for (var q = 0; q < 26; q++) { var b = q / 26 * 6.28; x.save(); x.translate(p.x + Math.cos(b) * 7, p.y - 6 + Math.sin(b) * 4); x.rotate(b); x.globalAlpha = .9; x.fillStyle = q % 2 ? '#ffc4dc' : '#fff0f6'; x.font = '700 6px Figtree'; x.fillText(word(r), 0, 0); x.restore(); }
+        });
+        x.globalAlpha = 1; return;
+      }
+      raf = requestAnimationFrame(f);
+    })();
+  }
+
+  /* ---- The Word Wave: a giant curling wave, its foam made of words ---- */
+  function wave() {
+    var r = G.rng('wave:' + Math.random());
+    x.fillStyle = '#efe4cc'; x.fillRect(0, 0, W, H);
+    for (var i = 0; i < 600; i++) { x.globalAlpha = .05; x.fillStyle = '#b9a47c'; x.fillRect(r() * W, r() * H, 2, 2); } x.globalAlpha = 1;
+    // Mount Fuji
+    x.fillStyle = '#5b6f8f'; x.beginPath(); x.moveTo(W * .62, H * .7); x.lineTo(W * .78, H * .58); x.lineTo(W * .94, H * .7); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(W * .745, H * .605); x.lineTo(W * .78, H * .58); x.lineTo(W * .815, H * .605); x.lineTo(W * .78, H * .615); x.fill();
+    var cx = W * .38, cy = H * .5, R = Math.min(W, H) * .42, t = 0;
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    (function f() {
+      for (var n = 0; n < 120; n++, t++) {
+        if (t > 3600) { x.fillStyle = '#1f3a6b'; x.globalAlpha = .9; x.fillRect(0, H * .82, W, H * .18); x.globalAlpha = 1; return; }
+        var a = -Math.PI * .1 - (t / 3600) * Math.PI * 1.55, rr = R * (1 - (t / 3600) * .55) * (0.75 + r() * .3);
+        var px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 1.05 + H * .08;
+        var foam = rr > R * .82 || r() < .18;
+        x.save(); x.translate(px, py); x.rotate(a + Math.PI / 2); x.globalAlpha = .85; x.font = '700 ' + (foam ? 7 : 8 + r() * 4) + 'px Figtree';
+        x.fillStyle = foam ? '#f8f5ec' : (r() < .5 ? '#1f3a6b' : r() < .5 ? '#2f5a9a' : '#6f93c6'); x.fillText(word(r), 0, 0); x.restore();
+        // the long trough under the wave
+        if (n % 3 === 0) { var tx = r() * W, ty = H * .66 + r() * H * .18 + Math.sin(tx * .02) * 10; x.save(); x.translate(tx, ty); x.rotate(Math.sin(tx * .02) * .3); x.globalAlpha = .7; x.fillStyle = r() < .3 ? '#f8f5ec' : '#244a82'; x.font = '700 8px Figtree'; x.fillText(word(r), 0, 0); x.restore(); }
+      }
+      raf = requestAnimationFrame(f);
+    })();
+  }
+  document.fonts && document.fonts.load('600 12px Figtree').then(function () { resize(); }) || resize();
+  if (!document.fonts) resize();
+})();
+</script>
+</body></html>

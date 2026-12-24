@@ -1,0 +1,22 @@
+# signing key and passwords: never commit
+keystore/
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# Firebase project details (copy js/fbconfig.example.js to fbconfig.js)
+app/src/main/assets/www/js/fbconfig.js
+
+# build output and deliveries
+.gradle/
+build/
+app/build/
+deliver/
+*.apk
+*.aab
+*.pack
+*.zip
+.idea/
+*.iml
+.DS_Store

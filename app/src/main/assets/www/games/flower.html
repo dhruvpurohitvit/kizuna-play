@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>22,000 Little Words</title>
+<script src="../gift.js"></script>
+<link rel="stylesheet" href="../css/app.css"><link rel="stylesheet" href="../css/made.css">
+</head><body class="mf">
+<canvas class="full" id="cv" aria-label="A flower made of 22,000 tiny words. Pinch to zoom, tap a petal to read it."></canvas>
+<div class="mtop off" id="top"><small id="cnt"></small></div>
+<div class="oname" id="on"></div><button class="skip" id="skip" hidden>Skip</button>
+<div class="dock off" id="dock">
+  <div class="chs mid" id="modes"></div>
+  <div class="chs" id="shapes"></div>
+  <div class="tools"><button class="ch" id="tour">▶ Play</button><button class="ch" id="find">Find a petal</button><button class="ch em" id="pic" aria-label="Save a picture"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3.5L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.600"/></svg></button><button class="ch em" id="all" aria-label="See the whole flower"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button></div>
+</div>
+<div class="pcard" id="card"><div class="k" id="k"></div><div class="w" id="w"></div><div class="g" id="g"></div><div class="m" id="m"></div><div class="r"><button id="prev">‹ Before</button><button id="say">🔊 Hear it</button><button class="p" id="next">Next ›</button></div><button class="x" id="x" aria-label="Close">✕</button></div>
+<div class="mload" id="ld"><i></i><p id="lt">Growing 22,000 petals…</p></div>
+<script src="../js/core.js"></script><script src="../js/tone.js"></script><script src="../js/look.js"></script><script src="../data/lw.js"></script><script src="../js/lovewords.js"></script><script src="../js/deepzoom.js"></script><script src="../js/flower.js"></script><script src="../js/namebg.js"></script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, C = G.C, X = LW.ctx(C), T = X.kind === 'name', q = new URLSearchParams(location.search), F, cur = null, un = null;
+  LOOK.apply(C); G.bar(T ? X.nm : '22,000 little words', { home: '../home.html' });
+  var MODES = LW.modes(X), mode = MODES[0][0], SH = [['🌻', 'Sunflower'], ['🌹', 'Rose'], ['🌷', 'Tulip'], ['💐', 'Bouquet'], ['✍️', X.nm || X.call || 'Name'], [T ? '✨' : '❤️', T ? 'Drift apart' : 'Heart']];
+  if (MODES.length > 1) MODES.forEach(function (m, i) { var b = G.h('<button class="ch' + (i ? '' : ' on') + '">' + G.esc(m[1]) + '</button>'); b.onclick = function () { if (mode === m[0]) return; mode = m[0]; G.sfx('tap'); F.mode(mode); G.$$('#modes .ch').forEach(function (z) { z.classList.toggle('on', z === b); }); }; $('modes').appendChild(b); });
+  SH.forEach(function (s, i) { var b = G.h('<button class="ch" data-i="' + i + '">' + s[0] + ' ' + G.esc(s[1].length > 14 ? s[1].slice(0, 13) + '…' : s[1]) + '</button>'); b.onclick = function () { F.shape(i); }; $('shapes').appendChild(b); });
+  function ui(on) { $('dock').classList.toggle('off', !on); $('top').classList.toggle('off', !on); }
+  function num(n) { return n.toLocaleString('en-US'); }
+  function shut(fromBack) { if (!cur) return; cur = null; $('card').classList.remove('on'); ui(true); if (!fromBack && un) un(); un = null; }
+  var first = !G.load('flower_seen', 0) || q.get('open') === '1';
+  function fallback() { location.replace('art.html'); }
+  try {
+    F = FLOWER.mount($('cv'), {
+      cfg: C, mode: mode, shape: q.get('shape') ? +q.get('shape') : null, opening: first ? function () { $('on').classList.remove('on'); $('skip').hidden = true; G.save('flower_seen', 1); ui(true); hint(); } : null,
+      onSelect: function (s) {
+        cur = s; $('k').textContent = 'Petal ' + num(s.n) + ' of 22,000, from ' + s.part; $('w').textContent = s.word; $('g').textContent = T ? 'Written ' + s.lang : s.lang; $('m').textContent = s.msg; $('m').hidden = !s.msg;
+        $('card').classList.add('on'); ui(false); G.sfx('tap'); if (!un) un = G.pushBack(function () { un = null; F.close(); shut(true); F.whole(); });
+      },
+      onClose: function () { shut(); }, onShape: function (i) { G.$$('#shapes .ch').forEach(function (b) { var on = +b.dataset.i === i; b.classList.toggle('on', on); if (on && b.scrollIntoView && !first) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }); },
+      onTour: function (on) { $('tour').textContent = on ? '❚❚ Pause' : '▶ Play'; }, onRead: function (n) { $('cnt').textContent = n ? 'You have read ' + num(n) + (n === 1 ? ' petal' : ' petals') : 'Pinch in until you can read it. Tap a petal.'; }
+    });
+  } catch (e) { return fallback(); }
+  window._F = F;
+  function hint() { if (!G.load('flower_hint', 0)) { G.save('flower_hint', 1); G.toast('Pinch or double-tap to go right inside', 3800); } }
+  F.ready.then(function () {
+    $('ld').classList.add('go'); $('cv').classList.add('show'); G.$$('#shapes .ch').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === F.state().shape); });
+    if (first) { $('skip').hidden = false; $('on').textContent = T ? 'Twenty-two thousand petals, one name.' : (X.from ? 'From ' + X.from + ', in 22,000 little words.' : 'In 22,000 little words.'); setTimeout(function () { if (F.state().seq) $('on').classList.add('on'); }, 2200); first = false; } else ui(true);
+  }).catch(function (e) { console.error(e); fallback(); });
+  $('skip').onclick = function () { F.skip(); };
+  $('x').onclick = function () { F.close(); F.whole(); shut(); }; $('next').onclick = function () { F.tour(false); F.step(1); }; $('prev').onclick = function () { F.tour(false); F.step(-1); }; $('say').onclick = function () { if (cur) LW.speak(cur.word, cur.code); };
+  $('tour').onclick = function () { F.tour(); }; $('all').onclick = function () { G.sfx('tap'); F.whole(); };
+  $('find').onclick = function () {
+    var m = G.modal('<h3 class="ask-t">Find a petal</h3><p class="ask-d">Any number from 1 to 22,000. Try a birthday or a lucky number.</p><input class="in" id="fnum" type="number" inputmode="numeric" min="1" max="22000" placeholder="1 to 22,000"><div class="ask-b" style="margin-top:14px"><button class="btn wide" id="fgo">Find it</button></div>');
+    var go = function () { var v = parseInt(G.$('#fnum', m).value, 10); if (!(v >= 1 && v <= 22000)) return G.toast('Pick a number from 1 to 22,000'); m.close(); F.select(v - 1); }; G.$('#fgo', m).onclick = go; G.$('#fnum', m).onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  };
+  $('pic').onclick = function () {
+    var c = F.picture(1080, 1920), x = c.getContext('2d'); x.textAlign = 'center'; x.fillStyle = '#fff'; var t = T ? X.nm : LW.title(X, mode), fs = 96; do { x.font = '400 ' + fs + 'px "Young Serif",serif'; fs -= 4; } while (x.measureText(t).width > 920 && fs > 34); x.fillText(t, 540, 1700); x.font = '600 46px Caveat,cursive'; x.globalAlpha = .9; x.fillText(T ? 'written on 22,000 petals' : (X.call && !/family/.test(X.kind) ? 'for ' + X.call + ', on 22,000 petals' : 'on 22,000 petals'), 540, 1775); NAMEBG.save(c, 'flower-of-words');
+  };
+  window.onPause = function () { F.stop(); }; window.onResume = function () { F.start(); };
+})();
+</script>
+</body></html>
